@@ -56,6 +56,11 @@ export const es = {
   runtimeHidden: (runtimes: string[]) =>
     `Opciones sin framework ocultas porque no se encontró ${runtimes.join(" ni ")} en el PATH.`,
   notDetected: "no detectado",
+  pmHidden: (pms: string[]) => `Gestores de paquetes no detectados (no se ofrecen): ${pms.join(", ")}.`,
+  pmNoneDetected: "No se detectó ningún gestor de paquetes (bun, npm, pnpm); podrás generar el proyecto, pero no instalar dependencias.",
+  pmMissing: (pm: string) =>
+    `No se encontró "${pm}" en este equipo; el proyecto se generará, pero necesitarás instalarlo para instalar dependencias.`,
+  pmMissingInstall: (pm: string) => `No se pueden instalar las dependencias con "${pm}": no está instalado en este equipo.`,
 
   // Procesos
   execFailed: (cmd: string, reason: string) => `No se pudo ejecutar "${cmd}": ${reason}`,
@@ -137,7 +142,7 @@ ${b("Opciones de new")}
       --web-arch <id>        Monorepo: arquitectura de apps/web
       --api-framework <id>   Monorepo: framework de apps/api
       --api-arch <id>        Monorepo: arquitectura de apps/api
-      --pm <gestor>          bun | npm | pnpm (por defecto: bun)
+      --pm <gestor>          bun | npm | pnpm (por defecto: el primero instalado)
       --git / --no-git       Inicializar (o no) un repositorio git
       --install / --no-install
                              Instalar (o no) dependencias

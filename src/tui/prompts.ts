@@ -30,6 +30,8 @@ export async function choose<T extends string>(opts: {
   message: string;
   choices: Choice<T>[];
   interactive: boolean;
+  /** Opción preseleccionada en el asistente. */
+  initial?: T;
 }): Promise<T> {
   const valid = opts.choices.map((c) => c.value);
   if (opts.given !== undefined) {
@@ -43,7 +45,9 @@ export async function choose<T extends string>(opts: {
     label: tr(c.label),
     hint: c.hint && firstSentence(tr(c.hint)),
   }));
-  return guard(await p.select({ message: opts.message, options: options as never })) as T;
+  return guard(
+    await p.select({ message: opts.message, options: options as never, initialValue: opts.initial as never }),
+  ) as T;
 }
 
 export async function askText(message: string, placeholder: string, validate: (v: string) => string | undefined) {

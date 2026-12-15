@@ -50,6 +50,11 @@ export const en: typeof es = {
     `"${runtime}" was not found on this machine; the project will be generated, but you will need to install it to run it.`,
   runtimeHidden: (runtimes) => `Framework-less options hidden because ${runtimes.join(" and ")} was not found in PATH.`,
   notDetected: "not detected",
+  pmHidden: (pms) => `Package managers not detected (not offered): ${pms.join(", ")}.`,
+  pmNoneDetected: "No package manager detected (bun, npm, pnpm); you can generate the project, but not install dependencies.",
+  pmMissing: (pm) =>
+    `"${pm}" was not found on this machine; the project will be generated, but you will need it to install dependencies.`,
+  pmMissingInstall: (pm) => `Cannot install dependencies with "${pm}": it is not installed on this machine.`,
 
   execFailed: (cmd, reason) => `Could not run "${cmd}": ${reason}`,
   execExitCode: (cmd, code) => `"${cmd}" exited with code ${code}`,
@@ -122,7 +127,7 @@ ${b("Options for new")}
       --web-arch <id>        Monorepo: architecture for apps/web
       --api-framework <id>   Monorepo: framework for apps/api
       --api-arch <id>        Monorepo: architecture for apps/api
-      --pm <manager>         bun | npm | pnpm (default: bun)
+      --pm <manager>         bun | npm | pnpm (default: the first one installed)
       --git / --no-git       Initialize (or not) a git repository
       --install / --no-install
                              Install (or not) dependencies

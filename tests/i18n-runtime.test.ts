@@ -2,6 +2,7 @@ import { afterEach, describe, expect, test } from "bun:test";
 import { builtinArchitectures, builtinFrameworks } from "../src/catalog";
 import { buildPlan } from "../src/core/generator";
 import { Registry } from "../src/core/registry";
+import { defaultPackageManager } from "../src/core/runtime";
 import type { Runtime } from "../src/core/types";
 import { detectLang, lang, setLang, type Text } from "../src/i18n";
 import { en } from "../src/i18n/en";
@@ -156,5 +157,17 @@ describe("NestJS se adapta al runtime del gestor de paquetes", () => {
     const { file } = generate("bun", arch);
     expect(file("src/common/types/wrapper-type.ts")).toContain("export type WrapperType<T> = T;");
     expect(file("src/common/types/README.md")).toContain("forwardRef");
+  });
+});
+
+describe("gestor de paquetes por defecto", () => {
+  test.each([
+    [["bun", "npm", "pnpm"], "bun"],
+    [["npm", "pnpm"], "npm"],
+    [["pnpm"], "pnpm"],
+    [["pnpm", "npm"], "npm"], // el orden de preferencia no depende del orden de detección
+    [[], "bun"],
+  ] as const)("instalados %o → %s", (installed, expected) => {
+    expect(defaultPackageManager(new Set(installed))).toBe(expected);
   });
 });

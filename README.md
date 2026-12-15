@@ -126,7 +126,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `-a, --arch <id>` | Arquitectura compatible con el framework. |
 | `--web-framework <id>`, `--web-arch <id>` | Solo monorepo: framework y arquitectura de `apps/web`. |
 | `--api-framework <id>`, `--api-arch <id>` | Solo monorepo: framework y arquitectura de `apps/api`. |
-| `--pm <gestor>` | `bun` (por defecto), `npm` o `pnpm`. En Express, Hono y NestJS también decide el runtime. |
+| `--pm <gestor>` | `bun`, `npm` o `pnpm`. Por defecto, el primero instalado en ese orden; el asistente solo ofrece los que tienes instalados. En Express, Hono y NestJS también decide el runtime. |
 | `--git` / `--no-git` | Inicializar o no un repositorio git. |
 | `--install` / `--no-install` | Instalar o no las dependencias. |
 | `--dry-run` | Muestra la estructura sin escribir nada. |
@@ -256,6 +256,7 @@ CABINET_LANG=es cabinet      # o CABINET_LANG=en
 | `cabinet: command not found` tras instalar | Añade la carpeta de instalación al `PATH` (el instalador muestra la línea) y abre una terminal nueva. En Windows, cierra y vuelve a abrir la terminal. |
 | `El directorio "…" ya existe y no está vacío` | Usa otro nombre o elimina la carpeta. cabinet nunca sobrescribe archivos. |
 | No aparece `bun` o `node` en el asistente | No se encontró ese runtime en el `PATH`. Instálalo, o pídelo con `-f bun` / `-f node`. |
+| No aparece `npm` o `pnpm` al elegir el gestor de paquetes | No está instalado o no está en el `PATH`. Puedes pedirlo con `--pm`, pero no se podrán instalar dependencias hasta que lo instales. |
 | `Falta --framework` u otra opción | Estás usando `-y` o una terminal no interactiva: indica la opción o quita `-y`. |
 | `Plantilla omitida …` | Tu JSON tiene errores; compruébalo con `cabinet templates validate <archivo>`. |
 | La CLI sale en otro idioma | Usa `CABINET_LANG=es` o `CABINET_LANG=en`. |

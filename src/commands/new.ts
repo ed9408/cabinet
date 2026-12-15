@@ -3,7 +3,7 @@ import pc from "picocolors";
 import { exec } from "../core/exec";
 import { buildPlan, validateName, writePlan } from "../core/generator";
 import type { Registry } from "../core/registry";
-import { detectRuntimes } from "../core/runtime";
+import { defaultPackageManager, detectPackageManagers, detectRuntimes } from "../core/runtime";
 import { renderTree } from "../core/tree";
 import {
   CabinetError,
@@ -77,6 +77,37 @@ async function chooseApp(
   return { framework, arch };
 }
 
+/** Gestor de paquetes: el indicado con --pm, o uno de los instalados (preseleccionado el primero de bun → npm → pnpm). */
+async function choosePackageManager(flags: NewFlags, interactive: boolean): Promise<PackageManager> {
+  const installed = detectPackageManagers();
+  const fallback = defaultPackageManager(installed);
+  if (flags.pm) {
+    const pm = await choose<PackageManager>({
+      flag: "pm",
+      given: flags.pm,
+      message: t.askPm,
+      choices: PACKAGE_MANAGERS.map((m) => ({ value: m, label: m })),
+      interactive,
+    });
+    // Con --install el error se da después (pmMissingInstall); avisar aquí de que "se generará" sería contradictorio.
+    if (!installed.has(pm) && !flags.install) p.log.warn(t.pmMissing(pm));
+    return pm;
+  }
+  if (!interactive) return fallback;
+
+  const missing = PACKAGE_MANAGERS.filter((m) => !installed.has(m));
+  if (!installed.size) p.log.warn(t.pmNoneDetected);
+  else if (missing.length) p.log.info(pc.dim(t.pmHidden(missing)));
+  const available = installed.size ? PACKAGE_MANAGERS.filter((m) => installed.has(m)) : [...PACKAGE_MANAGERS];
+  return choose<PackageManager>({
+    flag: "pm",
+    message: t.askPm,
+    choices: available.map((m) => ({ value: m, label: m })),
+    interactive,
+    initial: fallback,
+  });
+}
+
 /** Completa las opciones con los flags y, si hay terminal, preguntando lo que falte. */
 async function resolveOptions(registry: Registry, name: string | undefined, flags: NewFlags, interactive: boolean) {
   if (name === undefined) {
@@ -116,18 +147,15 @@ async function resolveOptions(registry: Registry, name: string | undefined, flag
     });
   }
 
-  opts.pm = await choose<PackageManager>({
-    flag: "pm",
-    given: flags.pm ?? (interactive ? undefined : "bun"),
-    message: t.askPm,
-    choices: PACKAGE_MANAGERS.map((m) => ({ value: m, label: m })),
-    interactive,
-  });
+  opts.pm = await choosePackageManager(flags, interactive);
+  const pmInstalled = detectPackageManagers().has(opts.pm);
+  if (flags.install && !pmInstalled) throw new CabinetError(t.pmMissingInstall(opts.pm));
 
   const toggle = async (on: boolean | undefined, off: boolean | undefined, message: string) =>
     on ? true : off || !interactive || flags["dry-run"] ? false : askConfirm(message);
   const git = await toggle(flags.git, flags["no-git"], t.askGit);
-  const install = await toggle(flags.install, flags["no-install"], t.askInstall(opts.pm));
+  // Solo se ofrece instalar si el gestor elegido está disponible.
+  const install = pmInstalled && (await toggle(flags.install, flags["no-install"], t.askInstall(opts.pm)));
   return { opts, git, install };
 }
 

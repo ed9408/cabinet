@@ -15,6 +15,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F5 Distribución | ✅ Completada (v0.1.0 publicada) | 2026-12-14 |
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
+| F8 v0.2 Experiencia de uso | 🟡 En curso (1/6) | — |
 
 ## Fases e hitos
 
@@ -74,6 +75,17 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 - [x] H7.1 Detección: cualquier variante de español → español; si no, inglés. Forzable con `CABINET_LANG` (2026-12-14)
 - [x] H7.2 Mensajes de la CLI/TUI en `src/i18n/{es,en}.ts`, con claves comprobadas por tipos (2026-12-14)
 - [x] H7.3 Catálogo y documentación generada (READMEs, ARCHITECTURE.md) en ambos idiomas; plantillas de usuario admiten `{ es, en }` (2026-12-14)
+
+### F8 — v0.2 Experiencia de uso (ver ROADMAP.md)
+
+Entrega acordada: una mejora a la vez, revisada antes de seguir.
+
+- [x] H8.1 Detectar gestores de paquetes instalados: el asistente solo ofrece los disponibles (avisa de los que faltan) y preselecciona el primero de bun → npm → pnpm; `--pm` no instalado genera con aviso, y con `--install` falla antes de escribir nada (2026-12-15)
+- [ ] H8.2 Preferencias guardadas (`cabinet config`, usadas como valor predeterminado)
+- [ ] H8.3 Commit inicial tras `git init` (el asistente pregunta)
+- [ ] H8.4 `cabinet doctor`
+- [ ] H8.5 Autocompletado (zsh, bash, fish, PowerShell)
+- [ ] H8.6 Aviso de nueva versión y `cabinet upgrade` (actualiza según el método de instalación)
 
 ## Verificación realizada (2026-12-14)
 
