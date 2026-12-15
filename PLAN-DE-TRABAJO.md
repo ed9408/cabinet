@@ -15,7 +15,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F5 Distribución | ✅ Completada (v0.1.0 publicada) | 2026-12-14 |
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
-| F8 v0.2 Experiencia de uso | 🟡 En curso (4/6) | — |
+| F8 v0.2 Experiencia de uso | 🟡 En curso (5/6) | — |
 
 ## Fases e hitos
 
@@ -84,7 +84,7 @@ Entrega acordada: una mejora a la vez, revisada antes de seguir.
 - [x] H8.2 Preferencias guardadas en `~/.cabinet/config.json` (`pm`, `git`, `install`, `lang`): `cabinet config` (editor interactivo, `list/get/set/unset/path`); en `new` son el valor preseleccionado y con `-y` se usan directamente; los flags tienen prioridad; idioma: `CABINET_LANG` → `lang` → sistema; carpeta de datos configurable con `CABINET_HOME` (2026-12-15)
 - [x] H8.3 Commit inicial: el asistente pregunta siempre que se inicializa git; `--commit`/`--no-commit` y preferencia `commit`; se hace tras instalar (incluye el lockfile); mensaje `chore: estructura inicial (<framework> + <arquitectura>) generada con cabinet`; si falla (p. ej. git sin identidad) avisa con la causa y cómo hacerlo a mano, sin abortar (2026-12-15)
 - [x] H8.4 `cabinet doctor`: versión, plataforma y método de instalación (Homebrew/script/npm/fuente, base para `upgrade`), idioma y su origen, runtimes (Node ≥ 22.18), gestores, git e identidad (sin mostrar el correo), preferencias y plantillas con sus errores; resumen de avisos (2026-12-15)
-- [ ] H8.5 Autocompletado (zsh, bash, fish, PowerShell)
+- [x] H8.5 Autocompletado: `cabinet completion <bash|zsh|fish|powershell>`; los scripts consultan `cabinet __complete` (sin listas fijas: respeta compatibilidades y plantillas de usuario, con descripciones en zsh/fish/PowerShell); Homebrew los instala automáticamente; bash 3.2 y zsh probados en local (zsh también interactivo), fish y PowerShell en la CI (2026-12-15)
 - [ ] H8.6 Aviso de nueva versión y `cabinet upgrade` (actualiza según el método de instalación)
 
 ## Verificación realizada (2026-12-14)
@@ -114,3 +114,4 @@ Entrega acordada: una mejora a la vez, revisada antes de seguir.
 | INC-011 | 2026-12-14 | La primera ejecución de CI avisó de que `actions/checkout@v4` y `actions/setup-node@v4` usan Node 20, obsoleto en los runners de GitHub (se forzaban a Node 24). | Actualizadas a `checkout@v7` y `setup-node@v7`. Revisados los cambios incompatibles (caché automática solo con npm + `packageManager`; v7 ya no exporta un `NODE_AUTH_TOKEN` de relleno): no afectan, porque no declaramos `packageManager` y la publicación define `NODE_AUTH_TOKEN` explícitamente. |
 | INC-012 | 2026-12-14 | Revisión previa a la release: `package.json` no tenía el campo `repository`. `npm publish --provenance` exige que `repository.url` coincida con el repositorio de GitHub que publica; sin él, npm rechaza la publicación. | Añadidos `repository`, `homepage`, `bugs` y `author`. Verificado con `bun pm pack --dry-run`: el paquete contiene solo package.json, LICENSE, README.md y dist/npm/cli.js. |
 | INC-013 | 2026-12-14 | Tras `npm publish`, `cabinet-cli` aparece en el registro solo con un placeholder `0.0.0-stage` ("submitted for review and is awaiting a staged release"); la 0.1.0 aún no se puede instalar. El log de publicación confirma que npm la aceptó, con provenance firmada. | Resuelto: tras la revisión en npmjs.com, `latest` apunta a `0.1.0` (bin `cabinet`, provenance y `repository` correctos). En futuras versiones, contar con este paso de revisión de npm tras el workflow. |
+| INC-014 | 2026-12-15 | Autocompletado de bash: en bash 3.2 (el de macOS), `"${COMP_WORDS[@]:1:n}"` con `IFS` cambiado junta todas las palabras en una, así que fallaba cualquier completado con más de una palabra escrita. Detectado al probar con el bash real. | Las palabras se copian a un array antes de cambiar `IFS`. Cubierto por un test que ejecuta el script con el bash del sistema. |

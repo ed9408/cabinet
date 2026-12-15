@@ -8,6 +8,8 @@ import { doctorCommand } from "./commands/doctor";
 import { listCommand } from "./commands/list";
 import { newCommand } from "./commands/new";
 import { templatesCommand } from "./commands/templates";
+import { completeCommand, SHELLS, type Shell } from "./core/complete";
+import { completionScripts } from "./core/completion-scripts";
 import { loadConfig } from "./core/config";
 import { CabinetError } from "./core/types";
 import { setLang, t } from "./i18n";
@@ -21,6 +23,15 @@ async function main() {
   // Orden de prioridad del idioma: CABINET_LANG → preferencia `lang` → idioma del sistema.
   const { config, warnings: configWarnings } = loadConfig();
   if (config.lang && !process.env.CABINET_LANG) setLang(config.lang);
+
+  // Llamado por los scripts de autocompletado en cada Tab: antes de parseArgs, porque sus argumentos
+  // son la línea que se está escribiendo (con flags como --framework que parseArgs intentaría interpretar).
+  if (process.argv[2] === "__complete") {
+    const { registry } = await createRegistry();
+    const out = completeCommand(registry, process.argv.slice(3));
+    if (out) console.log(out);
+    return;
+  }
 
   const { values, positionals } = parseArgs({
     allowPositionals: true,
@@ -67,6 +78,11 @@ async function main() {
       return templatesCommand(registry, args);
     case "config":
       return configCommand(args, config);
+    case "completion": {
+      const shell = args[0];
+      if (!shell || !SHELLS.includes(shell as Shell)) throw new CabinetError(t.completionUsage([...SHELLS]));
+      return process.stdout.write(completionScripts[shell as Shell]);
+    }
     default:
       throw new CabinetError(t.unknownCommand(command));
   }

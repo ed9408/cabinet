@@ -185,6 +185,9 @@ export const en: typeof es = {
     summary: (warnings) => `${warnings} ${warnings === 1 ? "warning" : "warnings"}.`,
   },
 
+  completionUsage: (shells) =>
+    `Usage: cabinet completion <${shells.join("|")}>. Prints the completion script; see the README to install it.`,
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -195,6 +198,7 @@ ${b("Usage")}
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
   cabinet doctor                  Environment diagnostics (useful when reporting an issue)
+  cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
   cabinet config [list|get|set|unset|path]
                                   Preferences: pm, git, install, commit, lang (no arguments: interactive editor)
 

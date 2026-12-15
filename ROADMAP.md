@@ -21,7 +21,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | ✅ Preferencias guardadas (`~/.cabinet/config.json`) | Recordar gestor, git, instalación de dependencias e idioma para no repetir las mismas respuestas en cada proyecto. | S |
 | ✅ Commit inicial tras `git init` | El proyecto queda listo para subir a un repositorio remoto. | S |
 | ✅ `cabinet doctor` | Diagnóstico en un comando: versión, runtimes y gestores detectados, git, plantillas inválidas. Facilita el soporte. | S |
-| Autocompletado para zsh, bash, fish y PowerShell | Completar comandos, ids de frameworks y arquitecturas. | M |
+| ✅ Autocompletado para zsh, bash, fish y PowerShell | Completar comandos, ids de frameworks y arquitecturas. | M |
 | Aviso de nueva versión y `cabinet upgrade` | Los ejecutables autónomos no se actualizan solos. | M |
 
 ## v0.3 — Más valor en el proyecto generado

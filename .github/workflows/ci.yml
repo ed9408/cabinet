@@ -40,3 +40,20 @@ jobs:
           npm run build
           (PORT=3918 node dist/index.js &) && sleep 2
           curl -fsS localhost:3918/health
+      # Los scripts de bash y zsh se prueban en bun test; fish y PowerShell, aquí (solo Linux).
+      - name: Autocompletado en fish y PowerShell
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq fish > /dev/null
+          mkdir -p "$RUNNER_TEMP/bin"
+          printf '#!/bin/sh\nexec bun "%s/src/cli.ts" "$@"\n' "$PWD" > "$RUNNER_TEMP/bin/cabinet"
+          chmod +x "$RUNNER_TEMP/bin/cabinet"
+          export PATH="$RUNNER_TEMP/bin:$PATH" CABINET_LANG=es
+          fish -c 'cabinet completion fish | source; complete -C "cabinet new app -f hono -a hex"' | tee fish.out
+          grep -q '^hexagonal' fish.out
+          pwsh -NoProfile -Command '
+            cabinet completion powershell | Out-String | Invoke-Expression
+            $a = (TabExpansion2 -inputScript "cabinet new app -f hono -a hex" -cursorColumn 30).CompletionMatches.CompletionText
+            $b = (TabExpansion2 -inputScript "cabinet config set lang " -cursorColumn 24).CompletionMatches.CompletionText
+            "hex → $a"; "lang → $b"
+            if ($a -notcontains "hexagonal" -or $b -notcontains "es") { exit 1 }'

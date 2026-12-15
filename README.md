@@ -27,6 +27,7 @@ cabinet genera:
 - [Bun o Node.js](#bun-o-nodejs)
 - [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
+- [Autocompletado](#autocompletado)
 - [Idioma](#idioma)
 - [Solución de problemas](#solución-de-problemas)
 - [Actualizar y desinstalar](#actualizar-y-desinstalar)
@@ -117,6 +118,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `cabinet list archs` | Muestra todas las arquitecturas y a qué aplican. |
 | `cabinet config` | Edita tus [preferencias](#preferencias) (gestor, git, dependencias, idioma). |
 | `cabinet doctor` | Diagnóstico del entorno: versión, método de instalación, runtimes, gestores de paquetes, git, preferencias y plantillas. |
+| `cabinet completion <shell>` | Script de [autocompletado](#autocompletado) para bash, zsh, fish o PowerShell. |
 | `cabinet templates …` | Gestiona [plantillas personalizadas](#plantillas-personalizadas). |
 | `cabinet --help` / `--version` | Ayuda y versión. |
 
@@ -265,6 +267,26 @@ cabinet templates path                          # muestra la carpeta de plantill
 - Las rutas son relativas a la carpeta de código del framework (`src`, o `app` en Nuxt). Si empiezan por `~/`, son relativas a la raíz del proyecto. No se permiten rutas absolutas ni `..`.
 - Si una plantilla tiene el mismo `id` que una arquitectura interna, la sustituye (se muestra un aviso).
 - Las plantillas con errores se ignoran con un aviso; el resto de la herramienta sigue funcionando.
+
+## Autocompletado
+
+Con el autocompletado, Tab sugiere comandos, opciones y valores: frameworks, gestores, claves de
+preferencias… Las arquitecturas que sugiere son solo las compatibles con el framework que ya
+escribiste (`cabinet new api -f hono -a ⇥`), e incluyen tus plantillas personalizadas.
+
+**Homebrew** lo instala automáticamente. Si tu zsh no lo carga, sigue la
+[guía de Homebrew](https://docs.brew.sh/Shell-Completion) para añadir sus completados al shell.
+
+Con las demás instalaciones, añádelo a tu shell una vez:
+
+| Shell | Comando |
+| --- | --- |
+| zsh | `echo 'source <(cabinet completion zsh)' >> ~/.zshrc` (después de `compinit`; Oh My Zsh ya lo ejecuta) |
+| bash | `echo 'eval "$(cabinet completion bash)"' >> ~/.bashrc` (en macOS, `~/.bash_profile`) |
+| fish | `cabinet completion fish > ~/.config/fish/completions/cabinet.fish` |
+| PowerShell | `Add-Content $PROFILE 'cabinet completion powershell \| Out-String \| Invoke-Expression'` |
+
+Abre una terminal nueva para que tenga efecto.
 
 ## Idioma
 

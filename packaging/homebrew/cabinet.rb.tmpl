@@ -28,9 +28,12 @@ class Cabinet < Formula
 
   def install
     bin.install Dir["cabinet-*"].first => "cabinet"
+    # Ejecuta `cabinet completion <shell>` e instala cada script donde Homebrew lo carga automáticamente.
+    generate_completions_from_executable(bin/"cabinet", "completion", shells: [:bash, :zsh, :fish, :pwsh])
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/cabinet --version")
+    assert_match "compdef _cabinet cabinet", shell_output("#{bin}/cabinet completion zsh")
   end
 end

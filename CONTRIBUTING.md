@@ -38,6 +38,7 @@ src/
   cli.ts                  entrada: parseo de argumentos y despacho de comandos
   commands/               new (asistente + modo no interactivo), list, templates, config, doctor
   tui/prompts.ts          preguntas interactivas (@clack/prompts)
+  completions/            scripts de autocompletado (bash, zsh, fish, PowerShell), importados como texto
   i18n/                   detección de idioma y mensajes (es.ts, en.ts)
   core/
     types.ts              modelo: Framework, Architecture, Plan…
@@ -46,6 +47,7 @@ src/
     user-templates.ts     carga y validación de ~/.cabinet/templates
     config.ts             preferencias (~/.cabinet/config.json)
     install.ts            método de instalación (Homebrew, script, npm, código fuente)
+    complete.ts           sugerencias de autocompletado (`cabinet __complete`)
     runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
   catalog/
@@ -98,6 +100,19 @@ smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependen
 - **Detección de runtimes**: `bun run` añade al `PATH` un `node` falso que en realidad es Bun; se
   descarta comprobando `process.versions.bun` (INC-006).
 - **Idioma**: cualquier locale `es*` → español, el resto → inglés; `CABINET_LANG` lo fuerza.
+
+## Autocompletado
+
+Los scripts de `src/completions/` no contienen listas: en cada Tab llaman a
+`cabinet __complete <palabras…> @<palabra actual>` y muestran lo que devuelve (`valor\tdescripción`
+por línea, o `:files` para completar rutas). Toda la lógica está en `src/core/complete.ts`, así que
+para añadir sugerencias a un comando nuevo basta con tocar ese archivo.
+
+- La palabra actual lleva el prefijo `@` porque PowerShell 5 descarta los argumentos vacíos.
+- `__complete` se atiende antes de `parseArgs`, que intentaría interpretar los flags de la línea.
+- El script de bash debe funcionar en bash 3.2 (el de macOS): no uses `mapfile` ni `"${arr[@]:i:n}"`
+  con un `IFS` distinto del normal (junta las palabras en una; INC-014).
+- bash y zsh se prueban en `bun test`; fish y PowerShell, en la CI de Linux.
 
 ## Pruebas
 

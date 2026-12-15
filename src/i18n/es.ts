@@ -204,6 +204,10 @@ export const es = {
     summary: (warnings: number) => `${warnings} ${warnings === 1 ? "aviso" : "avisos"}.`,
   },
 
+  // completion
+  completionUsage: (shells: string[]) =>
+    `Uso: cabinet completion <${shells.join("|")}>. Imprime el script de autocompletado; consulta el README para instalarlo.`,
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -215,6 +219,7 @@ ${b("Uso")}
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
   cabinet doctor                  Diagnóstico del entorno (útil al reportar un problema)
+  cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
   cabinet config [list|get|set|unset|path]
                                   Preferencias: pm, git, install, commit, lang (sin argumentos: editor interactivo)
 
