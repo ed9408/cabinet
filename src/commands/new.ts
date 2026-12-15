@@ -34,6 +34,8 @@ export interface NewFlags {
   "no-git"?: boolean;
   install?: boolean;
   "no-install"?: boolean;
+  commit?: boolean;
+  "no-commit"?: boolean;
   "dry-run"?: boolean;
   yes?: boolean;
 }
@@ -113,6 +115,12 @@ async function choosePackageManager(flags: NewFlags, interactive: boolean, confi
   });
 }
 
+/** "hono + hexagonal" o, en un monorepo, "react + fsd · hono + clean". */
+function stackLabel(opts: GenerateOptions): string {
+  const one = (s: AppSelection) => `${s.framework} + ${s.arch}`;
+  return opts.web && opts.api ? `${one(opts.web)} · ${one(opts.api)}` : one(opts);
+}
+
 /** Completa las opciones con los flags y, si hay terminal, preguntando lo que falte. */
 async function resolveOptions(
   registry: Registry,
@@ -170,9 +178,12 @@ async function resolveOptions(
     return askConfirm(message, pref ?? true);
   };
   const git = await toggle(flags.git, flags["no-git"], config.git, t.askGit);
+  if (flags.commit && !git) throw new CabinetError(t.commitNeedsGit);
+  // El asistente siempre pregunta por el commit inicial, pero solo si hay repositorio.
+  const commit = git && (await toggle(flags.commit, flags["no-commit"], config.commit, t.askCommit));
   // Solo se ofrece instalar si el gestor elegido está disponible.
   const install = pmInstalled && (await toggle(flags.install, flags["no-install"], config.install, t.askInstall(opts.pm)));
-  return { opts, git, install };
+  return { opts, git, install, commit };
 }
 
 export async function newCommand(registry: Registry, name: string | undefined, flags: NewFlags, config: Config = {}) {
@@ -182,7 +193,7 @@ export async function newCommand(registry: Registry, name: string | undefined, f
     p.intro(pc.cyan(t.newProject));
   }
 
-  const { opts, git, install } = await resolveOptions(registry, name, flags, interactive, config);
+  const { opts, git, install, commit } = await resolveOptions(registry, name, flags, interactive, config);
   const plan = buildPlan(registry, opts);
   const tree = renderTree(plan);
 
@@ -217,6 +228,19 @@ export async function newCommand(registry: Registry, name: string | undefined, f
   });
   if (git) await step(t.initGit, () => exec("git", ["init"], target));
   if (install) await step(t.installing(opts.pm), () => exec(opts.pm, ["install"], target));
+  // Después de instalar, para que el lockfile entre en el commit. Si falla no se aborta: el proyecto ya existe.
+  if (commit) {
+    try {
+      await step(t.committing, async () => {
+        await exec("git", ["add", "-A"], target);
+        await exec("git", ["commit", "-m", t.commitMessage(stackLabel(opts))], target);
+      });
+    } catch (e) {
+      const msg = (e as Error).message;
+      const reason = /tell me who you are|user\.(name|email)|empty ident|no email|no name/i.test(msg) ? t.commitNoIdentity : msg;
+      p.log.warn(t.commitSkipped(reason, plan.name));
+    }
+  }
 
   const next = [`cd ${plan.name}`, ...(install ? [] : [`${opts.pm} install`]), `${opts.pm} run dev`].join("\n");
   if (interactive) {

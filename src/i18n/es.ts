@@ -85,6 +85,14 @@ export const es = {
   askPm: "Gestor de paquetes",
   askGit: "¿Inicializar un repositorio git?",
   askInstall: (pm: string) => `¿Instalar dependencias con ${pm}?`,
+  askCommit: "¿Crear el commit inicial?",
+  commitNeedsGit: "--commit requiere inicializar git (--git o la preferencia git = true).",
+  commitMessage: (stack: string) => `chore: estructura inicial (${stack}) generada con cabinet`,
+  committing: "Creando el commit inicial",
+  commitSkipped: (reason: string, dir: string) =>
+    `No se creó el commit inicial (el proyecto sí se generó): ${reason}\n  Para crearlo a mano: cd ${dir} && git add -A && git commit -m "chore: estructura inicial"`,
+  commitNoIdentity:
+    'git no tiene tu nombre y correo configurados. Configúralos con:\n  git config --global user.name "Tu Nombre"\n  git config --global user.email "tu@correo.com"',
   askCreate: (name: string) => `¿Crear el proyecto en ./${name}?`,
   dryRunSummary: (files: number, layers: number) =>
     `${files} archivos, ${layers} capas (simulación: no se escribió nada).`,
@@ -133,12 +141,14 @@ export const es = {
     pm: "Gestor de paquetes por defecto",
     git: "Inicializar un repositorio git",
     install: "Instalar dependencias",
+    commit: "Crear el commit inicial (requiere git)",
     lang: "Idioma de la interfaz",
   },
   configDefaults: {
     pm: "el primero instalado (bun → npm → pnpm)",
     git: "se pregunta; con -y, no",
     install: "se pregunta; con -y, no",
+    commit: "se pregunta; con -y, no",
     lang: "idioma del sistema",
   },
   configUnsetLabel: "sin definir",
@@ -164,7 +174,7 @@ ${b("Uso")}
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
   cabinet config [list|get|set|unset|path]
-                                  Preferencias: pm, git, install, lang (sin argumentos: editor interactivo)
+                                  Preferencias: pm, git, install, commit, lang (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack
@@ -176,6 +186,7 @@ ${b("Opciones de new")}
       --api-arch <id>        Monorepo: arquitectura de apps/api
       --pm <gestor>          bun | npm | pnpm (por defecto: el primero instalado)
       --git / --no-git       Inicializar (o no) un repositorio git
+      --commit / --no-commit Crear (o no) el commit inicial (requiere git)
       --install / --no-install
                              Instalar (o no) dependencias
       --dry-run              Muestra la estructura sin escribir nada

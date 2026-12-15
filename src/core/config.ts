@@ -13,6 +13,7 @@ export interface Config {
   pm?: PackageManager;
   git?: boolean;
   install?: boolean;
+  commit?: boolean;
   lang?: "es" | "en";
 }
 export type ConfigKey = keyof Config;
@@ -22,6 +23,7 @@ export const CONFIG_VALUES: Record<ConfigKey, readonly string[]> = {
   pm: PACKAGE_MANAGERS,
   git: ["true", "false"],
   install: ["true", "false"],
+  commit: ["true", "false"],
   lang: ["es", "en"],
 };
 export const CONFIG_KEYS = Object.keys(CONFIG_VALUES) as ConfigKey[];
@@ -33,7 +35,7 @@ export function parseConfigValue(key: string, raw: string): Config[ConfigKey] {
   if (!isConfigKey(key)) throw new CabinetError(t.configUnknownKey(key, CONFIG_KEYS));
   const valid = CONFIG_VALUES[key];
   if (!valid.includes(raw)) throw new CabinetError(t.configInvalidValue(key, raw, [...valid]));
-  return key === "git" || key === "install" ? raw === "true" : (raw as Config[ConfigKey]);
+  return CONFIG_VALUES[key][0] === "true" ? raw === "true" : (raw as Config[ConfigKey]);
 }
 
 /** Lee la configuración. Las claves desconocidas o inválidas se descartan y se informan en `warnings`. */

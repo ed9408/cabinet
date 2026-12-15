@@ -54,7 +54,7 @@ async function interactiveEditor(config: Config) {
     ]);
     if (key === "__exit") break;
 
-    const isBool = key === "git" || key === "install";
+    const isBool = CONFIG_VALUES[key][0] === "true";
     const choice = await askSelect<string>(
       t.configAskValue(key),
       [

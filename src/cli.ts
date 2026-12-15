@@ -36,6 +36,8 @@ async function main() {
       "no-git": { type: "boolean" },
       install: { type: "boolean" },
       "no-install": { type: "boolean" },
+      commit: { type: "boolean" },
+      "no-commit": { type: "boolean" },
       "dry-run": { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       help: { type: "boolean", short: "h" },

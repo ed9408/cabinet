@@ -75,6 +75,14 @@ export const en: typeof es = {
   askPm: "Package manager",
   askGit: "Initialize a git repository?",
   askInstall: (pm) => `Install dependencies with ${pm}?`,
+  askCommit: "Create the initial commit?",
+  commitNeedsGit: "--commit requires initializing git (--git or the git = true preference).",
+  commitMessage: (stack) => `chore: initial structure (${stack}) generated with cabinet`,
+  committing: "Creating the initial commit",
+  commitSkipped: (reason, dir) =>
+    `The initial commit was not created (the project was generated): ${reason}\n  To create it manually: cd ${dir} && git add -A && git commit -m "chore: initial structure"`,
+  commitNoIdentity:
+    'git does not have your name and email configured. Set them with:\n  git config --global user.name "Your Name"\n  git config --global user.email "you@example.com"',
   askCreate: (name) => `Create the project in ./${name}?`,
   dryRunSummary: (files, layers) => `${files} files, ${layers} layers (dry run: nothing was written).`,
   structure: "Structure",
@@ -117,12 +125,14 @@ export const en: typeof es = {
     pm: "Default package manager",
     git: "Initialize a git repository",
     install: "Install dependencies",
+    commit: "Create the initial commit (requires git)",
     lang: "Interface language",
   },
   configDefaults: {
     pm: "the first one installed (bun → npm → pnpm)",
     git: "asked; with -y, no",
     install: "asked; with -y, no",
+    commit: "asked; with -y, no",
     lang: "system language",
   },
   configUnsetLabel: "not set",
@@ -146,7 +156,7 @@ ${b("Usage")}
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
   cabinet config [list|get|set|unset|path]
-                                  Preferences: pm, git, install, lang (no arguments: interactive editor)
+                                  Preferences: pm, git, install, commit, lang (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack
@@ -158,6 +168,7 @@ ${b("Options for new")}
       --api-arch <id>        Monorepo: architecture for apps/api
       --pm <manager>         bun | npm | pnpm (default: the first one installed)
       --git / --no-git       Initialize (or not) a git repository
+      --commit / --no-commit Create (or not) the initial commit (requires git)
       --install / --no-install
                              Install (or not) dependencies
       --dry-run              Show the structure without writing anything
