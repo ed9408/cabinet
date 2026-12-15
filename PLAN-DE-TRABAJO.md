@@ -12,7 +12,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F2 Catálogo | ✅ Completada | 2026-12-14 |
 | F3 CLI/TUI | ✅ Completada | 2026-12-14 |
 | F4 Plantillas de usuario | ✅ Completada | 2026-12-14 |
-| F5 Distribución | 🟡 Código listo; falta la primera publicación | — |
+| F5 Distribución | ✅ Completada (v0.1.0 publicada) | 2026-12-14 |
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
 
@@ -59,7 +59,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 - [x] H5.4 Plantilla y generador de la fórmula de Homebrew (2026-12-14)
 - [x] H5.5 Workflows de CI y release (GitHub Actions) (2026-12-14)
 - [x] H5.6 README (2026-12-14). Reorganizado: README = manual de uso; CONTRIBUTING.md = desarrollo y publicación; ROADMAP.md = mejoras futuras (2026-12-14)
-- [ ] H5.7 Primera publicación: crear repo en GitHub, tap `ed9408/homebrew-cabinet`, secretos `NPM_TOKEN` / `HOMEBREW_TAP_TOKEN`, tag `v0.1.0`
+- [x] H5.7 Primera publicación v0.1.0 (2026-12-14): release de GitHub con 5 ejecutables + checksums, fórmula en `ed9408/homebrew-cabinet` instalador verificado contra la release real, `brew install` verificado por el usuario y `cabinet-cli@0.1.0` publicado en npm con provenance.
 
 ### F6 — Backend sin framework
 
@@ -101,3 +101,4 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | INC-010 | 2026-12-14 | Al sustituir `OWNER` por el usuario de GitHub (`ed9408`) con un reemplazo global, la variable de GitHub Actions `${GITHUB_REPOSITORY_OWNER}` de `release.yml` quedó como `${GITHUB_REPOSITORY_ed9408}` (inexistente): la actualización de la fórmula de Homebrew habría fallado en la primera release. También se alteraron textos de ayuda que describían el formato `usuario/repositorio`. | Restaurada la variable y los textos de ayuda. Verificado que no quedan `OWNER` ni variables `GITHUB_*` alteradas. |
 | INC-011 | 2026-12-14 | La primera ejecución de CI avisó de que `actions/checkout@v4` y `actions/setup-node@v4` usan Node 20, obsoleto en los runners de GitHub (se forzaban a Node 24). | Actualizadas a `checkout@v7` y `setup-node@v7`. Revisados los cambios incompatibles (caché automática solo con npm + `packageManager`; v7 ya no exporta un `NODE_AUTH_TOKEN` de relleno): no afectan, porque no declaramos `packageManager` y la publicación define `NODE_AUTH_TOKEN` explícitamente. |
 | INC-012 | 2026-12-14 | Revisión previa a la release: `package.json` no tenía el campo `repository`. `npm publish --provenance` exige que `repository.url` coincida con el repositorio de GitHub que publica; sin él, npm rechaza la publicación. | Añadidos `repository`, `homepage`, `bugs` y `author`. Verificado con `bun pm pack --dry-run`: el paquete contiene solo package.json, LICENSE, README.md y dist/npm/cli.js. |
+| INC-013 | 2026-12-14 | Tras `npm publish`, `cabinet-cli` aparece en el registro solo con un placeholder `0.0.0-stage` ("submitted for review and is awaiting a staged release"); la 0.1.0 aún no se puede instalar. El log de publicación confirma que npm la aceptó, con provenance firmada. | Resuelto: tras la revisión en npmjs.com, `latest` apunta a `0.1.0` (bin `cabinet`, provenance y `repository` correctos). En futuras versiones, contar con este paso de revisión de npm tras el workflow. |
