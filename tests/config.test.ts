@@ -15,7 +15,9 @@ const CLI = join(import.meta.dir, "../src/cli.ts");
 function cli(home: string, args: string[], env: Record<string, string> = {}) {
   const r = Bun.spawnSync(["bun", CLI, ...args], {
     cwd: home,
-    env: { ...process.env, CABINET_HOME: home, CABINET_LANG: "", LANG: "es_ES.UTF-8", ...env },
+    // Idioma del "sistema" fijado por completo: LC_ALL tiene prioridad sobre LANG, y algunos equipos
+    // (p. ej. los macOS de GitHub Actions) definen LC_ALL=en_US.UTF-8 (INC-017).
+    env: { ...process.env, CABINET_HOME: home, CABINET_LANG: "", LC_ALL: "es_ES.UTF-8", LC_MESSAGES: "", LANG: "es_ES.UTF-8", ...env },
   });
   return { code: r.exitCode, out: r.stdout.toString() + r.stderr.toString() };
 }
