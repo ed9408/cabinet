@@ -165,7 +165,12 @@ para añadir sugerencias a un comando nuevo basta con tocar ese archivo.
 ### Cada versión
 
 1. Actualiza `version` en `package.json`.
-2. Crea y sube el tag: `git tag v0.1.0 && git push --tags`.
+2. Añade la sección `## [X.Y.Z] - fecha` a [CHANGELOG.md](CHANGELOG.md): será el texto de la release
+   de GitHub (si falta, el workflow se detiene antes de publicar nada).
+3. Haz commit y push, y espera a que la CI pase.
+4. Crea y sube el tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+5. Tras el workflow, npm puede tardar unos minutos en procesar la versión (INC-013); compruébalo con
+   `npm view cabinet-cli version`.
 
 El workflow `release.yml` comprueba que el tag coincide con `package.json`, ejecuta los tests,
 compila los ejecutables, crea la release de GitHub con `checksums.txt`, publica `cabinet-cli` en npm

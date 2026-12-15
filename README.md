@@ -346,4 +346,4 @@ Tus preferencias y plantillas personalizadas están en `~/.cabinet/`; bórrala s
 
 ---
 
-[Roadmap](ROADMAP.md) · [Contribuir y desarrollo](CONTRIBUTING.md) · [Licencia MIT](LICENSE)
+[Cambios](CHANGELOG.md) · [Roadmap](ROADMAP.md) · [Contribuir y desarrollo](CONTRIBUTING.md) · [Licencia MIT](LICENSE)

@@ -86,6 +86,7 @@ Entrega acordada: una mejora a la vez, revisada antes de seguir.
 - [x] H8.4 `cabinet doctor`: versión, plataforma y método de instalación (Homebrew/script/npm/fuente, base para `upgrade`), idioma y su origen, runtimes (Node ≥ 22.18), gestores, git e identidad (sin mostrar el correo), preferencias y plantillas con sus errores; resumen de avisos (2026-12-15)
 - [x] H8.5 Autocompletado: `cabinet completion <bash|zsh|fish|powershell>`; los scripts consultan `cabinet __complete` (sin listas fijas: respeta compatibilidades y plantillas de usuario, con descripciones en zsh/fish/PowerShell); Homebrew los instala automáticamente; bash 3.2 y zsh probados en local (zsh también interactivo), fish y PowerShell en la CI (2026-12-15)
 - [x] H8.6 Aviso de nueva versión (una consulta al día como máximo, en paralelo al comando; solo en terminal; `updates`/`CABINET_NO_UPDATE_CHECK` para desactivarlo) y `cabinet upgrade [--check]` según el método de instalación: `brew upgrade`, `npm`/`pnpm`/`bun add -g`, npx/bunx (nada que hacer), o descarga + checksum + reemplazo atómico del ejecutable (probado de extremo a extremo: un binario compilado se actualizó a sí mismo) (2026-12-15)
+- [ ] H8.7 Publicar v0.2.0: versión en `package.json`, `CHANGELOG.md` (las notas de la release salen de ahí; el workflow se detiene antes de publicar si falta la sección), push, CI y tag
 
 ## Verificación realizada (2026-12-14)
 

@@ -5,7 +5,7 @@ compromiso: el orden puede cambiar según el uso y los comentarios.
 
 Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 
-## v0.1 — Primera publicación
+## ✅ v0.1 — Primera publicación (publicada)
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
@@ -13,7 +13,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | Probar `install.ps1` en la CI de Windows | El instalador de Windows nunca se ha ejecutado de verdad. | S |
 | Smoke test periódico de los proyectos generados | Los archivos base usan rangos de versión (`^`); una nueva versión de Vite, Next o Nest puede romper los proyectos generados sin que ningún test lo detecte. Un job semanal que genere, instale y compile cada framework avisaría a tiempo. | M |
 
-## v0.2 — Experiencia de uso
+## ✅ v0.2 — Experiencia de uso (v0.2.0)
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
