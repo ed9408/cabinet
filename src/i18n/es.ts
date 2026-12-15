@@ -143,6 +143,7 @@ export const es = {
     install: "Instalar dependencias",
     commit: "Crear el commit inicial (requiere git)",
     lang: "Idioma de la interfaz",
+    updates: "Avisar de nuevas versiones",
   },
   configDefaults: {
     pm: "el primero instalado (bun → npm → pnpm)",
@@ -150,6 +151,7 @@ export const es = {
     install: "se pregunta; con -y, no",
     commit: "se pregunta; con -y, no",
     lang: "idioma del sistema",
+    updates: "sí (como mucho una consulta al día)",
   },
   configUnsetLabel: "sin definir",
   configSaved: (key: string, value: string) => `Preferencia guardada: ${key} = ${value}`,
@@ -208,6 +210,29 @@ export const es = {
   completionUsage: (shells: string[]) =>
     `Uso: cabinet completion <${shells.join("|")}>. Imprime el script de autocompletado; consulta el README para instalarlo.`,
 
+  // upgrade
+  updateAvailable: (current: string, latest: string) =>
+    `Hay una nueva versión de cabinet: ${current} → ${latest}. Actualízala con: cabinet upgrade`,
+  upgradeChecking: "Buscando la última versión",
+  upgradeOffline: "No se pudo consultar la última versión publicada (¿sin conexión?).",
+  upgradeUpToDate: (v: string) => `Ya tienes la última versión (${v}).`,
+  upgradeAvailable: (current: string, latest: string) => `Nueva versión disponible: ${current} → ${latest}`,
+  upgradeHow: (how: string) => `Para actualizar: ${how}`,
+  upgradeConfirm: (latest: string) => `¿Actualizar a la versión ${latest}?`,
+  upgradeRunning: (cmd: string) => `Ejecutando: ${cmd}`,
+  upgradeDone: (v: string) => `cabinet actualizado a la versión ${v}.`,
+  upgradeDownloading: (asset: string) => `Descargando ${asset}`,
+  upgradeEphemeral: "Estás usando npx/bunx, que ya ejecuta la última versión publicada: no hay nada que actualizar.",
+  upgradeSource: "Estás ejecutando cabinet desde el código fuente: actualízalo con git pull.",
+  upgradeUnsupported: (platform: string) =>
+    `No hay ejecutable publicado para ${platform}; instala cabinet con npm: npm install -g cabinet-cli`,
+  upgradeDownloadFailed: (url: string, status: number) => `No se pudo descargar ${url} (HTTP ${status}).`,
+  upgradeNoChecksum: (asset: string) => `La release no incluye el checksum de ${asset}; por seguridad no se actualiza.`,
+  upgradeChecksumMismatch: (asset: string) => `El checksum de ${asset} no coincide; por seguridad no se actualiza.`,
+  upgradeNoPermission: (dir: string) =>
+    `No hay permiso para escribir en ${dir}. Ejecuta el comando con permisos de administrador (p. ej. sudo cabinet upgrade).`,
+  upgradeCommandFailed: (cmd: string) => `"${cmd}" falló; revisa la salida anterior.`,
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -220,8 +245,9 @@ ${b("Uso")}
                                   Gestiona plantillas de arquitectura personalizadas
   cabinet doctor                  Diagnóstico del entorno (útil al reportar un problema)
   cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
+  cabinet upgrade [--check]       Actualiza cabinet a la última versión (--check: solo comprueba)
   cabinet config [list|get|set|unset|path]
-                                  Preferencias: pm, git, install, commit, lang (sin argumentos: editor interactivo)
+                                  Preferencias: pm, git, install, commit, lang, updates (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack

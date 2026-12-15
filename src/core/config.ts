@@ -15,6 +15,7 @@ export interface Config {
   install?: boolean;
   commit?: boolean;
   lang?: "es" | "en";
+  updates?: boolean;
 }
 export type ConfigKey = keyof Config;
 
@@ -25,6 +26,7 @@ export const CONFIG_VALUES: Record<ConfigKey, readonly string[]> = {
   install: ["true", "false"],
   commit: ["true", "false"],
   lang: ["es", "en"],
+  updates: ["true", "false"],
 };
 export const CONFIG_KEYS = Object.keys(CONFIG_VALUES) as ConfigKey[];
 

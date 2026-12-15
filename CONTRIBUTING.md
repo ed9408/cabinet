@@ -27,6 +27,15 @@ bun run build:npm            # bundle para npm en dist/npm/cli.js
 
 Para probar en otro idioma: `CABINET_LANG=en bun run dev`.
 
+Variables útiles al desarrollar:
+
+| Variable | Para qué |
+| --- | --- |
+| `CABINET_HOME` | Carpeta de datos (preferencias, plantillas, caché del aviso de versión). Por defecto `~/.cabinet` |
+| `CABINET_LANG` | Forzar idioma (`es`/`en`) |
+| `CABINET_RELEASES_URL` | Base de las releases (por defecto `https://github.com/ed9408/cabinet/releases`); los tests de `upgrade` la apuntan a un servidor local |
+| `CABINET_NO_UPDATE_CHECK` | Desactivar el aviso de nueva versión |
+
 Para no tocar tus preferencias ni plantillas reales al probar, usa otra carpeta de datos:
 `CABINET_HOME=/tmp/cabinet-pruebas bun run dev -- config`. Los tests de `tests/config.test.ts` hacen
 lo mismo.
@@ -48,6 +57,7 @@ src/
     config.ts             preferencias (~/.cabinet/config.json)
     install.ts            método de instalación (Homebrew, script, npm, código fuente)
     complete.ts           sugerencias de autocompletado (`cabinet __complete`)
+    update.ts             última versión publicada, aviso diario y reemplazo del ejecutable (`cabinet upgrade`)
     runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
   catalog/
@@ -113,6 +123,18 @@ para añadir sugerencias a un comando nuevo basta con tocar ese archivo.
 - El script de bash debe funcionar en bash 3.2 (el de macOS): no uses `mapfile` ni `"${arr[@]:i:n}"`
   con un `IFS` distinto del normal (junta las palabras en una; INC-014).
 - bash y zsh se prueban en `bun test`; fish y PowerShell, en la CI de Linux.
+
+## Actualizaciones
+
+- La última versión se obtiene de la redirección de `/releases/latest` (una petición `HEAD`, sin el
+  límite de la API de GitHub). El resultado, incluso si falla, se guarda un día en
+  `~/.cabinet/update-check.json`: sin red, el coste es como mucho ~1,5 s una vez al día.
+- `cabinet upgrade` elige la estrategia con `upgradeStrategy()` a partir de `detectInstall()`.
+- Para la instalación por script, `replaceBinary()` descarga junto al ejecutable, verifica el
+  checksum con `checksums.txt` y renombra encima (atómico). En Windows renombra el `.exe` en uso a
+  `.old`, que se borra en la siguiente ejecución.
+- El repositorio (`ed9408/cabinet`) está en `REPO` (`src/core/update.ts`) y en los instaladores de
+  `install/`: si cambia, actualiza ambos.
 
 ## Pruebas
 

@@ -15,7 +15,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F5 Distribución | ✅ Completada (v0.1.0 publicada) | 2026-12-14 |
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
-| F8 v0.2 Experiencia de uso | 🟡 En curso (5/6) | — |
+| F8 v0.2 Experiencia de uso | ✅ Completada (6/6); pendiente publicar v0.2.0 | 2026-12-15 |
 
 ## Fases e hitos
 
@@ -85,7 +85,7 @@ Entrega acordada: una mejora a la vez, revisada antes de seguir.
 - [x] H8.3 Commit inicial: el asistente pregunta siempre que se inicializa git; `--commit`/`--no-commit` y preferencia `commit`; se hace tras instalar (incluye el lockfile); mensaje `chore: estructura inicial (<framework> + <arquitectura>) generada con cabinet`; si falla (p. ej. git sin identidad) avisa con la causa y cómo hacerlo a mano, sin abortar (2026-12-15)
 - [x] H8.4 `cabinet doctor`: versión, plataforma y método de instalación (Homebrew/script/npm/fuente, base para `upgrade`), idioma y su origen, runtimes (Node ≥ 22.18), gestores, git e identidad (sin mostrar el correo), preferencias y plantillas con sus errores; resumen de avisos (2026-12-15)
 - [x] H8.5 Autocompletado: `cabinet completion <bash|zsh|fish|powershell>`; los scripts consultan `cabinet __complete` (sin listas fijas: respeta compatibilidades y plantillas de usuario, con descripciones en zsh/fish/PowerShell); Homebrew los instala automáticamente; bash 3.2 y zsh probados en local (zsh también interactivo), fish y PowerShell en la CI (2026-12-15)
-- [ ] H8.6 Aviso de nueva versión y `cabinet upgrade` (actualiza según el método de instalación)
+- [x] H8.6 Aviso de nueva versión (una consulta al día como máximo, en paralelo al comando; solo en terminal; `updates`/`CABINET_NO_UPDATE_CHECK` para desactivarlo) y `cabinet upgrade [--check]` según el método de instalación: `brew upgrade`, `npm`/`pnpm`/`bun add -g`, npx/bunx (nada que hacer), o descarga + checksum + reemplazo atómico del ejecutable (probado de extremo a extremo: un binario compilado se actualizó a sí mismo) (2026-12-15)
 
 ## Verificación realizada (2026-12-14)
 

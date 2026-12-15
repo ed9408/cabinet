@@ -5,12 +5,15 @@ import pc from "picocolors";
 import { version } from "../package.json";
 import { configCommand } from "./commands/config";
 import { doctorCommand } from "./commands/doctor";
+import { upgradeCommand } from "./commands/upgrade";
 import { listCommand } from "./commands/list";
 import { newCommand } from "./commands/new";
 import { templatesCommand } from "./commands/templates";
 import { completeCommand, SHELLS, type Shell } from "./core/complete";
 import { completionScripts } from "./core/completion-scripts";
 import { loadConfig } from "./core/config";
+import { detectInstall } from "./core/install";
+import { checkForUpdate, cleanupOldBinary, shouldCheckForUpdates } from "./core/update";
 import { CabinetError } from "./core/types";
 import { setLang, t } from "./i18n";
 import { createRegistry } from "./core/user-templates";
@@ -52,6 +55,7 @@ async function main() {
       "no-commit": { type: "boolean" },
       "dry-run": { type: "boolean" },
       yes: { type: "boolean", short: "y" },
+      check: { type: "boolean" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -61,6 +65,32 @@ async function main() {
   if (values.version) return console.log(version);
   if (values.help || command === "help") return console.log(help());
 
+  // Windows: borra el ejecutable anterior que dejó un `cabinet upgrade` (ya no está en uso).
+  if (process.platform === "win32") cleanupOldBinary(detectInstall().path);
+
+  // El aviso de nueva versión se consulta en paralelo al comando y se muestra al terminar.
+  const update = shouldCheckForUpdates({
+    command,
+    interactive: Boolean(process.stdout.isTTY),
+    env: process.env,
+    updates: config.updates,
+  })
+    ? checkForUpdate(version)
+    : Promise.resolve(undefined);
+
+  await run(command, args, values, config, configWarnings);
+
+  const latest = await update;
+  if (latest) console.log(`\n${pc.yellow("↑")} ${pc.yellow(t.updateAvailable(version, latest))}`);
+}
+
+async function run(
+  command: string | undefined,
+  args: string[],
+  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean },
+  config: ReturnType<typeof loadConfig>["config"],
+  configWarnings: string[],
+) {
   const { registry, warnings } = await createRegistry();
   // doctor muestra los avisos dentro de su informe; el resto de comandos, al empezar.
   if (command === "doctor") return doctorCommand(registry, config, configWarnings, warnings);
@@ -78,6 +108,8 @@ async function main() {
       return templatesCommand(registry, args);
     case "config":
       return configCommand(args, config);
+    case "upgrade":
+      return upgradeCommand(values);
     case "completion": {
       const shell = args[0];
       if (!shell || !SHELLS.includes(shell as Shell)) throw new CabinetError(t.completionUsage([...SHELLS]));

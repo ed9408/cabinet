@@ -51,7 +51,7 @@ describe("sugerencias", () => {
   test("valores de --pm, list, config y completion", () => {
     expect(values(["new", "app", "--pm"])).toEqual(["bun", "npm", "pnpm"]);
     expect(values(["list"])).toEqual(["frameworks", "archs"]);
-    expect(values(["config", "set"])).toEqual(["pm", "git", "install", "commit", "lang"]);
+    expect(values(["config", "set"])).toEqual(["pm", "git", "install", "commit", "lang", "updates"]);
     expect(values(["config", "set", "lang"])).toEqual(["es", "en"]);
     expect(values(["completion"])).toEqual(["bash", "zsh", "fish", "powershell"]);
   });

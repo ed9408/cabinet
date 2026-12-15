@@ -127,6 +127,7 @@ export const en: typeof es = {
     install: "Install dependencies",
     commit: "Create the initial commit (requires git)",
     lang: "Interface language",
+    updates: "Notify about new versions",
   },
   configDefaults: {
     pm: "the first one installed (bun → npm → pnpm)",
@@ -134,6 +135,7 @@ export const en: typeof es = {
     install: "asked; with -y, no",
     commit: "asked; with -y, no",
     lang: "system language",
+    updates: "yes (at most one check per day)",
   },
   configUnsetLabel: "not set",
   configSaved: (key, value) => `Preference saved: ${key} = ${value}`,
@@ -188,6 +190,25 @@ export const en: typeof es = {
   completionUsage: (shells) =>
     `Usage: cabinet completion <${shells.join("|")}>. Prints the completion script; see the README to install it.`,
 
+  updateAvailable: (current, latest) => `A new version of cabinet is available: ${current} → ${latest}. Update with: cabinet upgrade`,
+  upgradeChecking: "Looking for the latest version",
+  upgradeOffline: "Could not check the latest published version (offline?).",
+  upgradeUpToDate: (v) => `You already have the latest version (${v}).`,
+  upgradeAvailable: (current, latest) => `New version available: ${current} → ${latest}`,
+  upgradeHow: (how) => `To update: ${how}`,
+  upgradeConfirm: (latest) => `Update to version ${latest}?`,
+  upgradeRunning: (cmd) => `Running: ${cmd}`,
+  upgradeDone: (v) => `cabinet updated to version ${v}.`,
+  upgradeDownloading: (asset) => `Downloading ${asset}`,
+  upgradeEphemeral: "You are using npx/bunx, which already runs the latest published version: nothing to update.",
+  upgradeSource: "You are running cabinet from source: update it with git pull.",
+  upgradeUnsupported: (platform) => `There is no published executable for ${platform}; install cabinet with npm: npm install -g cabinet-cli`,
+  upgradeDownloadFailed: (url, status) => `Could not download ${url} (HTTP ${status}).`,
+  upgradeNoChecksum: (asset) => `The release has no checksum for ${asset}; not updating, for safety.`,
+  upgradeChecksumMismatch: (asset) => `The checksum of ${asset} does not match; not updating, for safety.`,
+  upgradeNoPermission: (dir) => `No permission to write to ${dir}. Run the command with administrator rights (e.g. sudo cabinet upgrade).`,
+  upgradeCommandFailed: (cmd) => `"${cmd}" failed; check the output above.`,
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -199,8 +220,9 @@ ${b("Usage")}
                                   Manage custom architecture templates
   cabinet doctor                  Environment diagnostics (useful when reporting an issue)
   cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
+  cabinet upgrade [--check]       Update cabinet to the latest version (--check: only check)
   cabinet config [list|get|set|unset|path]
-                                  Preferences: pm, git, install, commit, lang (no arguments: interactive editor)
+                                  Preferences: pm, git, install, commit, lang, updates (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack

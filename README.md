@@ -119,6 +119,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `cabinet config` | Edita tus [preferencias](#preferencias) (gestor, git, dependencias, idioma). |
 | `cabinet doctor` | Diagnóstico del entorno: versión, método de instalación, runtimes, gestores de paquetes, git, preferencias y plantillas. |
 | `cabinet completion <shell>` | Script de [autocompletado](#autocompletado) para bash, zsh, fish o PowerShell. |
+| `cabinet upgrade [--check]` | [Actualiza cabinet](#actualizar-y-desinstalar) a la última versión, según cómo lo instalaste. |
 | `cabinet templates …` | Gestiona [plantillas personalizadas](#plantillas-personalizadas). |
 | `cabinet --help` / `--version` | Ayuda y versión. |
 
@@ -224,6 +225,7 @@ cabinet config list               # ver todas
 | `install` | `true`, `false` | Se pregunta; con `-y`, no. |
 | `commit` | `true`, `false` | Se pregunta (solo si se inicializa git); con `-y`, no. |
 | `lang` | `es`, `en` | Idioma del sistema. |
+| `updates` | `true`, `false` | Avisar de nuevas versiones (como mucho una consulta al día). |
 
 Se guardan en `~/.cabinet/config.json`. Si el archivo tiene errores, los valores inválidos se ignoran
 con un aviso.
@@ -315,16 +317,30 @@ Si reportas un problema, incluye su salida (no muestra tu correo de git).
 | `Falta --framework` u otra opción | Estás usando `-y` o una terminal no interactiva: indica la opción o quita `-y`. |
 | `No se creó el commit inicial` | git no tiene tu nombre y correo configurados (o el commit falló por otro motivo, que se indica). El proyecto sí se creó; configura git con `git config --global user.name` / `user.email` y haz el commit a mano. |
 | `Plantilla omitida …` | Tu JSON tiene errores; compruébalo con `cabinet templates validate <archivo>`. |
+| `No hay permiso para escribir en …` al ejecutar `cabinet upgrade` | Lo instalaste en una carpeta del sistema (p. ej. `/usr/local/bin`). Ejecuta `sudo cabinet upgrade`. |
 | La CLI sale en otro idioma | Usa `cabinet config set lang es` (o `en`). Comprueba también que no tengas definida `CABINET_LANG`, que tiene prioridad. |
 
 ## Actualizar y desinstalar
 
-| Instalado con | Actualizar | Desinstalar |
-| --- | --- | --- |
-| Script (macOS/Linux) | Vuelve a ejecutar el script | `rm ~/.local/bin/cabinet` |
-| Script (Windows) | Vuelve a ejecutar el script | Borra `%LOCALAPPDATA%\cabinet` y quítalo del `PATH` |
-| Homebrew | `brew upgrade cabinet` | `brew uninstall cabinet` |
-| npm | `npm install -g cabinet-cli@latest` | `npm uninstall -g cabinet-cli` |
+Cuando hay una versión nueva, cabinet te avisa al terminar un comando (lo comprueba como mucho una vez
+al día y nunca en scripts ni en CI). Para actualizar, sea cual sea la forma en que lo instalaste:
+
+```bash
+cabinet upgrade           # actualiza (pide confirmación; -y para no preguntar)
+cabinet upgrade --check   # solo comprueba si hay versión nueva
+```
+
+`cabinet upgrade` detecta cómo se instaló y hace lo que corresponde: `brew upgrade` con Homebrew,
+`npm`/`pnpm`/`bun add -g` si es un paquete global, o descarga el nuevo ejecutable, verifica su
+checksum y reemplaza el actual si usaste el script de instalación. Para desactivar el aviso:
+`cabinet config set updates false` (o la variable `CABINET_NO_UPDATE_CHECK=1`).
+
+| Instalado con | Desinstalar |
+| --- | --- |
+| Script (macOS/Linux) | `rm ~/.local/bin/cabinet` |
+| Script (Windows) | Borra `%LOCALAPPDATA%\cabinet` y quítalo del `PATH` |
+| Homebrew | `brew uninstall cabinet` |
+| npm | `npm uninstall -g cabinet-cli` |
 
 Tus preferencias y plantillas personalizadas están en `~/.cabinet/`; bórrala si ya no las necesitas.
 
