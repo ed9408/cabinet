@@ -57,3 +57,12 @@ export async function askText(message: string, placeholder: string, validate: (v
 export async function askConfirm(message: string, initialValue = true) {
   return guard(await p.confirm({ message, initialValue, active: t.yes, inactive: t.no }));
 }
+
+/** Selector simple (sin flags): para menús como el editor de preferencias. */
+export async function askSelect<T extends string>(
+  message: string,
+  options: { value: T; label: string; hint?: string }[],
+  initialValue?: T,
+): Promise<T> {
+  return guard(await p.select({ message, options: options as never, initialValue: initialValue as never })) as T;
+}

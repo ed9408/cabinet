@@ -45,6 +45,9 @@ export const detectRuntimes = (): Set<Runtime> => new Set(RUNTIMES.filter((r) =>
 export const detectPackageManagers = (): Set<PackageManager> =>
   new Set(PACKAGE_MANAGERS.filter((m) => toolVersion(m)));
 
-/** Gestor por defecto: el primero instalado en el orden bun → npm → pnpm; `bun` si no hay ninguno. */
-export const defaultPackageManager = (installed: Set<PackageManager>): PackageManager =>
-  PACKAGE_MANAGERS.find((m) => installed.has(m)) ?? "bun";
+/**
+ * Gestor por defecto: el preferido si está instalado; si no, el primero instalado en el orden
+ * bun → npm → pnpm; `bun` si no hay ninguno.
+ */
+export const defaultPackageManager = (installed: Set<PackageManager>, preferred?: PackageManager): PackageManager =>
+  preferred && installed.has(preferred) ? preferred : (PACKAGE_MANAGERS.find((m) => installed.has(m)) ?? "bun");

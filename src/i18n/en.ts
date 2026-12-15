@@ -109,6 +109,33 @@ export const en: typeof es = {
   tplExampleCore: "Business logic.",
   tplExampleAdapters: "Integrations with the outside world.",
 
+  configUnknownKey: (key, valid) => `Unknown preference: "${key}". Available: ${list(valid)}`,
+  configInvalidValue: (key, value, valid) => `Invalid value for ${key}: "${value}". Options: ${list(valid)}`,
+  configCorrupt: (path, reason) => `Ignoring preferences in ${path}: not valid JSON (${reason}).`,
+  configFile: "File",
+  configDescriptions: {
+    pm: "Default package manager",
+    git: "Initialize a git repository",
+    install: "Install dependencies",
+    lang: "Interface language",
+  },
+  configDefaults: {
+    pm: "the first one installed (bun → npm → pnpm)",
+    git: "asked; with -y, no",
+    install: "asked; with -y, no",
+    lang: "system language",
+  },
+  configUnsetLabel: "not set",
+  configSaved: (key, value) => `Preference saved: ${key} = ${value}`,
+  configRemoved: (key) => `Preference removed: ${key} (the default will be used)`,
+  configUsage: "Usage: cabinet config [list | get <key> | set <key> <value> | unset <key> | path]",
+  configMenu: "Which preference do you want to change?",
+  configExit: "Exit",
+  configNoPreference: "No preference (default)",
+  configAskValue: (key) => `Value for ${key}`,
+  configTitle: "Preferences",
+  prefPmMissing: (pm, fallback) => `Your preferred package manager ("${pm}") is not installed; "${fallback}" will be used.`,
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -118,6 +145,8 @@ ${b("Usage")}
   cabinet list [frameworks|archs] Show frameworks and compatible architectures
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
+  cabinet config [list|get|set|unset|path]
+                                  Preferences: pm, git, install, lang (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack
@@ -136,7 +165,7 @@ ${b("Options for new")}
 
 ${b("Language")}
   Spanish if the system uses any Spanish locale; English otherwise.
-  To force it: CABINET_LANG=es or CABINET_LANG=en
+  To set it: cabinet config set lang en  (or the CABINET_LANG=es|en variable, which takes precedence)
 
 ${b("Examples")}
   cabinet new api --framework node --arch hexagonal --git

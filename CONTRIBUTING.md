@@ -27,6 +27,10 @@ bun run build:npm            # bundle para npm en dist/npm/cli.js
 
 Para probar en otro idioma: `CABINET_LANG=en bun run dev`.
 
+Para no tocar tus preferencias ni plantillas reales al probar, usa otra carpeta de datos:
+`CABINET_HOME=/tmp/cabinet-pruebas bun run dev -- config`. Los tests de `tests/config.test.ts` hacen
+lo mismo.
+
 ## Estructura del código
 
 ```text
@@ -40,7 +44,8 @@ src/
     registry.ts           catálogo + reglas de compatibilidad
     generator.ts          buildPlan (plan en memoria) y writePlan (escritura)
     user-templates.ts     carga y validación de ~/.cabinet/templates
-    runtime.ts            detección de bun/node instalados
+    config.ts             preferencias (~/.cabinet/config.json)
+    runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
   catalog/
     frameworks/           archivos base de cada framework (frontend, backend, fullstack)

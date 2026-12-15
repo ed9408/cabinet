@@ -123,6 +123,36 @@ export const es = {
   tplExampleCore: "Lógica de negocio.",
   tplExampleAdapters: "Integraciones con el exterior.",
 
+  // config
+  configUnknownKey: (key: string, valid: string[]) => `Preferencia desconocida: "${key}". Disponibles: ${list(valid)}`,
+  configInvalidValue: (key: string, value: string, valid: string[]) =>
+    `Valor inválido para ${key}: "${value}". Opciones: ${list(valid)}`,
+  configCorrupt: (path: string, reason: string) => `Se ignoran las preferencias de ${path}: no es un JSON válido (${reason}).`,
+  configFile: "Archivo",
+  configDescriptions: {
+    pm: "Gestor de paquetes por defecto",
+    git: "Inicializar un repositorio git",
+    install: "Instalar dependencias",
+    lang: "Idioma de la interfaz",
+  },
+  configDefaults: {
+    pm: "el primero instalado (bun → npm → pnpm)",
+    git: "se pregunta; con -y, no",
+    install: "se pregunta; con -y, no",
+    lang: "idioma del sistema",
+  },
+  configUnsetLabel: "sin definir",
+  configSaved: (key: string, value: string) => `Preferencia guardada: ${key} = ${value}`,
+  configRemoved: (key: string) => `Preferencia eliminada: ${key} (se usará el valor por defecto)`,
+  configUsage: "Uso: cabinet config [list | get <clave> | set <clave> <valor> | unset <clave> | path]",
+  configMenu: "¿Qué preferencia quieres cambiar?",
+  configExit: "Salir",
+  configNoPreference: "Sin preferencia (valor por defecto)",
+  configAskValue: (key: string) => `Valor para ${key}`,
+  configTitle: "Preferencias",
+  prefPmMissing: (pm: string, fallback: string) =>
+    `Tu gestor de paquetes preferido ("${pm}") no está instalado; se usará "${fallback}".`,
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -133,6 +163,8 @@ ${b("Uso")}
   cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
+  cabinet config [list|get|set|unset|path]
+                                  Preferencias: pm, git, install, lang (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack
@@ -151,7 +183,7 @@ ${b("Opciones de new")}
 
 ${b("Idioma")}
   Español si el sistema usa cualquier variante de español; inglés en otro caso.
-  Para forzarlo: CABINET_LANG=es o CABINET_LANG=en
+  Para fijarlo: cabinet config set lang es  (o la variable CABINET_LANG=es|en, que tiene prioridad)
 
 ${b("Ejemplos")}
   cabinet new api --framework node --arch hexagonal --git

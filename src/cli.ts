@@ -3,17 +3,24 @@ import * as p from "@clack/prompts";
 import { parseArgs } from "node:util";
 import pc from "picocolors";
 import { version } from "../package.json";
+import { configCommand } from "./commands/config";
 import { listCommand } from "./commands/list";
 import { newCommand } from "./commands/new";
 import { templatesCommand } from "./commands/templates";
+import { loadConfig } from "./core/config";
 import { CabinetError } from "./core/types";
-import { t } from "./i18n";
+import { setLang, t } from "./i18n";
 import { createRegistry } from "./core/user-templates";
 import { banner } from "./tui/banner";
 
 const help = () => `\n${banner(version)}\n${t.help((text) => pc.bold(text))}`;
 
 async function main() {
+  // Preferencias antes que nada: el idioma guardado debe aplicarse también a la ayuda y a los errores.
+  // Orden de prioridad del idioma: CABINET_LANG → preferencia `lang` → idioma del sistema.
+  const { config, warnings: configWarnings } = loadConfig();
+  if (config.lang && !process.env.CABINET_LANG) setLang(config.lang);
+
   const { values, positionals } = parseArgs({
     allowPositionals: true,
     options: {
@@ -41,18 +48,20 @@ async function main() {
   if (values.help || command === "help") return console.log(help());
 
   const { registry, warnings } = await createRegistry();
-  for (const w of warnings) p.log.warn(w);
+  for (const w of [...configWarnings, ...warnings]) p.log.warn(w);
 
   switch (command) {
     case undefined:
     case "new":
     case "create":
-      return newCommand(registry, args[0], values);
+      return newCommand(registry, args[0], values, config);
     case "list":
     case "ls":
       return listCommand(registry, args[0], values);
     case "templates":
       return templatesCommand(registry, args);
+    case "config":
+      return configCommand(args, config);
     default:
       throw new CabinetError(t.unknownCommand(command));
   }

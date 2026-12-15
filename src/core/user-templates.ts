@@ -1,13 +1,13 @@
 import { readdir, readFile } from "node:fs/promises";
-import { homedir } from "node:os";
 import { join } from "node:path";
 import { z } from "zod";
 import { builtinArchitectures, builtinFrameworks } from "../catalog";
 import { lang, t } from "../i18n";
+import { cabinetHome } from "./config";
 import { Registry } from "./registry";
 import { PROJECT_TYPES, type Architecture } from "./types";
 
-export const templatesDir = () => process.env.CABINET_TEMPLATES_DIR ?? join(homedir(), ".cabinet", "templates");
+export const templatesDir = () => process.env.CABINET_TEMPLATES_DIR ?? join(cabinetHome(), "templates");
 
 // Los esquemas se construyen al validar para que los mensajes salgan en el idioma activo.
 function architectureSchema() {

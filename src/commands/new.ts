@@ -1,5 +1,6 @@
 import * as p from "@clack/prompts";
 import pc from "picocolors";
+import type { Config } from "../core/config";
 import { exec } from "../core/exec";
 import { buildPlan, validateName, writePlan } from "../core/generator";
 import type { Registry } from "../core/registry";
@@ -77,10 +78,14 @@ async function chooseApp(
   return { framework, arch };
 }
 
-/** Gestor de paquetes: el indicado con --pm, o uno de los instalados (preseleccionado el primero de bun → npm → pnpm). */
-async function choosePackageManager(flags: NewFlags, interactive: boolean): Promise<PackageManager> {
+/**
+ * Gestor de paquetes: el indicado con --pm; si no, uno de los instalados, preseleccionando la preferencia
+ * guardada (si está instalada) o el primero de bun → npm → pnpm.
+ */
+async function choosePackageManager(flags: NewFlags, interactive: boolean, config: Config): Promise<PackageManager> {
   const installed = detectPackageManagers();
-  const fallback = defaultPackageManager(installed);
+  const fallback = defaultPackageManager(installed, config.pm);
+  if (!flags.pm && config.pm && config.pm !== fallback) p.log.warn(t.prefPmMissing(config.pm, fallback));
   if (flags.pm) {
     const pm = await choose<PackageManager>({
       flag: "pm",
@@ -109,7 +114,13 @@ async function choosePackageManager(flags: NewFlags, interactive: boolean): Prom
 }
 
 /** Completa las opciones con los flags y, si hay terminal, preguntando lo que falte. */
-async function resolveOptions(registry: Registry, name: string | undefined, flags: NewFlags, interactive: boolean) {
+async function resolveOptions(
+  registry: Registry,
+  name: string | undefined,
+  flags: NewFlags,
+  interactive: boolean,
+  config: Config,
+) {
   if (name === undefined) {
     if (!interactive) throw new CabinetError(t.missingName);
     name = await askText(t.askName, t.namePlaceholder, (v) => validateName(v));
@@ -147,26 +158,31 @@ async function resolveOptions(registry: Registry, name: string | undefined, flag
     });
   }
 
-  opts.pm = await choosePackageManager(flags, interactive);
+  opts.pm = await choosePackageManager(flags, interactive, config);
   const pmInstalled = detectPackageManagers().has(opts.pm);
   if (flags.install && !pmInstalled) throw new CabinetError(t.pmMissingInstall(opts.pm));
 
-  const toggle = async (on: boolean | undefined, off: boolean | undefined, message: string) =>
-    on ? true : off || !interactive || flags["dry-run"] ? false : askConfirm(message);
-  const git = await toggle(flags.git, flags["no-git"], t.askGit);
+  // Prioridad: flag → (con -y o sin terminal) preferencia → pregunta con la preferencia preseleccionada.
+  const toggle = async (on: boolean | undefined, off: boolean | undefined, pref: boolean | undefined, message: string) => {
+    if (on) return true;
+    if (off || flags["dry-run"]) return false;
+    if (!interactive) return pref ?? false;
+    return askConfirm(message, pref ?? true);
+  };
+  const git = await toggle(flags.git, flags["no-git"], config.git, t.askGit);
   // Solo se ofrece instalar si el gestor elegido está disponible.
-  const install = pmInstalled && (await toggle(flags.install, flags["no-install"], t.askInstall(opts.pm)));
+  const install = pmInstalled && (await toggle(flags.install, flags["no-install"], config.install, t.askInstall(opts.pm)));
   return { opts, git, install };
 }
 
-export async function newCommand(registry: Registry, name: string | undefined, flags: NewFlags) {
+export async function newCommand(registry: Registry, name: string | undefined, flags: NewFlags, config: Config = {}) {
   const interactive = !flags.yes && isInteractive();
   if (interactive) {
     console.log(`\n${banner(version)}\n`);
     p.intro(pc.cyan(t.newProject));
   }
 
-  const { opts, git, install } = await resolveOptions(registry, name, flags, interactive);
+  const { opts, git, install } = await resolveOptions(registry, name, flags, interactive, config);
   const plan = buildPlan(registry, opts);
   const tree = renderTree(plan);
 

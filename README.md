@@ -25,6 +25,7 @@ cabinet genera:
 - [Comandos](#comandos)
 - [Catálogo](#catálogo)
 - [Bun o Node.js](#bun-o-nodejs)
+- [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
 - [Idioma](#idioma)
 - [Solución de problemas](#solución-de-problemas)
@@ -114,6 +115,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `cabinet new [nombre] [opciones]` | Crea un proyecto. Pregunta lo que no indiques. |
 | `cabinet list` | Muestra los frameworks y las arquitecturas compatibles con cada uno. |
 | `cabinet list archs` | Muestra todas las arquitecturas y a qué aplican. |
+| `cabinet config` | Edita tus [preferencias](#preferencias) (gestor, git, dependencias, idioma). |
 | `cabinet templates …` | Gestiona [plantillas personalizadas](#plantillas-personalizadas). |
 | `cabinet --help` / `--version` | Ayuda y versión. |
 
@@ -197,6 +199,30 @@ fallan con `Cannot access 'X' before initialization`. En ese caso, tipa esos par
 constructor(@Inject(forwardRef(() => BService)) private readonly b: WrapperType<BService>) {}
 ```
 
+## Preferencias
+
+Si siempre respondes lo mismo (por ejemplo, `pnpm` y git sí), guárdalo como preferencia. El
+asistente sigue preguntando, pero con tu preferencia ya seleccionada; con `-y` se usa directamente.
+Los flags (`--pm`, `--git`, `--no-install`…) siempre tienen prioridad.
+
+```bash
+cabinet config                    # editor interactivo
+cabinet config set pm pnpm        # guardar
+cabinet config get pm             # consultar (solo imprime el valor)
+cabinet config unset pm           # volver al valor por defecto
+cabinet config list               # ver todas
+```
+
+| Preferencia | Valores | Sin definir |
+| --- | --- | --- |
+| `pm` | `bun`, `npm`, `pnpm` | El primero instalado (bun → npm → pnpm). Si el preferido no está instalado, se avisa y se usa este. |
+| `git` | `true`, `false` | Se pregunta; con `-y`, no. |
+| `install` | `true`, `false` | Se pregunta; con `-y`, no. |
+| `lang` | `es`, `en` | Idioma del sistema. |
+
+Se guardan en `~/.cabinet/config.json`. Si el archivo tiene errores, los valores inválidos se ignoran
+con un aviso.
+
 ## Plantillas personalizadas
 
 Puedes añadir tus propias arquitecturas, por ejemplo el estándar de tu equipo. Son archivos JSON en
@@ -243,10 +269,11 @@ cabinet se muestra en **español** si tu sistema usa cualquier variante de espa�
 `es-419`…) y en **inglés** en cualquier otro caso. La documentación que se genera en el proyecto
 (`README.md`, `ARCHITECTURE.md`) sigue el mismo idioma.
 
-Para forzar un idioma:
+Para elegir el idioma:
 
 ```bash
-CABINET_LANG=es cabinet      # o CABINET_LANG=en
+cabinet config set lang en   # de forma permanente
+CABINET_LANG=es cabinet      # solo para un comando (tiene prioridad sobre la preferencia)
 ```
 
 ## Solución de problemas
@@ -259,7 +286,7 @@ CABINET_LANG=es cabinet      # o CABINET_LANG=en
 | No aparece `npm` o `pnpm` al elegir el gestor de paquetes | No está instalado o no está en el `PATH`. Puedes pedirlo con `--pm`, pero no se podrán instalar dependencias hasta que lo instales. |
 | `Falta --framework` u otra opción | Estás usando `-y` o una terminal no interactiva: indica la opción o quita `-y`. |
 | `Plantilla omitida …` | Tu JSON tiene errores; compruébalo con `cabinet templates validate <archivo>`. |
-| La CLI sale en otro idioma | Usa `CABINET_LANG=es` o `CABINET_LANG=en`. |
+| La CLI sale en otro idioma | Usa `cabinet config set lang es` (o `en`). Comprueba también que no tengas definida `CABINET_LANG`, que tiene prioridad. |
 
 ## Actualizar y desinstalar
 
@@ -270,7 +297,7 @@ CABINET_LANG=es cabinet      # o CABINET_LANG=en
 | Homebrew | `brew upgrade cabinet` | `brew uninstall cabinet` |
 | npm | `npm install -g cabinet-cli@latest` | `npm uninstall -g cabinet-cli` |
 
-Tus plantillas personalizadas están en `~/.cabinet/`; bórrala si ya no las necesitas.
+Tus preferencias y plantillas personalizadas están en `~/.cabinet/`; bórrala si ya no las necesitas.
 
 ---
 

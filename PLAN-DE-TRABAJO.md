@@ -15,7 +15,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F5 Distribución | ✅ Completada (v0.1.0 publicada) | 2026-12-14 |
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
-| F8 v0.2 Experiencia de uso | 🟡 En curso (1/6) | — |
+| F8 v0.2 Experiencia de uso | 🟡 En curso (2/6) | — |
 
 ## Fases e hitos
 
@@ -81,7 +81,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 Entrega acordada: una mejora a la vez, revisada antes de seguir.
 
 - [x] H8.1 Detectar gestores de paquetes instalados: el asistente solo ofrece los disponibles (avisa de los que faltan) y preselecciona el primero de bun → npm → pnpm; `--pm` no instalado genera con aviso, y con `--install` falla antes de escribir nada (2026-12-15)
-- [ ] H8.2 Preferencias guardadas (`cabinet config`, usadas como valor predeterminado)
+- [x] H8.2 Preferencias guardadas en `~/.cabinet/config.json` (`pm`, `git`, `install`, `lang`): `cabinet config` (editor interactivo, `list/get/set/unset/path`); en `new` son el valor preseleccionado y con `-y` se usan directamente; los flags tienen prioridad; idioma: `CABINET_LANG` → `lang` → sistema; carpeta de datos configurable con `CABINET_HOME` (2026-12-15)
 - [ ] H8.3 Commit inicial tras `git init` (el asistente pregunta)
 - [ ] H8.4 `cabinet doctor`
 - [ ] H8.5 Autocompletado (zsh, bash, fish, PowerShell)
