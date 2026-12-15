@@ -9,6 +9,8 @@ jobs:
   test:
     runs-on: ${{ matrix.os }}
     strategy:
+      # Si un sistema falla, los demás terminan igualmente: así se ven todos los resultados.
+      fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
     steps:

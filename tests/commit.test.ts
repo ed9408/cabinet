@@ -1,13 +1,16 @@
 import { describe, expect, test } from "bun:test";
-import { mkdtempSync } from "node:fs";
-import { devNull, tmpdir } from "node:os";
+import { mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const CLI = join(import.meta.dir, "../src/cli.ts");
 const tmp = () => mkdtempSync(join(tmpdir(), "cabinet-commit-"));
 
-// Git aislado del equipo: sin configuración global ni del sistema.
-const isolatedGit = { GIT_CONFIG_GLOBAL: devNull, GIT_CONFIG_NOSYSTEM: "1" };
+// Git aislado del equipo: sin configuración global ni del sistema. Se usa un archivo vacío real:
+// en Windows git no acepta os.devNull ("\\.\nul") como GIT_CONFIG_GLOBAL (INC-015).
+const emptyGitConfig = join(tmp(), "gitconfig");
+writeFileSync(emptyGitConfig, "");
+const isolatedGit = { GIT_CONFIG_GLOBAL: emptyGitConfig, GIT_CONFIG_NOSYSTEM: "1" };
 const identity = {
   GIT_AUTHOR_NAME: "Test",
   GIT_AUTHOR_EMAIL: "test@example.com",
