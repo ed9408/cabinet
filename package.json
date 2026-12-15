@@ -4,6 +4,15 @@
   "description": "TUI/CLI para generar proyectos frontend, backend o fullstack a partir de una arquitectura.",
   "type": "module",
   "license": "MIT",
+  "author": "Edward Rodriguez",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ed9408/cabinet.git"
+  },
+  "homepage": "https://github.com/ed9408/cabinet#readme",
+  "bugs": {
+    "url": "https://github.com/ed9408/cabinet/issues"
+  },
   "bin": {
     "cabinet": "dist/npm/cli.js"
   },
