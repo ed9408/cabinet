@@ -13,12 +13,15 @@ const PROBES: Record<string, Probe> = {
   node: { args: ["-e", "if (process.versions.bun) process.exit(1); console.log(process.version)"] },
   npm: { args: ["--version"], shell: true },
   pnpm: { args: ["--version"], shell: true },
+  git: { args: ["--version"] },
 };
 
 const versions = new Map<string, string | undefined>();
 
-/** Versión instalada de una herramienta (bun, node, npm, pnpm) o `undefined` si no está disponible. */
-export function toolVersion(tool: Runtime | PackageManager): string | undefined {
+export type Tool = Runtime | PackageManager | "git";
+
+/** Versión instalada de una herramienta (bun, node, npm, pnpm, git) o `undefined` si no está disponible. */
+export function toolVersion(tool: Tool): string | undefined {
   if (!versions.has(tool)) {
     const probe = PROBES[tool]!;
     let version: string | undefined;
@@ -29,7 +32,8 @@ export function toolVersion(tool: Runtime | PackageManager): string | undefined 
         timeout: 5000,
         shell: probe.shell && process.platform === "win32",
       });
-      if (result.status === 0) version = result.stdout.trim().replace(/^v/, "") || "?";
+      // "v22.18.0", "1.4.4", "git version 2.54.0 (Apple Git-157)" → número de versión.
+      if (result.status === 0) version = result.stdout.match(/\d+\.\d+(\.\d+)?/)?.[0] ?? "?";
     } catch {
       version = undefined;
     }
@@ -51,3 +55,14 @@ export const detectPackageManagers = (): Set<PackageManager> =>
  */
 export const defaultPackageManager = (installed: Set<PackageManager>, preferred?: PackageManager): PackageManager =>
   preferred && installed.has(preferred) ? preferred : (PACKAGE_MANAGERS.find((m) => installed.has(m)) ?? "bun");
+
+/** Compara versiones "a.b.c": negativo si a < b, 0 si iguales, positivo si a > b. */
+export function compareVersions(a: string, b: string): number {
+  const pa = a.split(".").map(Number);
+  const pb = b.split(".").map(Number);
+  for (let i = 0; i < Math.max(pa.length, pb.length); i++) {
+    const d = (pa[i] ?? 0) - (pb[i] ?? 0);
+    if (d) return d;
+  }
+  return 0;
+}

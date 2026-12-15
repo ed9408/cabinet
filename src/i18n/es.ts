@@ -163,6 +163,47 @@ export const es = {
   prefPmMissing: (pm: string, fallback: string) =>
     `Tu gestor de paquetes preferido ("${pm}") no está instalado; se usará "${fallback}".`,
 
+  // doctor
+  doctor: {
+    title: "Diagnóstico",
+    sections: {
+      cabinet: "cabinet",
+      language: "Idioma",
+      runtimes: "Runtimes",
+      pms: "Gestores de paquetes",
+      git: "git",
+      prefs: "Preferencias",
+      templates: "Plantillas",
+    },
+    install: {
+      homebrew: "instalado con Homebrew",
+      script: "instalado con el script de instalación",
+      npm: "instalado como paquete npm (cabinet-cli)",
+      source: "ejecutado desde el código fuente",
+    },
+    lang: (lang: string, source: string) => `${lang === "es" ? "español" : "inglés"} · ${source}`,
+    langSources: {
+      env: "variable CABINET_LANG",
+      config: "preferencia lang",
+      system: (locale: string) => `idioma del sistema (${locale})`,
+    },
+    missing: (tool: string) => `${tool}: no detectado`,
+    noBun: "bun no detectado: no se ofrecerán proyectos `bun` sin framework",
+    noNode: "node no detectado: no se ofrecerán proyectos `node` sin framework",
+    nodeTooOld: (v: string) => `node ${v}: los proyectos \`node\` sin framework requieren Node ≥ 22.18`,
+    noPm: "ningún gestor de paquetes detectado: no se podrán instalar dependencias",
+    prefPmMissing: (pm: string) => `la preferencia pm = ${pm} no está instalada; se usará otro gestor`,
+    noGit: "git no detectado: no se podrá inicializar el repositorio",
+    // Sin el correo: la salida de doctor está pensada para pegarse en reportes públicos.
+    identity: (name: string) => `nombre y correo configurados (${name})`,
+    noIdentity: "git sin nombre o correo: el commit inicial fallará (git config --global user.name / user.email)",
+    noPrefs: (path: string) => `sin preferencias guardadas (${path})`,
+    prefs: (summary: string, path: string) => `${summary} (${path})`,
+    templates: (n: number, dir: string) => `${n} ${n === 1 ? "plantilla personalizada" : "plantillas personalizadas"} (${dir})`,
+    ok: "Todo correcto.",
+    summary: (warnings: number) => `${warnings} ${warnings === 1 ? "aviso" : "avisos"}.`,
+  },
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -173,6 +214,7 @@ ${b("Uso")}
   cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
+  cabinet doctor                  Diagnóstico del entorno (útil al reportar un problema)
   cabinet config [list|get|set|unset|path]
                                   Preferencias: pm, git, install, commit, lang (sin argumentos: editor interactivo)
 

@@ -4,6 +4,7 @@ import { parseArgs } from "node:util";
 import pc from "picocolors";
 import { version } from "../package.json";
 import { configCommand } from "./commands/config";
+import { doctorCommand } from "./commands/doctor";
 import { listCommand } from "./commands/list";
 import { newCommand } from "./commands/new";
 import { templatesCommand } from "./commands/templates";
@@ -50,6 +51,8 @@ async function main() {
   if (values.help || command === "help") return console.log(help());
 
   const { registry, warnings } = await createRegistry();
+  // doctor muestra los avisos dentro de su informe; el resto de comandos, al empezar.
+  if (command === "doctor") return doctorCommand(registry, config, configWarnings, warnings);
   for (const w of [...configWarnings, ...warnings]) p.log.warn(w);
 
   switch (command) {

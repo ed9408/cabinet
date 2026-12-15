@@ -116,6 +116,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `cabinet list` | Muestra los frameworks y las arquitecturas compatibles con cada uno. |
 | `cabinet list archs` | Muestra todas las arquitecturas y a qué aplican. |
 | `cabinet config` | Edita tus [preferencias](#preferencias) (gestor, git, dependencias, idioma). |
+| `cabinet doctor` | Diagnóstico del entorno: versión, método de instalación, runtimes, gestores de paquetes, git, preferencias y plantillas. |
 | `cabinet templates …` | Gestiona [plantillas personalizadas](#plantillas-personalizadas). |
 | `cabinet --help` / `--version` | Ayuda y versión. |
 
@@ -279,6 +280,9 @@ CABINET_LANG=es cabinet      # solo para un comando (tiene prioridad sobre la pr
 ```
 
 ## Solución de problemas
+
+Empieza por `cabinet doctor`: revisa tu entorno y te avisa de lo que falta o está mal configurado.
+Si reportas un problema, incluye su salida (no muestra tu correo de git).
 
 | Problema | Solución |
 | --- | --- |

@@ -146,6 +146,45 @@ export const en: typeof es = {
   configTitle: "Preferences",
   prefPmMissing: (pm, fallback) => `Your preferred package manager ("${pm}") is not installed; "${fallback}" will be used.`,
 
+  doctor: {
+    title: "Diagnostics",
+    sections: {
+      cabinet: "cabinet",
+      language: "Language",
+      runtimes: "Runtimes",
+      pms: "Package managers",
+      git: "git",
+      prefs: "Preferences",
+      templates: "Templates",
+    },
+    install: {
+      homebrew: "installed with Homebrew",
+      script: "installed with the install script",
+      npm: "installed as an npm package (cabinet-cli)",
+      source: "running from source",
+    },
+    lang: (lang, source) => `${lang === "es" ? "Spanish" : "English"} · ${source}`,
+    langSources: {
+      env: "CABINET_LANG variable",
+      config: "lang preference",
+      system: (locale) => `system language (${locale})`,
+    },
+    missing: (tool) => `${tool}: not detected`,
+    noBun: "bun not detected: framework-less `bun` projects will not be offered",
+    noNode: "node not detected: framework-less `node` projects will not be offered",
+    nodeTooOld: (v) => `node ${v}: framework-less \`node\` projects require Node ≥ 22.18`,
+    noPm: "no package manager detected: dependencies cannot be installed",
+    prefPmMissing: (pm) => `the pm = ${pm} preference is not installed; another manager will be used`,
+    noGit: "git not detected: the repository cannot be initialized",
+    identity: (name) => `name and email configured (${name})`,
+    noIdentity: "git has no name or email: the initial commit will fail (git config --global user.name / user.email)",
+    noPrefs: (path) => `no saved preferences (${path})`,
+    prefs: (summary, path) => `${summary} (${path})`,
+    templates: (n, dir) => `${n} custom ${n === 1 ? "template" : "templates"} (${dir})`,
+    ok: "All good.",
+    summary: (warnings) => `${warnings} ${warnings === 1 ? "warning" : "warnings"}.`,
+  },
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -155,6 +194,7 @@ ${b("Usage")}
   cabinet list [frameworks|archs] Show frameworks and compatible architectures
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
+  cabinet doctor                  Environment diagnostics (useful when reporting an issue)
   cabinet config [list|get|set|unset|path]
                                   Preferences: pm, git, install, commit, lang (no arguments: interactive editor)
 

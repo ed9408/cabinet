@@ -36,7 +36,7 @@ lo mismo.
 ```text
 src/
   cli.ts                  entrada: parseo de argumentos y despacho de comandos
-  commands/               new (asistente + modo no interactivo), list, templates
+  commands/               new (asistente + modo no interactivo), list, templates, config, doctor
   tui/prompts.ts          preguntas interactivas (@clack/prompts)
   i18n/                   detección de idioma y mensajes (es.ts, en.ts)
   core/
@@ -45,6 +45,7 @@ src/
     generator.ts          buildPlan (plan en memoria) y writePlan (escritura)
     user-templates.ts     carga y validación de ~/.cabinet/templates
     config.ts             preferencias (~/.cabinet/config.json)
+    install.ts            método de instalación (Homebrew, script, npm, código fuente)
     runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
   catalog/
