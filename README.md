@@ -273,4 +273,4 @@ Tus plantillas personalizadas están en `~/.cabinet/`; bórrala si ya no las nec
 
 ---
 
-[Roadmap](ROADMAP.md) · [Contribuir y desarrollo](CONTRIBUTING.md)
+[Roadmap](ROADMAP.md) · [Contribuir y desarrollo](CONTRIBUTING.md) · [Licencia MIT](LICENSE)

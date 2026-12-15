@@ -117,7 +117,7 @@ smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependen
 - [x] Configurar el usuario de GitHub (`ed9408`) en `README.md`, `install/`, `scripts/homebrew.ts` y `release.yml`.
 - [ ] Crear el repositorio `ed9408/homebrew-cabinet` (tap de Homebrew).
 - [ ] Definir los secretos del repositorio: `NPM_TOKEN` (publicación en npm) y `HOMEBREW_TAP_TOKEN` (escritura en el tap).
-- [ ] Confirmar la licencia (`package.json` y la fórmula indican MIT) y añadir el archivo `LICENSE`.
+- [x] Licencia MIT (`LICENSE`, `package.json` y la fórmula de Homebrew).
 
 ### Cada versión
 
