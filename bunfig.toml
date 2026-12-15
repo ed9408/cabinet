@@ -1,4 +1,0 @@
-[test]
-# Varios tests lanzan la CLI, git o un instalador como procesos aparte; en Windows (CI) superan
-# a veces el límite por defecto de 5 s.
-timeout = 30000

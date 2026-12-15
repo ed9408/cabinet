@@ -2,6 +2,7 @@ import * as p from "@clack/prompts";
 import { spawnSync } from "node:child_process";
 import pc from "picocolors";
 import { version } from "../../package.json";
+import { needsShell } from "../core/exec";
 import { detectInstall } from "../core/install";
 import { CabinetError } from "../core/types";
 import { fetchLatestVersion, isNewer, replaceBinary, upgradeStrategy, writeCache, type Strategy } from "../core/update";
@@ -51,7 +52,7 @@ export async function upgradeCommand(flags: { check?: boolean; yes?: boolean }) 
     // stdio heredado: el usuario ve la salida de brew/npm (y puede responder si piden algo).
     const r = spawnSync(strategy.command[0]!, strategy.command.slice(1), {
       stdio: "inherit",
-      shell: process.platform === "win32",
+      shell: needsShell(strategy.command[0]!),
     });
     if (r.status !== 0) throw new CabinetError(t.upgradeCommandFailed(cmd));
   } else {

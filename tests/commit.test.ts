@@ -81,3 +81,12 @@ describe("commit inicial", () => {
     expect(run(join(dir, "app"), ["git", "rev-parse", "--is-inside-work-tree"]).out.trim()).toBe("true");
   });
 });
+
+test("en Windows solo npm/pnpm se lanzan por el shell (git no: partiría el mensaje del commit)", async () => {
+  const { needsShell } = await import("../src/core/exec");
+  expect(needsShell("npm", "win32")).toBe(true);
+  expect(needsShell("pnpm", "win32")).toBe(true);
+  expect(needsShell("git", "win32")).toBe(false);
+  expect(needsShell("bun", "win32")).toBe(false);
+  expect(needsShell("npm", "linux")).toBe(false);
+});

@@ -33,7 +33,7 @@
   ],
   "scripts": {
     "dev": "bun run src/cli.ts",
-    "test": "bun test",
+    "test": "bun test --timeout 30000",
     "typecheck": "bun check",
     "build": "bun run scripts/build.ts",
     "build:npm": "bun build src/cli.ts --target=node --minify --outfile dist/npm/cli.js",
