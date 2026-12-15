@@ -1,0 +1,61 @@
+# Roadmap
+
+Mejoras propuestas para próximas versiones de cabinet, ordenadas por prioridad. Es una guía, no un
+compromiso: el orden puede cambiar según el uso y los comentarios.
+
+Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
+
+## v0.1 — Primera publicación
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Publicar v0.1.0 (GitHub Releases, npm, Homebrew) | Es lo que falta para que alguien más pueda instalarla. Ver la lista de preparación en [CONTRIBUTING.md](CONTRIBUTING.md#publicar-una-versión). | S |
+| Probar `install.ps1` en la CI de Windows | El instalador de Windows nunca se ha ejecutado de verdad. | S |
+| Smoke test periódico de los proyectos generados | Los archivos base usan rangos de versión (`^`); una nueva versión de Vite, Next o Nest puede romper los proyectos generados sin que ningún test lo detecte. Un job semanal que genere, instale y compile cada framework avisaría a tiempo. | M |
+
+## v0.2 — Experiencia de uso
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Detectar los gestores de paquetes instalados | Hoy el gestor por defecto es `bun` aunque no esté instalado. Ofrecer solo los disponibles, como ya se hace con los runtimes, evita errores al instalar. | S |
+| Preferencias guardadas (`~/.cabinet/config.json`) | Recordar gestor, git, instalación de dependencias e idioma para no repetir las mismas respuestas en cada proyecto. | S |
+| Commit inicial tras `git init` | El proyecto queda listo para subir a un repositorio remoto. | S |
+| `cabinet doctor` | Diagnóstico en un comando: versión, runtimes y gestores detectados, git, plantillas inválidas. Facilita el soporte. | S |
+| Autocompletado para zsh, bash, fish y PowerShell | Completar comandos, ids de frameworks y arquitecturas. | M |
+| Aviso de nueva versión y `cabinet upgrade` | Los ejecutables autónomos no se actualizan solos. | M |
+
+## v0.3 — Más valor en el proyecto generado
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Reglas de dependencias entre capas | Generar la configuración de `dependency-cruiser` o `eslint-plugin-boundaries` para que la arquitectura **se cumpla**, no solo se describa (por ejemplo, que `domain` no importe de `infrastructure`, o las reglas de capas de FSD). Es el principal diferenciador frente a otros generadores. | M |
+| Extras opcionales | Selección múltiple en el asistente: linter/formateador (Biome o ESLint + Prettier), tests (Vitest / `bun test`), Dockerfile, GitHub Actions, `.env.example`, EditorConfig. | M |
+| Código de ejemplo por capa (`--with-examples`) | Un caso de uso completo (entidad → caso de uso → repositorio → controlador) que muestre cómo se comunican las capas. Muy útil para equipos que adoptan una arquitectura nueva. | M |
+| Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
+| Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
+
+## v0.4 — Trabajar sobre proyectos existentes
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| `cabinet add <elemento> <nombre>` | Añadir una feature, un módulo, un bounded context o un slice con la estructura correcta según la arquitectura del proyecto (por ejemplo, `cabinet add feature payments` en FSD, o `cabinet add context billing` en DDD). Convierte a cabinet en una herramienta de uso diario, no solo de arranque. | L |
+| Archivo `cabinet.json` en el proyecto generado | Guarda el framework y la arquitectura elegidos; es la base de `cabinet add`. | S |
+
+## v0.5 — Catálogo
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Frontend sin framework (Vite + TypeScript) | Completa la opción "sin framework" que ya existe en backend. | S |
+| Nuevos frameworks | Frontend: Angular, SolidJS. Backend: Fastify, Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). | M |
+| Plantillas compartidas desde un repositorio | `cabinet templates add <url git>` para que un equipo distribuya sus arquitecturas sin copiar archivos a mano. | M |
+| Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
+| Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
+
+## Distribución
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Paquetes para Windows (winget, Scoop) | Instalación y actualización nativas en Windows. | S |
+| Ejecutables para Windows ARM64 y Linux musl (Alpine) | Cubrir más plataformas, sobre todo contenedores. | S |
+| Firma de código (notarización en macOS, firma en Windows) | Evita los avisos de "desarrollador no identificado" y de SmartScreen. | M |
+| Reducir el tamaño del ejecutable | Hoy pesa 85–110 MB porque incluye Bun (INC-005). Investigar opciones de compilación o recomendar npm cuando el tamaño importe. | M |

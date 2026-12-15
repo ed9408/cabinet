@@ -1,0 +1,99 @@
+# Plan de trabajo — cabinet
+
+TUI/CLI en Bun que genera proyectos frontend, backend o fullstack a partir de una
+arquitectura compatible con el tipo de proyecto y el framework elegido.
+
+## Resumen de fases
+
+| Fase | Estado | Cierre |
+| --- | --- | --- |
+| F0 Preparación | ✅ Completada | 2026-12-14 |
+| F1 Núcleo | ✅ Completada | 2026-12-14 |
+| F2 Catálogo | ✅ Completada | 2026-12-14 |
+| F3 CLI/TUI | ✅ Completada | 2026-12-14 |
+| F4 Plantillas de usuario | ✅ Completada | 2026-12-14 |
+| F5 Distribución | 🟡 Código listo; falta la primera publicación | — |
+| F6 Backend sin framework | ✅ Completada | 2026-12-14 |
+| F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
+
+## Fases e hitos
+
+### F0 — Preparación
+
+- [x] H0.1 PLAN-DE-TRABAJO.md (2026-12-14)
+- [x] H0.2 Dependencias y scripts (`@clack/prompts`, `picocolors`, `zod`) (2026-12-14)
+- [x] H0.3 Estructura `src/` (2026-12-14)
+
+### F1 — Núcleo
+
+- [x] H1.1 Tipos (`src/core/types.ts`) (2026-12-14)
+- [x] H1.2 Registro y compatibilidad (`src/core/registry.ts`) (2026-12-14)
+- [x] H1.3 Generador (plan en memoria, escritura, dry-run) y vista en árbol (2026-12-14)
+- [x] H1.4 Tests del núcleo: matriz con todas las combinaciones válidas (2026-12-14)
+
+### F2 — Catálogo
+
+- [x] H2.1 Frameworks: React, Vue, Svelte, Hono, Express, NestJS, Next.js, Nuxt, Monorepo (2026-12-14)
+- [x] H2.2 Arquitecturas frontend: FSD, Atomic, Feature-based, Clean (2026-12-14)
+- [x] H2.3 Arquitecturas backend: Capas/MVC, Clean, Hexagonal, DDD, Vertical Slice, NestJS modular (2026-12-14)
+- [x] H2.4 Arquitecturas fullstack: Next (feature-based, clean), Nuxt (feature-based, layers), Monorepo (básico, paquetes) (2026-12-14)
+
+### F3 — CLI/TUI
+
+- [x] H3.1 `cabinet new` no interactivo (2026-12-14)
+- [x] H3.2 Asistente interactivo (2026-12-14)
+- [x] H3.3 `cabinet list` (2026-12-14)
+- [x] H3.4 `git init` e instalación de dependencias opcionales (2026-12-14)
+- [x] H3.5 Banner en ASCII Art (asistente y `--help`) con degradado de color, lema traducido y alternativas para terminales estrechas o sin Unicode (2026-12-14)
+
+### F4 — Plantillas de usuario
+
+- [x] H4.1 Carga y validación (`~/.cabinet/templates/*.json`, mensajes de zod en español) (2026-12-14)
+- [x] H4.2 Comando `cabinet templates` (list, path, init, validate) (2026-12-14)
+
+### F5 — Distribución
+
+- [x] H5.1 Build multiplataforma (`bun run build`: darwin/linux x64+arm64, windows x64 + checksums) (2026-12-14)
+- [x] H5.2 Paquete npm `cabinet-cli` (bundle `--target=node`) (2026-12-14)
+- [x] H5.3 `install.sh` (probado en local con verificación de checksum) / `install.ps1` (sin probar en Windows) (2026-12-14)
+- [x] H5.4 Plantilla y generador de la fórmula de Homebrew (2026-12-14)
+- [x] H5.5 Workflows de CI y release (GitHub Actions) (2026-12-14)
+- [x] H5.6 README (2026-12-14). Reorganizado: README = manual de uso; CONTRIBUTING.md = desarrollo y publicación; ROADMAP.md = mejoras futuras (2026-12-14)
+- [ ] H5.7 Primera publicación: crear repo en GitHub, tap `ed9408/homebrew-cabinet`, secretos `NPM_TOKEN` / `HOMEBREW_TAP_TOKEN`, tag `v0.1.0`
+
+### F6 — Backend sin framework
+
+- [x] H6.1 Framework `bun` (Bun.serve) y `node` (node:http + TypeScript nativo de Node ≥ 22.18) (2026-12-14)
+- [x] H6.2 Detección de runtimes instalados; el asistente solo sugiere los disponibles y `list` marca los no detectados (2026-12-14)
+- [x] H6.3 Tests de filtrado y compatibilidad; smoke test de build y arranque (Bun) (2026-12-14)
+- [x] H6.4 Express y Hono adaptan scripts, dependencias y tsconfig al runtime: Bun con `--pm bun`, Node.js con npm/pnpm (Hono usa `@hono/node-server`) (2026-12-14)
+- [x] H6.5 NestJS sobre Bun con `--pm bun` (`nest start --watch --exec bun`, `bun dist/main.js`) y `WrapperType<T>` en `src/common/types/` (2026-12-14)
+
+### F7 — Idioma de la aplicación (es/en)
+
+- [x] H7.1 Detección: cualquier variante de español → español; si no, inglés. Forzable con `CABINET_LANG` (2026-12-14)
+- [x] H7.2 Mensajes de la CLI/TUI en `src/i18n/{es,en}.ts`, con claves comprobadas por tipos (2026-12-14)
+- [x] H7.3 Catálogo y documentación generada (READMEs, ARCHITECTURE.md) en ambos idiomas; plantillas de usuario admiten `{ es, en }` (2026-12-14)
+
+## Verificación realizada (2026-12-14)
+
+- `bun test`: 16 tests en verde; recorren todas las combinaciones tipo × framework × arquitectura (incluidas las del monorepo).
+- `bun check`: sin errores de tipos.
+- Smoke test: se generó un proyecto por framework (9) con `--install` y `bun run build` terminó bien en todos.
+- Asistente interactivo probado en una pseudo-terminal; binario `cabinet-darwin-arm64` probado con `new --git`.
+- F6/F7: 34 tests en verde (detección de idioma, traducciones completas, filtrado por runtime). Proyectos `bun`, `node` y monorepo con API `node` compilados; el servidor `bun` responde en `/health`. Asistente probado en español (`CABINET_LANG=es`) ocultando `node`.
+
+## Registro de incidencias
+
+| ID | Fecha | Descripción | Resolución |
+| --- | --- | --- | --- |
+| INC-001 | 2026-12-14 | El nombre `cabinet` ya existe en npm (servidor de archivos estáticos). | El paquete se publica como `cabinet-cli`; el binario sigue llamándose `cabinet`. |
+| INC-002 | 2026-12-14 | La máquina de desarrollo no tiene `node` ni `npm`; no se puede probar el bundle npm con Node localmente. | Se probó con `bun dist/npm/cli.js`; la prueba con Node se hace en CI (`ci.yml`, `release.yml`). |
+| INC-003 | 2026-12-14 | TypeScript 7 (`latest`) no expone la API JS que usan vue-tsc, svelte-check, Next y Nest CLI. | Los proyectos generados fijan `typescript: ^6.0.0`. Revisar cuando esas herramientas soporten TS 7. |
+| INC-004 | 2026-12-14 | `resolveLayerPath("../x", "src")` se normalizaba a `x` en vez de rechazarse (detectado por los tests). | Se rechaza `..` antes de unir con `srcDir`. |
+| INC-005 | 2026-12-14 | Los ejecutables pesan 85–110 MB porque incluyen el runtime de Bun. | Aceptado (limitación de `bun build --compile`). Si importa el tamaño, el paquete npm (~350 KB) es la alternativa. |
+| INC-006 | 2026-12-14 | El proyecto `node` sin framework no se puede ejecutar aquí con Node real (ver INC-002); además, `bun run` inyecta un `node` falso en el PATH que engañaba a la detección. | La detección descarta ese `node` comprobando `process.versions.bun`. El arranque con Node real se verifica en `ci.yml`. |
+| INC-007 | 2026-12-14 | El equipo de desarrollo tiene `LANG=en_US.UTF-8`, así que la CLI se muestra en inglés aunque el usuario hable español. | Es el comportamiento acordado. Usar `CABINET_LANG=es` para forzar español. |
+| INC-008 | 2026-12-14 | Express estaba etiquetado y configurado solo para Node.js y Hono solo para Bun; con Bun y sin Node, los scripts de Express dependían del `node` falso que inyecta `bun run` y fallaban fuera de él (Docker, systemd, depurador). | El runtime se deriva del gestor de paquetes. Probado en local: variantes Bun arrancan sin Node desde `src/` y `dist/`; variantes Node compilan. Arranque con Node real verificado en `ci.yml`. |
+| INC-009 | 2026-12-14 | NestJS sobre Bun: ejecutar el TypeScript directamente con Bun (`bun src/main.ts`, `bun --watch`, `bun build`) falla con dependencias circulares + `forwardRef` (`ReferenceError: Cannot access 'X' before initialization`), porque Bun emite `design:paramtypes` como referencia ESM directa. Compilado con `tsc` (CommonJS) funciona. DI por constructor, tokens con interfaces y ValidationPipe con conversión implícita funcionan en todos los modos. | Resuelto (H6.5): con `--pm bun`, `dev: nest start --watch --exec bun`, `build: nest build`, `start: bun dist/main.js`; se genera `WrapperType<T>` en `src/common/types/` para quien ejecute con Bun directamente. Probado de extremo a extremo con un ciclo A↔B: los scripts generados funcionan sin `WrapperType`; `bun src/main.ts` falla sin él y funciona con él. |
+| INC-010 | 2026-12-14 | Al sustituir `OWNER` por el usuario de GitHub (`ed9408`) con un reemplazo global, la variable de GitHub Actions `${GITHUB_REPOSITORY_OWNER}` de `release.yml` quedó como `${GITHUB_REPOSITORY_ed9408}` (inexistente): la actualización de la fórmula de Homebrew habría fallado en la primera release. También se alteraron textos de ayuda que describían el formato `usuario/repositorio`. | Restaurada la variable y los textos de ayuda. Verificado que no quedan `OWNER` ni variables `GITHUB_*` alteradas. |

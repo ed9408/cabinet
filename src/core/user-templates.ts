@@ -1,0 +1,97 @@
+import { readdir, readFile } from "node:fs/promises";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { z } from "zod";
+import { builtinArchitectures, builtinFrameworks } from "../catalog";
+import { lang, t } from "../i18n";
+import { Registry } from "./registry";
+import { PROJECT_TYPES, type Architecture } from "./types";
+
+export const templatesDir = () => process.env.CABINET_TEMPLATES_DIR ?? join(homedir(), ".cabinet", "templates");
+
+// Los esquemas se construyen al validar para que los mensajes salgan en el idioma activo.
+function architectureSchema() {
+  z.config(lang === "es" ? z.locales.es() : z.locales.en());
+  const text = z.union([z.string().min(1), z.object({ es: z.string().min(1), en: z.string().min(1) })]);
+  const safePath = z
+    .string()
+    .min(1)
+    .refine((p) => !p.replace(/^~\//, "").startsWith("/") && !p.split(/[\\/]/).includes(".."), {
+      message: t.tplPathRule,
+    });
+  return z.object({
+    id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, t.tplIdRule),
+    name: text,
+    description: text,
+    appliesTo: z.array(z.enum(PROJECT_TYPES)).min(1),
+    frameworks: z.array(z.string()).min(1).optional(),
+    tree: z.array(z.object({ path: safePath, description: text })).min(1),
+    files: z.array(z.object({ path: safePath, content: z.string() })).optional(),
+  });
+}
+
+export type ValidationResult = { ok: true; arch: Architecture } | { ok: false; errors: string[] };
+
+export function validateTemplate(data: unknown, source: string): ValidationResult {
+  const result = architectureSchema().safeParse(data);
+  if (!result.success)
+    return {
+      ok: false,
+      errors: result.error.issues.map((i) => `${i.path.join(".") || "(root)"}: ${i.message}`),
+    };
+  const unknown = (result.data.frameworks ?? []).filter((f) => !builtinFrameworks.some((b) => b.id === f));
+  if (unknown.length) return { ok: false, errors: [t.tplUnknownFrameworks(unknown)] };
+  return { ok: true, arch: { ...result.data, source } };
+}
+
+export async function validateTemplateFile(path: string): Promise<ValidationResult> {
+  let data: unknown;
+  try {
+    data = JSON.parse(await readFile(path, "utf8"));
+  } catch (e) {
+    return { ok: false, errors: [t.tplJsonError((e as Error).message)] };
+  }
+  return validateTemplate(data, path);
+}
+
+/** Carga las plantillas de usuario. Las inválidas se omiten y se informan en `warnings`. */
+export async function loadUserTemplates(dir = templatesDir()) {
+  const architectures: Architecture[] = [];
+  const warnings: string[] = [];
+  let entries: string[];
+  try {
+    entries = (await readdir(dir)).filter((f) => f.endsWith(".json")).sort();
+  } catch {
+    return { architectures, warnings };
+  }
+  for (const file of entries) {
+    const path = join(dir, file);
+    const result = await validateTemplateFile(path);
+    if (result.ok) architectures.push(result.arch);
+    else warnings.push(t.tplSkipped(path, result.errors));
+  }
+  return { architectures, warnings };
+}
+
+/** Registro con el catálogo interno + plantillas del usuario (estas sobrescriben por id). */
+export async function createRegistry(dir?: string) {
+  const user = await loadUserTemplates(dir);
+  for (const a of user.architectures)
+    if (builtinArchitectures.some((b) => b.id === a.id)) user.warnings.push(t.tplOverrides(a.id, a.source ?? ""));
+  return {
+    registry: new Registry(builtinFrameworks, [...builtinArchitectures, ...user.architectures]),
+    warnings: user.warnings,
+  };
+}
+
+export const exampleTemplate = (id: string) => ({
+  id,
+  name: t.tplExampleName,
+  description: t.tplExampleDescription,
+  appliesTo: ["backend"],
+  tree: [
+    { path: "core", description: t.tplExampleCore },
+    { path: "adapters", description: t.tplExampleAdapters },
+  ],
+  files: [{ path: "core/index.ts", content: "// {{projectName}}\nexport {};\n" }],
+});

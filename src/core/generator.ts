@@ -1,0 +1,136 @@
+import { mkdir, readdir, writeFile } from "node:fs/promises";
+import { dirname, join, posix } from "node:path";
+import { t, tr } from "../i18n";
+import type { Registry } from "./registry";
+import { render } from "./render";
+import {
+  CabinetError,
+  type AppSelection,
+  type Architecture,
+  type Context,
+  type Framework,
+  type GenerateOptions,
+  type Plan,
+} from "./types";
+
+const NAME_RE = /^[a-z0-9][a-z0-9._-]*$/;
+
+/** Devuelve un mensaje de error o `undefined` si el nombre es válido. */
+export function validateName(name: string): string | undefined {
+  if (!name) return t.nameRequired;
+  if (name.length > 214) return t.nameTooLong;
+  if (!NAME_RE.test(name)) return t.nameFormat;
+}
+
+/** Resuelve la ruta de una capa respecto a `srcDir` (o a la raíz si empieza por `~/`) y evita salir del proyecto. */
+export function resolveLayerPath(path: string, srcDir: string): string {
+  const rel = path.startsWith("~/") ? path.slice(2) : path;
+  const normalized = posix.normalize(path.startsWith("~/") ? rel : posix.join(srcDir, rel)).replace(/\/+$/, "");
+  if (
+    !rel ||
+    posix.isAbsolute(rel) ||
+    rel.split(/[\\/]/).includes("..") ||
+    normalized === "." ||
+    normalized.startsWith("..")
+  )
+    throw new CabinetError(t.invalidPath(path));
+  return normalized;
+}
+
+function layerReadme(dir: string, description: string, arch: Architecture): string {
+  return `# ${dir}\n\n${description}\n\n${t.layerNote(tr(arch.name))}\n`;
+}
+
+function architectureDoc(arch: Architecture, fw: Framework, layers: [string, string][]): string {
+  const rows = layers.map(([p, d]) => `| \`${p}/\` | ${d.replace(/\|/g, "\\|").replace(/\n/g, " ")} |`);
+  return [
+    `# ${t.archDocTitle(tr(arch.name))}`,
+    "",
+    tr(arch.description),
+    "",
+    `- **Framework:** ${tr(fw.name)}`,
+    `- **${t.archDocGeneratedWith}:** [cabinet](https://www.npmjs.com/package/cabinet-cli)`,
+    "",
+    `## ${t.archDocStructure}`,
+    "",
+    `| ${t.archDocFolder} | ${t.archDocResponsibility} |`,
+    "| --- | --- |",
+    ...rows,
+    "",
+  ].join("\n");
+}
+
+function appPlan(registry: Registry, sel: AppSelection, ctx: Context): Omit<Plan, "name"> {
+  const fw = registry.framework(sel.framework);
+  const arch = registry.arch(sel.arch, fw.id);
+  const files = new Map<string, string>();
+  for (const f of fw.files(ctx)) files.set(f.path, f.content);
+
+  const layers: [string, string][] = arch.tree.map((n) => [
+    resolveLayerPath(n.path, fw.srcDir),
+    tr(n.description),
+  ]);
+  for (const [dir, description] of layers)
+    files.set(`${dir}/README.md`, layerReadme(dir, description, arch));
+  for (const f of arch.files ?? [])
+    files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { ...ctx }));
+  files.set("ARCHITECTURE.md", architectureDoc(arch, fw, layers));
+
+  return {
+    dirs: [...new Set(layers.map(([d]) => d))],
+    files: [...files].map(([path, content]) => ({ path, content })),
+  };
+}
+
+const prefixed = (prefix: string, p: Omit<Plan, "name">): Omit<Plan, "name"> => ({
+  dirs: p.dirs.map((d) => `${prefix}/${d}`),
+  files: p.files.map((f) => ({ ...f, path: `${prefix}/${f.path}` })),
+});
+
+/** Construye en memoria todo lo que se va a generar; valida compatibilidades. */
+export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
+  const nameError = validateName(opts.name);
+  if (nameError) throw new CabinetError(t.invalidName(opts.name, nameError));
+  const fw = registry.framework(opts.framework);
+  const ctx: Context = { projectName: opts.name, packageName: opts.name, pm: opts.pm };
+
+  if (!fw.composite) return { name: opts.name, ...appPlan(registry, opts, ctx) };
+
+  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx)];
+  for (const [key, type] of [["web", "frontend"], ["api", "backend"]] as const) {
+    const sel = opts[key];
+    if (!sel) throw new CabinetError(t.compositeNeeds(tr(fw.name), key));
+    const sub = registry.framework(sel.framework);
+    if (sub.type !== type || sub.composite)
+      throw new CabinetError(t.invalidSubFramework(sub.id, type, key));
+    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` })));
+  }
+  return {
+    name: opts.name,
+    dirs: parts.flatMap((p) => p.dirs),
+    files: parts.flatMap((p) => p.files),
+  };
+}
+
+async function isEmptyDir(path: string): Promise<boolean> {
+  try {
+    return (await readdir(path)).length === 0;
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === "ENOENT") return true;
+    throw e;
+  }
+}
+
+/** Escribe el plan en `<parentDir>/<plan.name>`. Falla si el destino existe y no está vacío. */
+export async function writePlan(plan: Plan, parentDir: string): Promise<string> {
+  const target = join(parentDir, plan.name);
+  if (!(await isEmptyDir(target)))
+    throw new CabinetError(t.dirNotEmpty(target));
+  for (const d of plan.dirs) await mkdir(join(target, d), { recursive: true });
+  for (const f of plan.files) {
+    const path = join(target, f.path);
+    await mkdir(dirname(path), { recursive: true });
+    await writeFile(path, f.content);
+  }
+  return target;
+}

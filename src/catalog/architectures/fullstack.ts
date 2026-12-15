@@ -1,0 +1,334 @@
+import type { Architecture } from "../../core/types";
+
+const appsLayer = {
+  path: "apps",
+  description: {
+    es: "Aplicaciones desplegables. Cada una tiene su propia arquitectura (ver su ARCHITECTURE.md).",
+    en: "Deployable applications. Each one has its own architecture (see its ARCHITECTURE.md).",
+  },
+};
+
+export const nextFeatureBased: Architecture = {
+  id: "next-feature-based",
+  name: "Feature-based (Next.js)",
+  description: {
+    es:
+      "`src/app` solo define rutas y delega en `features`. Cada feature agrupa componentes, server actions y " +
+      "consultas; el código exclusivo de servidor vive en `src/server`.",
+    en:
+      "`src/app` only defines routes and delegates to `features`. Each feature groups components, server actions " +
+      "and queries; server-only code lives in `src/server`.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["nextjs"],
+  tree: [
+    {
+      path: "app",
+      description: {
+        es: "App Router: solo rutas, layouts y route handlers. Delegan en features.",
+        en: "App Router: only routes, layouts and route handlers. They delegate to features.",
+      },
+    },
+    {
+      path: "features",
+      description: { es: "Una carpeta por funcionalidad de negocio.", en: "One folder per business feature." },
+    },
+    {
+      path: "features/auth/components",
+      description: {
+        es: "Componentes (server y client) de la feature de ejemplo.",
+        en: "Components (server and client) of the example feature.",
+      },
+    },
+    {
+      path: "features/auth/actions",
+      description: { es: "Server Actions de la feature.", en: "Server Actions of the feature." },
+    },
+    {
+      path: "features/auth/queries",
+      description: {
+        es: "Lecturas de datos de la feature (usadas desde Server Components).",
+        en: "Data reads of the feature (used from Server Components).",
+      },
+    },
+    {
+      path: "components/ui",
+      description: { es: "Componentes de UI genéricos y reutilizables.", en: "Generic, reusable UI components." },
+    },
+    {
+      path: "server/db",
+      description: {
+        es: "Cliente de base de datos y esquemas. Solo se importa desde el servidor.",
+        en: "Database client and schemas. Imported only from the server.",
+      },
+    },
+    {
+      path: "server/services",
+      description: {
+        es: "Lógica de negocio de servidor compartida entre features.",
+        en: "Server business logic shared across features.",
+      },
+    },
+    {
+      path: "lib",
+      description: { es: "Utilidades isomórficas (cliente y servidor).", en: "Isomorphic utilities (client and server)." },
+    },
+    { path: "types", description: { es: "Tipos compartidos.", en: "Shared types." } },
+  ],
+};
+
+export const nextClean: Architecture = {
+  id: "next-clean",
+  name: "Clean Architecture (Next.js)",
+  description: {
+    es:
+      "Next.js actúa como capa de presentación. El dominio y los casos de uso son independientes del framework, " +
+      "y la infraestructura implementa los contratos del dominio.",
+    en:
+      "Next.js acts as the presentation layer. The domain and use cases are framework-independent, " +
+      "and the infrastructure implements the domain contracts.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["nextjs"],
+  tree: [
+    {
+      path: "app",
+      description: {
+        es: "Capa de presentación: rutas, layouts, route handlers y server actions.",
+        en: "Presentation layer: routes, layouts, route handlers and server actions.",
+      },
+    },
+    { path: "presentation/components", description: { es: "Componentes de UI.", en: "UI components." } },
+    {
+      path: "presentation/hooks",
+      description: {
+        es: "Hooks de cliente que conectan la UI con los casos de uso.",
+        en: "Client hooks connecting the UI with the use cases.",
+      },
+    },
+    {
+      path: "application/use-cases",
+      description: { es: "Casos de uso, independientes de Next.js.", en: "Use cases, independent of Next.js." },
+    },
+    {
+      path: "domain/entities",
+      description: { es: "Entidades y reglas de negocio puras.", en: "Pure entities and business rules." },
+    },
+    { path: "domain/repositories", description: { es: "Interfaces de repositorio.", en: "Repository interfaces." } },
+    {
+      path: "infrastructure/db",
+      description: { es: "Cliente de base de datos y esquemas.", en: "Database client and schemas." },
+    },
+    {
+      path: "infrastructure/repositories",
+      description: { es: "Implementaciones de los repositorios.", en: "Repository implementations." },
+    },
+    {
+      path: "di",
+      description: {
+        es: "Composition root: crea e inyecta las implementaciones.",
+        en: "Composition root: creates and injects the implementations.",
+      },
+    },
+  ],
+};
+
+export const nuxtFeatureBased: Architecture = {
+  id: "nuxt-feature-based",
+  name: "Feature-based (Nuxt)",
+  description: {
+    es:
+      "Usa las convenciones de Nuxt (pages, components, composables, server) y agrupa la lógica de negocio por " +
+      "feature en `app/features`, con su contraparte de servidor en `server/`.",
+    en:
+      "Uses Nuxt conventions (pages, components, composables, server) and groups business logic by feature in " +
+      "`app/features`, with its server counterpart in `server/`.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["nuxt"],
+  tree: [
+    {
+      path: "pages",
+      description: { es: "Rutas basadas en archivos. Delegan en features.", en: "File-based routes. They delegate to features." },
+    },
+    { path: "layouts", description: { es: "Layouts de página.", en: "Page layouts." } },
+    {
+      path: "components/ui",
+      description: {
+        es: "Componentes genéricos (auto-importados por Nuxt).",
+        en: "Generic components (auto-imported by Nuxt).",
+      },
+    },
+    {
+      path: "composables",
+      description: { es: "Composables compartidos (auto-importados).", en: "Shared composables (auto-imported)." },
+    },
+    { path: "middleware", description: { es: "Middlewares de ruta del cliente.", en: "Client route middlewares." } },
+    {
+      path: "features",
+      description: {
+        es: "Una carpeta por feature; se importa explícitamente (no se auto-importa).",
+        en: "One folder per feature; imported explicitly (not auto-imported).",
+      },
+    },
+    {
+      path: "features/auth/components",
+      description: { es: "Componentes de la feature de ejemplo.", en: "Components of the example feature." },
+    },
+    {
+      path: "features/auth/composables",
+      description: { es: "Estado y lógica de la feature.", en: "State and logic of the feature." },
+    },
+    {
+      path: "~/server/api",
+      description: { es: "Endpoints de la API (Nitro), uno por archivo.", en: "API endpoints (Nitro), one per file." },
+    },
+    {
+      path: "~/server/services",
+      description: { es: "Lógica de negocio del servidor.", en: "Server business logic." },
+    },
+    {
+      path: "~/server/utils",
+      description: {
+        es: "Utilidades de servidor (auto-importadas en server/).",
+        en: "Server utilities (auto-imported in server/).",
+      },
+    },
+    {
+      path: "~/shared/types",
+      description: { es: "Tipos compartidos entre app/ y server/.", en: "Types shared between app/ and server/." },
+    },
+  ],
+};
+
+export const nuxtLayers: Architecture = {
+  id: "nuxt-layers",
+  name: { es: "Nuxt Layers (modular)", en: "Nuxt Layers (modular)" },
+  description: {
+    es:
+      "Cada dominio es una capa de Nuxt en `layers/` con sus propias páginas, componentes y API. " +
+      "Nuxt registra automáticamente las capas, lo que permite equipos y features aislados.",
+    en:
+      "Each domain is a Nuxt layer in `layers/` with its own pages, components and API. " +
+      "Nuxt registers layers automatically, enabling isolated teams and features.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["nuxt"],
+  tree: [
+    {
+      path: "~/layers",
+      description: { es: "Capas de Nuxt registradas automáticamente.", en: "Automatically registered Nuxt layers." },
+    },
+    {
+      path: "~/layers/base/app/components",
+      description: {
+        es: "Capa base: componentes y estilos compartidos por todas las capas.",
+        en: "Base layer: components and styles shared by all layers.",
+      },
+    },
+    {
+      path: "~/layers/base/app/composables",
+      description: { es: "Composables compartidos.", en: "Shared composables." },
+    },
+    {
+      path: "~/layers/auth/app/pages",
+      description: {
+        es: "Capa de ejemplo: páginas del dominio de autenticación.",
+        en: "Example layer: pages of the authentication domain.",
+      },
+    },
+    {
+      path: "~/layers/auth/app/components",
+      description: {
+        es: "Componentes del dominio de autenticación.",
+        en: "Components of the authentication domain.",
+      },
+    },
+    {
+      path: "~/layers/auth/server/api",
+      description: {
+        es: "Endpoints de API del dominio de autenticación.",
+        en: "API endpoints of the authentication domain.",
+      },
+    },
+  ],
+  files: [
+    { path: "~/layers/base/nuxt.config.ts", content: "export default defineNuxtConfig({});\n" },
+    { path: "~/layers/auth/nuxt.config.ts", content: "export default defineNuxtConfig({});\n" },
+  ],
+};
+
+export const monorepoBasic: Architecture = {
+  id: "monorepo-basic",
+  name: { es: "Monorepo básico", en: "Basic monorepo" },
+  description: {
+    es: "Dos aplicaciones (web y api) y un paquete compartido de tipos y utilidades.",
+    en: "Two applications (web and api) and a shared package of types and utilities.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["monorepo"],
+  tree: [
+    appsLayer,
+    {
+      path: "packages/shared",
+      description: {
+        es: "Tipos y utilidades compartidos entre apps. No depende de ninguna app.",
+        en: "Types and utilities shared between apps. Does not depend on any app.",
+      },
+    },
+  ],
+};
+
+export const monorepoPackages: Architecture = {
+  id: "monorepo-packages",
+  name: { es: "Monorepo con paquetes compartidos", en: "Monorepo with shared packages" },
+  description: {
+    es:
+      "Además de las apps, separa contratos de API, UI y configuración en paquetes propios para reutilizarlos " +
+      "entre aplicaciones.",
+    en: "Besides the apps, splits API contracts, UI and configuration into their own packages to reuse them across apps.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["monorepo"],
+  tree: [
+    appsLayer,
+    { path: "packages/shared", description: { es: "Tipos y utilidades genéricos.", en: "Generic types and utilities." } },
+    {
+      path: "packages/contracts",
+      description: {
+        es: "Contratos de la API (esquemas, DTOs) compartidos por web y api.",
+        en: "API contracts (schemas, DTOs) shared by web and api.",
+      },
+    },
+    {
+      path: "packages/ui",
+      description: {
+        es: "Sistema de diseño / componentes de UI reutilizables.",
+        en: "Design system / reusable UI components.",
+      },
+    },
+    {
+      path: "packages/config",
+      description: {
+        es: "Configuración compartida (tsconfig base, linters, formateadores).",
+        en: "Shared configuration (base tsconfig, linters, formatters).",
+      },
+    },
+    {
+      path: "tooling",
+      description: {
+        es: "Scripts de desarrollo, CI y automatización del repositorio.",
+        en: "Development, CI and repository automation scripts.",
+      },
+    },
+  ],
+};
+
+export const fullstackArchitectures = [
+  nextFeatureBased,
+  nextClean,
+  nuxtFeatureBased,
+  nuxtLayers,
+  monorepoBasic,
+  monorepoPackages,
+];

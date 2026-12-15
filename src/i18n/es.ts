@@ -1,0 +1,157 @@
+const list = (items: string[]) => items.join(", ") || "ninguna";
+
+export const es = {
+  newProject: "Nuevo proyecto",
+  tagline: "Estructura tus proyectos a partir de una arquitectura",
+
+  // Validaciones del generador
+  nameRequired: "El nombre es obligatorio.",
+  nameTooLong: "El nombre es demasiado largo.",
+  nameFormat: "Usa minúsculas, números, '-', '_' o '.', empezando por letra o número.",
+  invalidName: (name: string, reason: string) => `Nombre inválido "${name}": ${reason}`,
+  invalidPath: (path: string) => `Ruta no permitida en la plantilla: "${path}"`,
+  compositeNeeds: (fw: string, key: string) => `${fw} necesita elegir framework y arquitectura para "${key}".`,
+  invalidSubFramework: (id: string, type: string, key: string) =>
+    `"${id}" no es un framework ${type} válido para apps/${key}.`,
+  dirNotEmpty: (dir: string) => `El directorio "${dir}" ya existe y no está vacío.`,
+
+  // Documentación generada
+  layerNote: (arch: string) =>
+    `> Capa de la arquitectura **${arch}**. Ver \`ARCHITECTURE.md\` en la raíz de la app.`,
+  archDocTitle: (arch: string) => `Arquitectura: ${arch}`,
+  archDocGeneratedWith: "Generado con",
+  archDocStructure: "Estructura",
+  archDocFolder: "Carpeta",
+  archDocResponsibility: "Responsabilidad",
+  readmeIntro: (framework: string) =>
+    `Proyecto ${framework} generado con **cabinet**. La organización de carpetas se describe en\n` +
+    `[ARCHITECTURE.md](./ARCHITECTURE.md) y cada capa tiene su propio README.`,
+  readmeUsage: "Uso",
+  serverListening: "Servidor en",
+  sharedComment: "Tipos y utilidades compartidos entre apps/web y apps/api.",
+  httpsHint: "Para HTTPS",
+  wrapperTypeDoc:
+    "Envuelve el tipo de un parámetro inyectado con forwardRef para que el metadato `design:paramtypes`\n" +
+    "no haga referencia directa a la clase. Necesario en dependencias circulares cuando el código\n" +
+    "lo transpila Bun (`bun src/main.ts`, `bun --watch`, `bun build`) o SWC.",
+  wrapperTypeReadme:
+    "Tipos compartidos por toda la aplicación.\n\n" +
+    "`WrapperType<T>` evita el error `Cannot access 'X' before initialization` en dependencias circulares\n" +
+    "(`forwardRef`) cuando Bun o SWC transpilan el código directamente:\n\n" +
+    "```ts\n" +
+    "constructor(@Inject(forwardRef(() => BService)) private readonly b: WrapperType<BService>) {}\n" +
+    "```\n\n" +
+    "Con los scripts generados (`nest build` / `nest start`, que compilan con `tsc`) no es obligatorio,\n" +
+    "pero usarlo hace el código portable a cualquier transpilador.",
+
+  // Registro
+  unknownFramework: (id: string, valid: string[]) => `Framework desconocido: "${id}". Disponibles: ${list(valid)}`,
+  unknownArch: (id: string, valid: string[]) => `Arquitectura desconocida: "${id}". Disponibles: ${list(valid)}`,
+  incompatibleArch: (arch: string, fw: string, valid: string[]) =>
+    `La arquitectura "${arch}" no es compatible con ${fw}. Compatibles: ${list(valid)}`,
+
+  // Runtimes
+  runtimeMissing: (runtime: string) =>
+    `No se encontró "${runtime}" en este equipo; el proyecto se generará, pero necesitarás instalarlo para ejecutarlo.`,
+  runtimeHidden: (runtimes: string[]) =>
+    `Opciones sin framework ocultas porque no se encontró ${runtimes.join(" ni ")} en el PATH.`,
+  notDetected: "no detectado",
+
+  // Procesos
+  execFailed: (cmd: string, reason: string) => `No se pudo ejecutar "${cmd}": ${reason}`,
+  execExitCode: (cmd: string, code: number | null) => `"${cmd}" terminó con código ${code}`,
+
+  // Prompts
+  cancelled: "Operación cancelada.",
+  yes: "Sí",
+  no: "No",
+  invalidFlagValue: (flag: string, value: string, valid: string[]) =>
+    `Valor inválido para --${flag}: "${value}". Opciones: ${list(valid)}`,
+  missingFlag: (flag: string, valid: string[]) => `Falta --${flag}. Opciones: ${list(valid)}`,
+  missingName: "Falta el nombre del proyecto: cabinet new <nombre>",
+  askName: "Nombre del proyecto",
+  namePlaceholder: "mi-proyecto",
+  frameworkTypeMismatch: (fw: string, type: string, given: string) =>
+    `"${fw}" es un framework ${type}, no ${given}.`,
+  askType: "Tipo de proyecto",
+  askFramework: "Framework",
+  askArch: "Arquitectura",
+  forApp: (path: string) => `para ${path}`,
+  askPm: "Gestor de paquetes",
+  askGit: "¿Inicializar un repositorio git?",
+  askInstall: (pm: string) => `¿Instalar dependencias con ${pm}?`,
+  askCreate: (name: string) => `¿Crear el proyecto en ./${name}?`,
+  dryRunSummary: (files: number, layers: number) =>
+    `${files} archivos, ${layers} capas (simulación: no se escribió nada).`,
+  structure: "Estructura",
+  generating: "Generando estructura",
+  initGit: "Inicializando git",
+  installing: (pm: string) => `Instalando dependencias con ${pm}`,
+  nextSteps: "Siguientes pasos",
+  created: (name: string) => `Proyecto ${name} creado. La arquitectura está documentada en ARCHITECTURE.md`,
+  createdAt: (dir: string) => `Proyecto creado en ${dir}`,
+
+  // list
+  invalidType: (type: string, valid: string[]) => `Tipo inválido "${type}". Opciones: ${list(valid)}`,
+  only: "solo",
+  cannotList: (what: string) => `No se puede listar "${what}". Usa: cabinet list [frameworks|archs]`,
+
+  // templates
+  tplDirectory: "Directorio",
+  tplNone: "No hay plantillas personalizadas. Crea una con: cabinet templates init <id>",
+  tplInitUsage: "Uso: cabinet templates init <id>  (minúsculas, números y '-')",
+  tplExists: (file: string) => `Ya existe ${file}`,
+  tplCreated: (file: string) => `Plantilla creada: ${file}\nEdítala y compruébala con: cabinet templates validate ${file}`,
+  tplValidateUsage: "Uso: cabinet templates validate <archivo.json>",
+  tplValid: (id: string, name: string) => `Plantilla válida: ${id} (${name})`,
+  tplInvalid: (errors: string[]) => `Plantilla inválida:\n  - ${errors.join("\n  - ")}`,
+  tplUnknownSub: (sub: string) => `Subcomando desconocido "${sub}". Usa: list | path | init <id> | validate <archivo>`,
+  tplSkipped: (path: string, errors: string[]) => `Plantilla omitida ${path}:\n  - ${errors.join("\n  - ")}`,
+  tplOverrides: (id: string, source: string) =>
+    `La plantilla "${id}" (${source}) sustituye a la arquitectura interna con el mismo id.`,
+  tplJsonError: (reason: string) => `No se pudo leer el JSON: ${reason}`,
+  tplPathRule: "la ruta no puede ser absoluta ni contener '..'",
+  tplIdRule: "usa minúsculas, números y '-'",
+  tplUnknownFrameworks: (ids: string[]) => `frameworks: desconocidos (${ids.join(", ")})`,
+  tplExampleName: "Mi arquitectura",
+  tplExampleDescription: "Describe aquí cuándo usar esta arquitectura.",
+  tplExampleCore: "Lógica de negocio.",
+  tplExampleAdapters: "Integraciones con el exterior.",
+
+  // cli
+  unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
+  helpHint: "Ayuda: cabinet --help",
+  help: (b: (s: string) => string) => `
+${b("Uso")}
+  cabinet                         Asistente interactivo
+  cabinet new [nombre] [opciones] Crea un proyecto (pregunta lo que falte)
+  cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
+  cabinet templates [list|path|init <id>|validate <archivo>]
+                                  Gestiona plantillas de arquitectura personalizadas
+
+${b("Opciones de new")}
+  -t, --type <tipo>          frontend | backend | fullstack
+  -f, --framework <id>       Framework (ver: cabinet list). bun / node = backend sin framework
+  -a, --arch <id>            Arquitectura compatible con el framework
+      --web-framework <id>   Monorepo: framework de apps/web
+      --web-arch <id>        Monorepo: arquitectura de apps/web
+      --api-framework <id>   Monorepo: framework de apps/api
+      --api-arch <id>        Monorepo: arquitectura de apps/api
+      --pm <gestor>          bun | npm | pnpm (por defecto: bun)
+      --git / --no-git       Inicializar (o no) un repositorio git
+      --install / --no-install
+                             Instalar (o no) dependencias
+      --dry-run              Muestra la estructura sin escribir nada
+  -y, --yes                  Sin preguntas: falla si falta alguna opción obligatoria
+
+${b("Idioma")}
+  Español si el sistema usa cualquier variante de español; inglés en otro caso.
+  Para forzarlo: CABINET_LANG=es o CABINET_LANG=en
+
+${b("Ejemplos")}
+  cabinet new api --framework node --arch hexagonal --git
+  cabinet new shop -f monorepo -a monorepo-basic --web-framework react --web-arch fsd \\
+      --api-framework nestjs --api-arch nest-modular --pm pnpm
+  cabinet list --type backend
+`,
+};

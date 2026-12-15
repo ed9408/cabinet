@@ -1,0 +1,276 @@
+# cabinet
+
+```text
+ ██████╗ █████╗ ██████╗ ██╗███╗   ██╗███████╗████████╗
+██╔════╝██╔══██╗██╔══██╗██║████╗  ██║██╔════╝╚══██╔══╝
+██║     ███████║██████╔╝██║██╔██╗ ██║█████╗     ██║
+██║     ██╔══██║██╔══██╗██║██║╚██╗██║██╔══╝     ██║
+╚██████╗██║  ██║██████╔╝██║██║ ╚████║███████╗   ██║
+ ╚═════╝╚═╝  ╚═╝╚═════╝ ╚═╝╚═╝  ╚═══╝╚══════╝   ╚═╝
+```
+
+Crea proyectos **frontend**, **backend** o **full stack** con la estructura de carpetas de una
+arquitectura ya definida. Eliges el tipo de proyecto, el framework y una arquitectura compatible, y
+cabinet genera:
+
+- las carpetas de la arquitectura, con un `README.md` en cada capa que explica qué va ahí;
+- los archivos base del framework (`package.json`, `tsconfig.json`, punto de entrada…), listos para instalar y ejecutar;
+- un `ARCHITECTURE.md` que resume la arquitectura y sus capas;
+- opcionalmente, el repositorio git y las dependencias instaladas.
+
+## Contenido
+
+- [Instalación](#instalación)
+- [Primeros pasos](#primeros-pasos)
+- [Comandos](#comandos)
+- [Catálogo](#catálogo)
+- [Bun o Node.js](#bun-o-nodejs)
+- [Plantillas personalizadas](#plantillas-personalizadas)
+- [Idioma](#idioma)
+- [Solución de problemas](#solución-de-problemas)
+- [Actualizar y desinstalar](#actualizar-y-desinstalar)
+
+## Instalación
+
+Elige una opción:
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/ed9408/cabinet/main/install/install.sh | sh
+
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/ed9408/cabinet/main/install/install.ps1 | iex
+
+# Homebrew (macOS / Linux)
+brew install ed9408/cabinet/cabinet
+
+# npm (requiere Node.js ≥ 20 o Bun)
+npm install -g cabinet-cli
+```
+
+Los ejecutables de los scripts de instalación y Homebrew son autónomos: no necesitas tener Node.js
+ni Bun para ejecutar `cabinet`. Comprueba la instalación con:
+
+```bash
+cabinet --version
+```
+
+> En macOS/Linux el script instala en `~/.local/bin`. Si esa carpeta no está en tu `PATH`, el
+> instalador te indica la línea que debes añadir a `~/.zshrc` o `~/.bashrc`.
+
+## Primeros pasos
+
+Ejecuta `cabinet` sin argumentos y responde las preguntas:
+
+```bash
+cabinet
+```
+
+El asistente te pide el nombre, el tipo de proyecto, el framework, la arquitectura, el gestor de
+paquetes y si quieres inicializar git e instalar dependencias. Antes de escribir nada te muestra la
+estructura que va a crear para que la confirmes.
+
+También puedes hacerlo en una sola línea. Por ejemplo, una API con Hono y arquitectura hexagonal:
+
+```bash
+cabinet new mi-api --framework hono --arch hexagonal
+```
+
+Estructura generada (resumida):
+
+```text
+mi-api/
+├── src/
+│   ├── adapters/
+│   │   ├── in/http/
+│   │   └── out/{external,persistence}/
+│   ├── application/
+│   │   ├── ports/{in,out}/
+│   │   └── services/
+│   ├── config/
+│   ├── domain/{model,services}/
+│   └── index.ts
+├── ARCHITECTURE.md
+├── README.md
+├── package.json
+└── tsconfig.json
+```
+
+Después:
+
+```bash
+cd mi-api
+bun install
+bun run dev
+```
+
+Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en cada capa.
+
+## Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `cabinet` | Abre el asistente interactivo. |
+| `cabinet new [nombre] [opciones]` | Crea un proyecto. Pregunta lo que no indiques. |
+| `cabinet list` | Muestra los frameworks y las arquitecturas compatibles con cada uno. |
+| `cabinet list archs` | Muestra todas las arquitecturas y a qué aplican. |
+| `cabinet templates …` | Gestiona [plantillas personalizadas](#plantillas-personalizadas). |
+| `cabinet --help` / `--version` | Ayuda y versión. |
+
+### Opciones de `cabinet new`
+
+| Opción | Descripción |
+| --- | --- |
+| `-t, --type <tipo>` | `frontend`, `backend` o `fullstack`. Se deduce del framework si lo indicas. |
+| `-f, --framework <id>` | Framework (ver `cabinet list`). |
+| `-a, --arch <id>` | Arquitectura compatible con el framework. |
+| `--web-framework <id>`, `--web-arch <id>` | Solo monorepo: framework y arquitectura de `apps/web`. |
+| `--api-framework <id>`, `--api-arch <id>` | Solo monorepo: framework y arquitectura de `apps/api`. |
+| `--pm <gestor>` | `bun` (por defecto), `npm` o `pnpm`. En Express, Hono y NestJS también decide el runtime. |
+| `--git` / `--no-git` | Inicializar o no un repositorio git. |
+| `--install` / `--no-install` | Instalar o no las dependencias. |
+| `--dry-run` | Muestra la estructura sin escribir nada. |
+| `-y, --yes` | No pregunta nada. Si falta una opción obligatoria, termina con error y te dice los valores válidos. |
+
+### Ejemplos
+
+```bash
+# Ver qué se generaría, sin crear nada
+cabinet new demo -f nextjs -a next-clean --dry-run
+
+# Frontend con React y Feature-Sliced Design, con pnpm, git y dependencias instaladas
+cabinet new web -f react -a fsd --pm pnpm --git --install
+
+# Monorepo: frontend Vue + API NestJS
+cabinet new shop -f monorepo -a monorepo-basic \
+  --web-framework vue --web-arch feature-based \
+  --api-framework nestjs --api-arch nest-modular
+
+# Uso en scripts o CI (sin preguntas)
+cabinet new svc -f express -a clean --pm npm -y
+
+# Solo las arquitecturas de backend
+cabinet list archs --type backend
+```
+
+## Catálogo
+
+| Tipo | Framework (`--framework`) | Arquitecturas (`--arch`) |
+| --- | --- | --- |
+| Frontend | `react`, `vue`, `svelte` (Vite + TypeScript) | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
+| Backend | `bun`, `node` (sin framework) · `hono` · `express` · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
+| Full stack | `nextjs` | `next-feature-based` · `next-clean` |
+| | `nuxt` | `nuxt-feature-based` · `nuxt-layers` |
+| | `monorepo` | `monorepo-basic` · `monorepo-packages`, más una arquitectura frontend para `apps/web` y una backend para `apps/api` |
+
+`cabinet list` muestra siempre el catálogo actualizado, incluidas tus plantillas.
+
+### Backend sin framework
+
+- **`bun`**: servidor HTTP con `Bun.serve`.
+- **`node`**: servidor con `node:http` (o `node:https`) que ejecuta TypeScript con el soporte nativo de
+  Node.js ≥ 22.18. En los imports relativos usa la extensión `.ts`; al compilar se convierten a `.js`.
+
+Ninguno añade dependencias. El asistente solo los ofrece si tienes instalado el runtime
+correspondiente, y `cabinet list` marca los que no encuentra. Si lo pides con `-f`, el proyecto se
+genera igualmente y se muestra un aviso.
+
+## Bun o Node.js
+
+Express, Hono y NestJS funcionan en ambos runtimes. El gestor de paquetes que elijas decide cuál se usa:
+
+| Framework | `--pm` | Runtime | `dev` / `start` |
+| --- | --- | --- | --- |
+| Express, Hono | `bun` | Bun | `bun --watch src/index.ts` / `bun dist/index.js` |
+| Express, Hono | `npm`, `pnpm` | Node.js | `tsx watch src/index.ts` / `node dist/index.js` |
+| NestJS | `bun` | Bun | `nest start --watch --exec bun` / `bun dist/main.js` |
+| NestJS | `npm`, `pnpm` | Node.js | `nest start --watch` / `node dist/main` |
+
+Con `--pm bun` el proyecto no necesita Node.js, ni en desarrollo ni en producción.
+
+**NestJS en Bun:** los scripts generados compilan con `tsc` y Bun ejecuta el resultado. Si ejecutas el
+TypeScript directamente con Bun (`bun src/main.ts`), las dependencias circulares con `forwardRef`
+fallan con `Cannot access 'X' before initialization`. En ese caso, tipa esos parámetros con
+`WrapperType<T>`, que se genera en `src/common/types/`:
+
+```ts
+constructor(@Inject(forwardRef(() => BService)) private readonly b: WrapperType<BService>) {}
+```
+
+## Plantillas personalizadas
+
+Puedes añadir tus propias arquitecturas, por ejemplo el estándar de tu equipo. Son archivos JSON en
+`~/.cabinet/templates/` (o en la carpeta que indiques con `CABINET_TEMPLATES_DIR`).
+
+```bash
+cabinet templates init mi-arquitectura          # crea un JSON de ejemplo
+cabinet templates validate ~/.cabinet/templates/mi-arquitectura.json
+cabinet templates                               # lista las plantillas cargadas
+cabinet templates path                          # muestra la carpeta de plantillas
+```
+
+```json
+{
+  "id": "mi-arquitectura",
+  "name": "Mi arquitectura",
+  "description": { "es": "Cuándo usarla.", "en": "When to use it." },
+  "appliesTo": ["backend"],
+  "frameworks": ["hono", "express"],
+  "tree": [
+    { "path": "core", "description": "Lógica de negocio." },
+    { "path": "~/scripts", "description": "Scripts del proyecto." }
+  ],
+  "files": [{ "path": "core/index.ts", "content": "// {{projectName}}\nexport {};\n" }]
+}
+```
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| `id` | Sí | Identificador para `--arch` (minúsculas, números y `-`). |
+| `name`, `description` | Sí | Texto, o `{ "es": "…", "en": "…" }` para seguir el idioma de la CLI. |
+| `appliesTo` | Sí | Tipos de proyecto: `frontend`, `backend`, `fullstack`. |
+| `frameworks` | No | Limita la plantilla a estos frameworks. Sin él, aplica a todos los de `appliesTo`. |
+| `tree` | Sí | Carpetas (capas) con su descripción; cada una recibe un `README.md`. |
+| `files` | No | Archivos extra. En `content` puedes usar `{{projectName}}` y `{{packageName}}`. |
+
+- Las rutas son relativas a la carpeta de código del framework (`src`, o `app` en Nuxt). Si empiezan por `~/`, son relativas a la raíz del proyecto. No se permiten rutas absolutas ni `..`.
+- Si una plantilla tiene el mismo `id` que una arquitectura interna, la sustituye (se muestra un aviso).
+- Las plantillas con errores se ignoran con un aviso; el resto de la herramienta sigue funcionando.
+
+## Idioma
+
+cabinet se muestra en **español** si tu sistema usa cualquier variante de español (`es_ES`, `es_CO`,
+`es-419`…) y en **inglés** en cualquier otro caso. La documentación que se genera en el proyecto
+(`README.md`, `ARCHITECTURE.md`) sigue el mismo idioma.
+
+Para forzar un idioma:
+
+```bash
+CABINET_LANG=es cabinet      # o CABINET_LANG=en
+```
+
+## Solución de problemas
+
+| Problema | Solución |
+| --- | --- |
+| `cabinet: command not found` tras instalar | Añade la carpeta de instalación al `PATH` (el instalador muestra la línea) y abre una terminal nueva. En Windows, cierra y vuelve a abrir la terminal. |
+| `El directorio "…" ya existe y no está vacío` | Usa otro nombre o elimina la carpeta. cabinet nunca sobrescribe archivos. |
+| No aparece `bun` o `node` en el asistente | No se encontró ese runtime en el `PATH`. Instálalo, o pídelo con `-f bun` / `-f node`. |
+| `Falta --framework` u otra opción | Estás usando `-y` o una terminal no interactiva: indica la opción o quita `-y`. |
+| `Plantilla omitida …` | Tu JSON tiene errores; compruébalo con `cabinet templates validate <archivo>`. |
+| La CLI sale en otro idioma | Usa `CABINET_LANG=es` o `CABINET_LANG=en`. |
+
+## Actualizar y desinstalar
+
+| Instalado con | Actualizar | Desinstalar |
+| --- | --- | --- |
+| Script (macOS/Linux) | Vuelve a ejecutar el script | `rm ~/.local/bin/cabinet` |
+| Script (Windows) | Vuelve a ejecutar el script | Borra `%LOCALAPPDATA%\cabinet` y quítalo del `PATH` |
+| Homebrew | `brew upgrade cabinet` | `brew uninstall cabinet` |
+| npm | `npm install -g cabinet-cli@latest` | `npm uninstall -g cabinet-cli` |
+
+Tus plantillas personalizadas están en `~/.cabinet/`; bórrala si ya no las necesitas.
+
+---
+
+[Roadmap](ROADMAP.md) · [Contribuir y desarrollo](CONTRIBUTING.md)

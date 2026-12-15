@@ -1,0 +1,36 @@
+class Cabinet < Formula
+  desc "Genera proyectos frontend, backend o fullstack a partir de una arquitectura"
+  homepage "https://github.com/{{repo}}"
+  version "{{version}}"
+  license "MIT"
+
+  on_macos do
+    on_arm do
+      url "https://github.com/{{repo}}/releases/download/v{{version}}/cabinet-darwin-arm64"
+      sha256 "{{sha_darwin_arm64}}"
+    end
+    on_intel do
+      url "https://github.com/{{repo}}/releases/download/v{{version}}/cabinet-darwin-x64"
+      sha256 "{{sha_darwin_x64}}"
+    end
+  end
+
+  on_linux do
+    on_arm do
+      url "https://github.com/{{repo}}/releases/download/v{{version}}/cabinet-linux-arm64"
+      sha256 "{{sha_linux_arm64}}"
+    end
+    on_intel do
+      url "https://github.com/{{repo}}/releases/download/v{{version}}/cabinet-linux-x64"
+      sha256 "{{sha_linux_x64}}"
+    end
+  end
+
+  def install
+    bin.install Dir["cabinet-*"].first => "cabinet"
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/cabinet --version")
+  end
+end

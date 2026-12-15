@@ -1,0 +1,134 @@
+# Contribuir y desarrollo
+
+Guía para quien mantiene o amplía cabinet. Para usar la herramienta, consulta el [README](README.md).
+
+- [Entorno de desarrollo](#entorno-de-desarrollo)
+- [Estructura del código](#estructura-del-código)
+- [Cómo extender el catálogo](#cómo-extender-el-catálogo)
+- [Decisiones de diseño](#decisiones-de-diseño)
+- [Pruebas](#pruebas)
+- [Publicar una versión](#publicar-una-versión)
+- [Seguimiento del trabajo](#seguimiento-del-trabajo)
+
+## Entorno de desarrollo
+
+Requisitos: [Bun](https://bun.com) ≥ 1.4. Node.js es opcional (la CI prueba el paquete npm con Node).
+
+```bash
+bun install
+bun run dev                  # asistente desde el código fuente
+bun run dev -- list          # cualquier comando: bun run dev -- <args>
+bun test                     # tests
+bun check                    # tipos
+bun run build                # ejecutables en dist/bin (macOS, Linux y Windows; x64/arm64) + checksums
+bun run build -- --current   # solo la plataforma actual
+bun run build:npm            # bundle para npm en dist/npm/cli.js
+```
+
+Para probar en otro idioma: `CABINET_LANG=en bun run dev`.
+
+## Estructura del código
+
+```text
+src/
+  cli.ts                  entrada: parseo de argumentos y despacho de comandos
+  commands/               new (asistente + modo no interactivo), list, templates
+  tui/prompts.ts          preguntas interactivas (@clack/prompts)
+  i18n/                   detección de idioma y mensajes (es.ts, en.ts)
+  core/
+    types.ts              modelo: Framework, Architecture, Plan…
+    registry.ts           catálogo + reglas de compatibilidad
+    generator.ts          buildPlan (plan en memoria) y writePlan (escritura)
+    user-templates.ts     carga y validación de ~/.cabinet/templates
+    runtime.ts            detección de bun/node instalados
+    tree.ts, render.ts, exec.ts
+  catalog/
+    frameworks/           archivos base de cada framework (frontend, backend, fullstack)
+    architectures/        árboles de carpetas de cada arquitectura
+tests/                    bun test
+scripts/                  build multiplataforma y generación de la fórmula de Homebrew
+install/                  install.sh / install.ps1
+packaging/homebrew/       plantilla de la fórmula
+.github/workflows/        ci.yml (tests en macOS/Linux/Windows) y release.yml
+```
+
+Flujo de `cabinet new`: `commands/new.ts` resuelve las opciones (flags o preguntas) →
+`buildPlan` valida compatibilidades y construye en memoria la lista de carpetas y archivos →
+se muestra el árbol → `writePlan` escribe → opcionalmente `git init` e instalación.
+
+## Cómo extender el catálogo
+
+**Nueva arquitectura:** crea un objeto `Architecture` en `src/catalog/architectures/<tipo>.ts` y
+añádelo a la lista exportada del archivo.
+
+- `appliesTo`: tipos de proyecto; `frameworks` (opcional) la limita a frameworks concretos.
+- Cada nodo de `tree` genera una carpeta con su `README.md`. Rutas relativas a `framework.srcDir`; con `~/`, relativas a la raíz.
+- `name` puede ser una cadena si es un nombre propio; **las descripciones deben tener `es` y `en`** (un test lo comprueba).
+
+**Nuevo framework:** crea un objeto `Framework` en `src/catalog/frameworks/<tipo>.ts`.
+
+- `files(ctx)` devuelve los archivos base; usa `ctx.pm` si el runtime depende del gestor (ver `serverProject` en `backend.ts`).
+- Si es un proyecto sin framework atado a un runtime, define `runtime: "bun" | "node"` para que el asistente lo filtre.
+- Los textos visibles en los archivos generados salen de `t` (i18n), no se escriben fijos.
+
+**Nuevo mensaje de la CLI:** añádelo a `src/i18n/es.ts` y `src/i18n/en.ts`. El tipo de `en` es
+`typeof es`, así que TypeScript falla si falta alguna clave.
+
+Los tests recorren automáticamente todas las combinaciones nuevas del catálogo. Aun así, haz un
+smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependencias ni compilan.
+
+## Decisiones de diseño
+
+- **Solo APIs de Node en el código** (`node:fs`, `node:path`, `node:child_process`…), nada de `Bun.*`:
+  el mismo código sirve para el ejecutable compilado con Bun y para el bundle npm que corre en Node.
+- **Dependencias en `devDependencies`**: se empaquetan dentro del bundle, así que el paquete npm no
+  instala nada adicional.
+- **TypeScript `^6` en los proyectos generados**: vue-tsc, svelte-check, Next y Nest CLI aún no
+  funcionan con TypeScript 7 (INC-003).
+- **El gestor de paquetes decide el runtime** de Express, Hono y NestJS: `bun` → Bun; `npm`/`pnpm` →
+  Node.js, porque ambos requieren Node.
+- **NestJS en Bun compila con `tsc`**: si Bun transpila el código directamente, las dependencias
+  circulares con `forwardRef` fallan (INC-009).
+- **Detección de runtimes**: `bun run` añade al `PATH` un `node` falso que en realidad es Bun; se
+  descarta comprobando `process.versions.bun` (INC-006).
+- **Idioma**: cualquier locale `es*` → español, el resto → inglés; `CABINET_LANG` lo fuerza.
+
+## Pruebas
+
+- `bun test`: compatibilidades, todas las combinaciones del catálogo, plantillas de usuario,
+  detección de idioma, traducciones completas y scripts según el runtime.
+- **Smoke test manual** antes de publicar: genera un proyecto por framework con `--install` y ejecuta
+  su `build`. Ejemplo:
+
+  ```bash
+  cd "$(mktemp -d)"
+  bun /ruta/a/cabinet/src/cli.ts new app -f nuxt -a nuxt-layers -y --install
+  cd app && bun run build
+  ```
+
+- **CI** (`ci.yml`): tests y tipos en macOS, Linux y Windows; bundle npm con Node; arranque real de
+  los proyectos `node` (sin framework) y Hono sobre Node.
+
+## Publicar una versión
+
+### Preparación (una sola vez)
+
+- [ ] Ejecutar `git init` y crear el repositorio en GitHub.
+- [x] Configurar el usuario de GitHub (`ed9408`) en `README.md`, `install/`, `scripts/homebrew.ts` y `release.yml`.
+- [ ] Crear el repositorio `ed9408/homebrew-cabinet` (tap de Homebrew).
+- [ ] Definir los secretos del repositorio: `NPM_TOKEN` (publicación en npm) y `HOMEBREW_TAP_TOKEN` (escritura en el tap).
+- [ ] Confirmar la licencia (`package.json` y la fórmula indican MIT) y añadir el archivo `LICENSE`.
+
+### Cada versión
+
+1. Actualiza `version` en `package.json`.
+2. Crea y sube el tag: `git tag v0.1.0 && git push --tags`.
+
+El workflow `release.yml` comprueba que el tag coincide con `package.json`, ejecuta los tests,
+compila los ejecutables, crea la release de GitHub con `checksums.txt`, publica `cabinet-cli` en npm
+y actualiza la fórmula del tap.
+
+## Seguimiento del trabajo
+
+- [PLAN-DE-TRABAJO.md](PLAN-DE-TRABAJO.md): fases, hitos e incidencias (INC-NNN).
+- [ROADMAP.md](ROADMAP.md): mejoras propuestas para próximas versiones.

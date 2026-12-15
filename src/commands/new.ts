@@ -1,0 +1,184 @@
+import * as p from "@clack/prompts";
+import pc from "picocolors";
+import { exec } from "../core/exec";
+import { buildPlan, validateName, writePlan } from "../core/generator";
+import type { Registry } from "../core/registry";
+import { detectRuntimes } from "../core/runtime";
+import { renderTree } from "../core/tree";
+import {
+  CabinetError,
+  PACKAGE_MANAGERS,
+  PROJECT_TYPES,
+  TYPE_LABELS,
+  type AppSelection,
+  type GenerateOptions,
+  type PackageManager,
+  type ProjectType,
+} from "../core/types";
+import { t } from "../i18n";
+import { version } from "../../package.json";
+import { banner } from "../tui/banner";
+import { askConfirm, askText, choose, isInteractive } from "../tui/prompts";
+
+export interface NewFlags {
+  type?: string;
+  framework?: string;
+  arch?: string;
+  "web-framework"?: string;
+  "web-arch"?: string;
+  "api-framework"?: string;
+  "api-arch"?: string;
+  pm?: string;
+  git?: boolean;
+  "no-git"?: boolean;
+  install?: boolean;
+  "no-install"?: boolean;
+  "dry-run"?: boolean;
+  yes?: boolean;
+}
+
+async function chooseApp(
+  registry: Registry,
+  interactive: boolean,
+  type: ProjectType,
+  label: string,
+  flags: { framework?: string; arch?: string; prefix: string },
+): Promise<AppSelection> {
+  const all = registry.frameworksFor(type, { composite: !flags.prefix });
+  let choices = all;
+
+  // Los proyectos sin framework solo se sugieren si su runtime (bun/node) está instalado.
+  if (all.some((f) => f.runtime)) {
+    const runtimes = detectRuntimes();
+    if (flags.framework) {
+      const runtime = all.find((f) => f.id === flags.framework)?.runtime;
+      if (runtime && !runtimes.has(runtime)) p.log.warn(t.runtimeMissing(runtime));
+    } else {
+      choices = registry.frameworksFor(type, { composite: !flags.prefix, runtimes });
+      const hidden = [...new Set(all.flatMap((f) => (f.runtime && !runtimes.has(f.runtime) ? [f.runtime] : [])))];
+      if (hidden.length && interactive) p.log.info(pc.dim(t.runtimeHidden(hidden)));
+    }
+  }
+
+  const framework = await choose({
+    flag: `${flags.prefix}framework`,
+    given: flags.framework,
+    message: `${t.askFramework} ${label}`.trim(),
+    choices: choices.map((f) => ({ value: f.id, label: f.name, hint: f.description })),
+    interactive,
+  });
+  const arch = await choose({
+    flag: `${flags.prefix}arch`,
+    given: flags.arch,
+    message: `${t.askArch} ${label}`.trim(),
+    choices: registry.archsFor(framework).map((a) => ({ value: a.id, label: a.name, hint: a.description })),
+    interactive,
+  });
+  return { framework, arch };
+}
+
+/** Completa las opciones con los flags y, si hay terminal, preguntando lo que falte. */
+async function resolveOptions(registry: Registry, name: string | undefined, flags: NewFlags, interactive: boolean) {
+  if (name === undefined) {
+    if (!interactive) throw new CabinetError(t.missingName);
+    name = await askText(t.askName, t.namePlaceholder, (v) => validateName(v));
+  }
+  const nameError = validateName(name);
+  if (nameError) throw new CabinetError(t.invalidName(name, nameError));
+
+  let type: ProjectType;
+  if (flags.framework) {
+    type = registry.framework(flags.framework).type;
+    if (flags.type && flags.type !== type)
+      throw new CabinetError(t.frameworkTypeMismatch(flags.framework, type, flags.type));
+  } else {
+    type = await choose({
+      flag: "type",
+      given: flags.type,
+      message: t.askType,
+      choices: PROJECT_TYPES.map((v) => ({ value: v, label: TYPE_LABELS[v] })),
+      interactive,
+    });
+  }
+
+  const main = await chooseApp(registry, interactive, type, "", { framework: flags.framework, arch: flags.arch, prefix: "" });
+  const opts: GenerateOptions = { name, ...main, pm: "bun" };
+  if (registry.framework(main.framework).composite) {
+    opts.web = await chooseApp(registry, interactive, "frontend", t.forApp("apps/web"), {
+      framework: flags["web-framework"],
+      arch: flags["web-arch"],
+      prefix: "web-",
+    });
+    opts.api = await chooseApp(registry, interactive, "backend", t.forApp("apps/api"), {
+      framework: flags["api-framework"],
+      arch: flags["api-arch"],
+      prefix: "api-",
+    });
+  }
+
+  opts.pm = await choose<PackageManager>({
+    flag: "pm",
+    given: flags.pm ?? (interactive ? undefined : "bun"),
+    message: t.askPm,
+    choices: PACKAGE_MANAGERS.map((m) => ({ value: m, label: m })),
+    interactive,
+  });
+
+  const toggle = async (on: boolean | undefined, off: boolean | undefined, message: string) =>
+    on ? true : off || !interactive || flags["dry-run"] ? false : askConfirm(message);
+  const git = await toggle(flags.git, flags["no-git"], t.askGit);
+  const install = await toggle(flags.install, flags["no-install"], t.askInstall(opts.pm));
+  return { opts, git, install };
+}
+
+export async function newCommand(registry: Registry, name: string | undefined, flags: NewFlags) {
+  const interactive = !flags.yes && isInteractive();
+  if (interactive) {
+    console.log(`\n${banner(version)}\n`);
+    p.intro(pc.cyan(t.newProject));
+  }
+
+  const { opts, git, install } = await resolveOptions(registry, name, flags, interactive);
+  const plan = buildPlan(registry, opts);
+  const tree = renderTree(plan);
+
+  if (flags["dry-run"]) {
+    console.log(tree);
+    console.log(pc.dim(`\n${t.dryRunSummary(plan.files.length, plan.dirs.length)}`));
+    return;
+  }
+  if (interactive) {
+    p.note(tree, t.structure);
+    if (!(await askConfirm(t.askCreate(plan.name)))) {
+      p.cancel(t.cancelled);
+      return;
+    }
+  }
+
+  const s = interactive ? p.spinner() : undefined;
+  const step = async (msg: string, fn: () => Promise<unknown>) => {
+    s ? s.start(msg) : console.log(msg);
+    try {
+      await fn();
+      s?.stop(msg);
+    } catch (e) {
+      s?.error(msg);
+      throw e;
+    }
+  };
+
+  let target = "";
+  await step(t.generating, async () => {
+    target = await writePlan(plan, process.cwd());
+  });
+  if (git) await step(t.initGit, () => exec("git", ["init"], target));
+  if (install) await step(t.installing(opts.pm), () => exec(opts.pm, ["install"], target));
+
+  const next = [`cd ${plan.name}`, ...(install ? [] : [`${opts.pm} install`]), `${opts.pm} run dev`].join("\n");
+  if (interactive) {
+    p.note(next, t.nextSteps);
+    p.outro(t.created(pc.cyan(plan.name)));
+  } else {
+    console.log(`${t.createdAt(target)}\n\n${next}`);
+  }
+}

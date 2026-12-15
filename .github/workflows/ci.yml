@@ -1,0 +1,42 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bun check
+      - run: bun test
+      # INC-002: el bundle npm debe funcionar con Node.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: bun run build:npm
+      - run: node dist/npm/cli.js --version && node dist/npm/cli.js new ci-demo -f hono -a clean --dry-run
+      # INC-006: el proyecto sin framework de Node debe arrancar con el type stripping nativo de Node.
+      - name: Proyecto Node sin framework
+        if: runner.os != 'Windows'
+        run: |
+          node dist/npm/cli.js new node-demo -f node -a hexagonal -y --install --pm npm
+          cd node-demo
+          npm run build
+          (PORT=3917 node src/index.ts &) && sleep 2
+          curl -fsS localhost:3917/health
+      - name: Hono sobre Node.js (--pm npm)
+        if: runner.os != 'Windows'
+        run: |
+          node dist/npm/cli.js new hono-demo -f hono -a clean -y --install --pm npm
+          cd hono-demo
+          npm run build
+          (PORT=3918 node dist/index.js &) && sleep 2
+          curl -fsS localhost:3918/health

@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+import * as p from "@clack/prompts";
+import { parseArgs } from "node:util";
+import pc from "picocolors";
+import { version } from "../package.json";
+import { listCommand } from "./commands/list";
+import { newCommand } from "./commands/new";
+import { templatesCommand } from "./commands/templates";
+import { CabinetError } from "./core/types";
+import { t } from "./i18n";
+import { createRegistry } from "./core/user-templates";
+import { banner } from "./tui/banner";
+
+const help = () => `\n${banner(version)}\n${t.help((text) => pc.bold(text))}`;
+
+async function main() {
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
+    options: {
+      type: { type: "string", short: "t" },
+      framework: { type: "string", short: "f" },
+      arch: { type: "string", short: "a" },
+      "web-framework": { type: "string" },
+      "web-arch": { type: "string" },
+      "api-framework": { type: "string" },
+      "api-arch": { type: "string" },
+      pm: { type: "string" },
+      git: { type: "boolean" },
+      "no-git": { type: "boolean" },
+      install: { type: "boolean" },
+      "no-install": { type: "boolean" },
+      "dry-run": { type: "boolean" },
+      yes: { type: "boolean", short: "y" },
+      help: { type: "boolean", short: "h" },
+      version: { type: "boolean", short: "v" },
+    },
+  });
+  const [command, ...args] = positionals;
+
+  if (values.version) return console.log(version);
+  if (values.help || command === "help") return console.log(help());
+
+  const { registry, warnings } = await createRegistry();
+  for (const w of warnings) p.log.warn(w);
+
+  switch (command) {
+    case undefined:
+    case "new":
+    case "create":
+      return newCommand(registry, args[0], values);
+    case "list":
+    case "ls":
+      return listCommand(registry, args[0], values);
+    case "templates":
+      return templatesCommand(registry, args);
+    default:
+      throw new CabinetError(t.unknownCommand(command));
+  }
+}
+
+main().catch((e: unknown) => {
+  const known = e instanceof CabinetError || (e as { code?: string })?.code?.startsWith("ERR_PARSE_ARGS");
+  console.error(pc.red(`✖ ${known ? (e as Error).message : String((e as Error)?.stack ?? e)}`));
+  if (known) console.error(pc.dim(t.helpHint));
+  process.exit(1);
+});

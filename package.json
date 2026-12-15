@@ -1,0 +1,40 @@
+{
+  "name": "cabinet-cli",
+  "version": "0.1.0",
+  "description": "TUI/CLI para generar proyectos frontend, backend o fullstack a partir de una arquitectura.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "cabinet": "dist/npm/cli.js"
+  },
+  "files": [
+    "dist/npm"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "cli",
+    "tui",
+    "scaffold",
+    "architecture",
+    "clean-architecture",
+    "hexagonal",
+    "feature-sliced-design"
+  ],
+  "scripts": {
+    "dev": "bun run src/cli.ts",
+    "test": "bun test",
+    "typecheck": "bun check",
+    "build": "bun run scripts/build.ts",
+    "build:npm": "bun build src/cli.ts --target=node --minify --outfile dist/npm/cli.js",
+    "prepublishOnly": "bun run build:npm"
+  },
+  "devDependencies": {
+    "@clack/prompts": "^1.9.0",
+    "@types/bun": "latest",
+    "picocolors": "^1.1.1",
+    "typescript": "^7",
+    "zod": "^4.6.7"
+  }
+}
