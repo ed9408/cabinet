@@ -28,6 +28,9 @@ class Cabinet < Formula
 
   def install
     bin.install Dir["cabinet-*"].first => "cabinet"
+    # El binario se descarga sin permiso de ejecución y Homebrew solo corrige los permisos al terminar
+    # la instalación; hay que darlo aquí porque la línea siguiente lo ejecuta.
+    (bin/"cabinet").chmod 0755
     # Ejecuta `cabinet completion <shell>` e instala cada script donde Homebrew lo carga automáticamente.
     generate_completions_from_executable(bin/"cabinet", "completion", shells: [:bash, :zsh, :fish, :pwsh])
   end
