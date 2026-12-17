@@ -50,7 +50,8 @@ jobs:
           cd hono-demo
           # El alias @/ debe funcionar en desarrollo (tsx) y en producción (tsc + tsc-alias → node).
           echo 'export const aliasCheck = "alias-ok";' > src/alias-check.ts
-          sed -i '1i import { aliasCheck } from "@/alias-check.js"; console.log(aliasCheck);' src/index.ts
+          # Portable (GNU y BSD/macOS): sed -i tiene otra sintaxis en macOS (INC-022).
+          { echo 'import { aliasCheck } from "@/alias-check.js"; console.log(aliasCheck);'; cat src/index.ts; } > src/index.tmp && mv src/index.tmp src/index.ts
           npm run build
           ! grep -rl '"@/' dist
           (PORT=3918 node dist/index.js > out.log 2>&1 &) && sleep 2
