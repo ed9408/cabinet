@@ -17,6 +17,7 @@ export interface Config {
   lang?: "es" | "en";
   updates?: boolean;
   rules?: boolean;
+  examples?: boolean;
 }
 export type ConfigKey = keyof Config;
 
@@ -29,6 +30,7 @@ export const CONFIG_VALUES: Record<ConfigKey, readonly string[]> = {
   lang: ["es", "en"],
   updates: ["true", "false"],
   rules: ["true", "false"],
+  examples: ["true", "false"],
 };
 export const CONFIG_KEYS = Object.keys(CONFIG_VALUES) as ConfigKey[];
 

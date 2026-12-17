@@ -16,7 +16,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F6 Backend sin framework | ✅ Completada | 2026-12-14 |
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
 | F8 v0.2 Experiencia de uso | ✅ Completada y publicada (v0.2.0) | 2026-12-15 |
-| F9 v0.3 Más valor en el proyecto generado | 🟡 En curso (3/5) | — |
+| F9 v0.3 Más valor en el proyecto generado | 🟡 En curso (4/5) | — |
 
 ## Fases e hitos
 
@@ -96,7 +96,7 @@ Decisiones del usuario: reglas de capas con dependency-cruiser, activadas por de
 - [x] H9.1 Alias de imports `@/` → `srcDir`: Vite (React/Vue/Svelte), Next y Nuxt (de serie), Bun (nativo), Hono/Express en Node (`tsc-alias` al compilar; imports con `.js`). NestJS y Node sin framework usan rutas relativas (motivo en su ARCHITECTURE.md, INC-019). Sección "Imports" en ARCHITECTURE.md con un ejemplo real de la arquitectura. Verificado compilando y ejecutando proyectos reales; Node real en la CI (2026-12-17)
 - [x] H9.2 Generación reproducible: `cabinet.json` en la raíz de cada proyecto (versión de cabinet, nombre, framework, arquitectura, gestor, web/api y plantillas personalizadas usadas) y `cabinet new [nombre] --from <archivo>` (flags > archivo > preferencias); errores claros para archivo inexistente, JSON roto, campos inválidos o plantilla personalizada ausente; avisos para versiones más nuevas y campos desconocidos. Adelanta el `cabinet.json` previsto para la v0.4 (2026-12-17)
 - [x] H9.3 Reglas de dependencias entre capas con dependency-cruiser: reglas propias de las 18 arquitecturas (`src/catalog/rules.ts`) + aviso de ciclos; `.dependency-cruiser.json` y script `check:architecture`; sección en ARCHITECTURE.md; activadas por defecto (`--no-rules`, preferencia `rules`, guardado en `cabinet.json`); monorepo: reglas entre apps/paquetes y luego las de cada app; plantillas de usuario con reglas. Verificado con 60 casos permitido/prohibido + proyectos base sin falsos positivos, en proyectos reales también con `.vue`, `.svelte` y alias `@/`; 46 casos permanentes en `tests/rules.test.ts` (2026-12-17)
-- [ ] H9.4 Código de ejemplo por capa (`--with-examples`)
+- [x] H9.4 Código de ejemplo por capa (`--with-examples`): caso "usuarios" en las 14 arquitecturas no monorepo (lógica en TS puro; en backend, adaptador HTTP de cada framework montado en el punto de entrada con `POST /users` y `GET /users/:id`; frontend con store compatible con React/Vue/Svelte; Next/Nuxt con API en `/api/users`); imports adaptados a cada framework; se pregunta (No por defecto), flags, preferencia `examples` y `cabinet.json`. Verificado con 52 proyectos reales (compilan, cumplen sus reglas y la API responde 201/200/404/400) con `scripts/verify-examples.ts`; Node real en la CI. La primera pasada encontró que el adaptador de Bun no compilaba (`req.json()` es `unknown`), corregido (2026-12-17)
 - [ ] H9.5 Extras opcionales (Biome o ESLint + Prettier, tests, Docker, CI, `.env.example`, EditorConfig)
 
 ## Verificación realizada (2026-12-14)

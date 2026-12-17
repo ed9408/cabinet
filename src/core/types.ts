@@ -27,6 +27,28 @@ export interface Context {
   /** Nombre del paquete de esta app (en un monorepo, p. ej. `mi-app-web`). */
   packageName: string;
   pm: PackageManager;
+  /**
+   * Con código de ejemplo: dónde está el adaptador HTTP (módulo relativo a srcDir, sin extensión) que el
+   * punto de entrada debe montar, y en NestJS el módulo a importar.
+   */
+  example?: { adapter: string; nestModule: string };
+}
+
+/**
+ * Código de ejemplo de una arquitectura (`--with-examples`). Los imports se escriben como "@/ruta"
+ * (relativa a srcDir, sin extensión) y el generador los adapta al framework (alias, .js o relativos).
+ */
+export interface ExampleSpec {
+  /** Flujo del ejemplo por las capas (se explica en ARCHITECTURE.md). */
+  description: Text;
+  files: FileEntry[];
+  /**
+   * Backend: módulo que exporta `getUser(id)` y `createUser(input)`, y dónde va el adaptador HTTP del
+   * framework. Si la arquitectura ya trae su propio módulo de NestJS (nest-modular), `nestModule`.
+   */
+  http?: { facade: string; adapter: string; nestModule?: string };
+  /** Ruta base de la API de ejemplo, para la documentación ("/users" en backend, "/api/users" en Next/Nuxt). */
+  endpoint?: string;
 }
 
 export interface Framework {
@@ -48,6 +70,13 @@ export interface Framework {
    * no hace falta. Depende del contexto porque Express y Hono cambian de runtime según el gestor.
    */
   aliasExtension?(ctx: Context): string;
+  /** Extensión de los imports relativos cuando no hay alias (".ts" en Node sin framework). */
+  relativeExtension?: string;
+  /**
+   * Backend: adaptador HTTP de ejemplo que expone `GET /users/:id` y `POST /users` a partir de una
+   * fachada con `getUser` y `createUser` (`facade` es el import, p. ej. "@/config/container").
+   */
+  exampleAdapter?(facade: string, ctx: Context): string;
   /** Si no hay `pathAlias`, por qué el proyecto usa rutas relativas (se explica en ARCHITECTURE.md). */
   noAliasReason?: Text;
   /** Monorepo: además de su arquitectura, se elige un frontend y un backend. */
@@ -85,6 +114,8 @@ export interface Architecture {
   /** Si se indica, solo es compatible con estos frameworks. */
   frameworks?: string[];
   tree: DirNode[];
+  /** Código de ejemplo por capa (`--with-examples`). */
+  examples?: ExampleSpec;
   /** Reglas de dependencias entre capas (`.dependency-cruiser.json` + script `check:architecture`). */
   rules?: DependencyRule[];
   /** Archivos extra (mismas reglas de ruta que `tree`); el contenido admite `{{projectName}}`. */
@@ -101,6 +132,8 @@ export interface AppSelection {
 export interface GenerateOptions extends AppSelection {
   name: string;
   pm: PackageManager;
+  /** Incluir código de ejemplo por capa (por defecto, no). */
+  examples?: boolean;
   /** Generar las reglas de dependencias entre capas (por defecto, sí). */
   rules?: boolean;
   /** Solo para frameworks `composite` (monorepo). */

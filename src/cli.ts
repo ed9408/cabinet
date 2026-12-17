@@ -56,6 +56,8 @@ async function main() {
       "dry-run": { type: "boolean" },
       from: { type: "string" },
       rules: { type: "boolean" },
+      "with-examples": { type: "boolean" },
+      "no-examples": { type: "boolean" },
       "no-rules": { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       check: { type: "boolean" },

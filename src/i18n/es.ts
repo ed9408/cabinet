@@ -153,6 +153,7 @@ export const es = {
     lang: "Idioma de la interfaz",
     updates: "Avisar de nuevas versiones",
     rules: "Generar reglas de dependencias entre capas",
+    examples: "Incluir código de ejemplo por capa",
   },
   configDefaults: {
     pm: "el primero instalado (bun → npm → pnpm)",
@@ -162,6 +163,7 @@ export const es = {
     lang: "idioma del sistema",
     updates: "sí (como mucho una consulta al día)",
     rules: "sí",
+    examples: "se pregunta (No); con -y, no",
   },
   configUnsetLabel: "sin definir",
   configSaved: (key: string, value: string) => `Preferencia guardada: ${key} = ${value}`,
@@ -269,6 +271,13 @@ export const es = {
   archDocRulesEdit: (file: string) => `Para ajustarlas o añadir otras, edita \`${file}\`.`,
   rulesNone: "La arquitectura no define reglas de dependencias; solo se comprueban las dependencias circulares.",
 
+  // código de ejemplo
+  askExamples: "¿Incluir código de ejemplo por capa?",
+  archDocExamplesTitle: "Código de ejemplo",
+  archDocExamplesTry: "Pruébalo con el servidor en marcha:",
+  archDocExamplesNote:
+    "Es un punto de partida: los datos se guardan en memoria y se pierden al reiniciar. Sustituye el repositorio por tu base de datos y borra lo que no necesites.",
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -283,7 +292,7 @@ ${b("Uso")}
   cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Actualiza cabinet a la última versión (--check: solo comprueba)
   cabinet config [list|get|set|unset|path]
-                                  Preferencias: pm, git, install, commit, lang, updates, rules (sin argumentos: editor interactivo)
+                                  Preferencias: pm, git, install, commit, lang, updates, rules, examples (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack
@@ -298,6 +307,8 @@ ${b("Opciones de new")}
       --commit / --no-commit Crear (o no) el commit inicial (requiere git)
       --install / --no-install
                              Instalar (o no) dependencias
+      --with-examples / --no-examples
+                             Incluir (o no) código de ejemplo por capa (por defecto: no)
       --rules / --no-rules   Generar (o no) las reglas de dependencias entre capas (por defecto: sí)
       --from <archivo>       Reutiliza las elecciones de un cabinet.json (los flags tienen prioridad)
       --dry-run              Muestra la estructura sin escribir nada

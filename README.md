@@ -26,6 +26,7 @@ cabinet genera:
 - [Catálogo](#catálogo)
 - [Bun o Node.js](#bun-o-nodejs)
 - [Imports con `@/`](#imports-con-)
+- [Código de ejemplo](#código-de-ejemplo)
 - [Reglas de dependencias](#reglas-de-dependencias)
 - [Reproducir un proyecto](#reproducir-un-proyecto)
 - [Preferencias](#preferencias)
@@ -141,6 +142,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `--git` / `--no-git` | Inicializar o no un repositorio git. |
 | `--commit` / `--no-commit` | Crear o no el commit inicial (requiere git). Se hace después de instalar dependencias, para incluir el lockfile. |
 | `--install` / `--no-install` | Instalar o no las dependencias. |
+| `--with-examples` / `--no-examples` | Incluir o no [código de ejemplo](#código-de-ejemplo) por capa (por defecto, no; el asistente lo pregunta). |
 | `--rules` / `--no-rules` | Generar o no las [reglas de dependencias](#reglas-de-dependencias) entre capas (por defecto, sí). |
 | `--from <archivo>` | Reutiliza las elecciones de un [`cabinet.json`](#reproducir-un-proyecto). Los flags tienen prioridad sobre el archivo. |
 | `--dry-run` | Muestra la estructura sin escribir nada. |
@@ -229,6 +231,30 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 | Hono / Express con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
 
+## Código de ejemplo
+
+Con `--with-examples` (o respondiendo Sí en el asistente), el proyecto incluye un caso completo de
+**usuarios** resuelto según su arquitectura, para ver cómo se comunican las capas:
+
+| Tipo | Qué incluye |
+| --- | --- |
+| Backend | Dominio con validación, caso de uso, repositorio en memoria y API HTTP conectada al framework: `POST /users` y `GET /users/:id` |
+| Frontend | Entidad, cliente HTTP, caso de uso y un store que puedes usar desde React, Vue o Svelte (los componentes se explican en `ARCHITECTURE.md`) |
+| Next.js, Nuxt | Lógica de servidor y API en `/api/users` (route handlers o endpoints de Nitro) |
+
+Cada arquitectura lo resuelve a su manera. Por ejemplo, en hexagonal con puertos y adaptadores, en
+DDD con un agregado, un value object y un evento de dominio, y en vertical slice con un slice por caso
+de uso. El ejemplo cumple las [reglas de dependencias](#reglas-de-dependencias) del proyecto, y su
+`ARCHITECTURE.md` explica el recorrido e incluye comandos `curl` para probarlo:
+
+```bash
+cabinet new api -f hono -a hexagonal --with-examples
+cd api && bun install && bun run dev
+curl -X POST http://localhost:3000/users -H "content-type: application/json" -d '{"name":"Ada","email":"ada@example.com"}'
+```
+
+Los datos se guardan en memoria. Sustituye el repositorio por tu base de datos y borra lo que no necesites.
+
 ## Reglas de dependencias
 
 Cada proyecto incluye reglas que hacen que la arquitectura **se cumpla**, no solo que se describa: por
@@ -301,6 +327,7 @@ cabinet config list               # ver todas
 | `lang` | `es`, `en` | Idioma del sistema. |
 | `updates` | `true`, `false` | Avisar de nuevas versiones (como mucho una consulta al día). |
 | `rules` | `true`, `false` | Generar las reglas de dependencias entre capas (sí). |
+| `examples` | `true`, `false` | Incluir código de ejemplo por capa (se pregunta, con No preseleccionado; con `-y`, no). |
 
 Se guardan en `~/.cabinet/config.json`. Si el archivo tiene errores, los valores inválidos se ignoran
 con un aviso.

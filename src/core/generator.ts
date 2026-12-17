@@ -9,6 +9,7 @@ import {
   withRulesScript,
   workspaceRulesCommand,
 } from "./dependency-rules";
+import { exampleContext, exampleFiles, examplesDocSection, rewriteImports } from "./examples";
 import type { Registry } from "./registry";
 import { PROJECT_FILE, toProjectFile } from "./project-file";
 import { json, render } from "./render";
@@ -89,9 +90,18 @@ function importsSection(fw: Framework, layers: [string, string][], ctx: Context)
   return [`## ${t.archDocImports}`, "", body, ""];
 }
 
-function appPlan(registry: Registry, sel: AppSelection, ctx: Context, rules: boolean): Omit<Plan, "name"> {
+function appPlan(
+  registry: Registry,
+  sel: AppSelection,
+  baseCtx: Context,
+  rules: boolean,
+  examples: boolean,
+): Omit<Plan, "name"> {
   const fw = registry.framework(sel.framework);
   const arch = registry.arch(sel.arch, fw.id);
+  const withExamples = examples && !!arch.examples;
+  // Con ejemplos, los backends montan las rutas de ejemplo en su punto de entrada.
+  const ctx: Context = withExamples ? { ...baseCtx, example: exampleContext(arch, fw) } : baseCtx;
   const files = new Map<string, string>();
   for (const f of fw.files(ctx)) files.set(f.path, f.content);
 
@@ -102,8 +112,16 @@ function appPlan(registry: Registry, sel: AppSelection, ctx: Context, rules: boo
   for (const [dir, description] of layers)
     files.set(`${dir}/README.md`, layerReadme(dir, description, arch));
   for (const f of arch.files ?? [])
-    files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { ...ctx }));
+    files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { projectName: ctx.projectName, packageName: ctx.packageName, pm: ctx.pm }));
   let doc = architectureDoc(arch, fw, layers, ctx);
+
+  if (withExamples) {
+    for (const f of exampleFiles(arch, fw, ctx)) files.set(resolveLayerPath(f.path, fw.srcDir), f.content);
+    // Los imports "@/…" del ejemplo (y del punto de entrada) se adaptan al framework.
+    for (const [path, content] of files)
+      if (/\.(ts|tsx|vue|svelte)$/.test(path)) files.set(path, rewriteImports(content, path, fw, ctx));
+    doc = `${doc.trimEnd()}\n\n${examplesDocSection(arch).join("\n")}`;
+  }
 
   if (rules) {
     // Reglas de dependencias: .dependency-cruiser.json + script check:architecture (+ sección en la doc).
@@ -136,16 +154,18 @@ export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
   const ctx: Context = { projectName: opts.name, packageName: opts.name, pm: opts.pm };
 
   const rules = opts.rules ?? true;
-  if (!fw.composite) return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx, rules) });
+  const examples = opts.examples ?? false;
+  if (!fw.composite)
+    return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx, rules, examples) });
 
-  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx, rules)];
+  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx, rules, examples)];
   for (const [key, type] of [["web", "frontend"], ["api", "backend"]] as const) {
     const sel = opts[key];
     if (!sel) throw new CabinetError(t.compositeNeeds(tr(fw.name), key));
     const sub = registry.framework(sel.framework);
     if (sub.type !== type || sub.composite)
       throw new CabinetError(t.invalidSubFramework(sub.id, type, key));
-    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` }, rules)));
+    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` }, rules, examples)));
   }
   return withProjectFile(registry, opts, {
     name: opts.name,

@@ -41,6 +41,8 @@ export interface NewFlags {
   from?: string;
   rules?: boolean;
   "no-rules"?: boolean;
+  "with-examples"?: boolean;
+  "no-examples"?: boolean;
   yes?: boolean;
 }
 
@@ -173,6 +175,14 @@ async function resolveOptions(
   opts.pm = await choosePackageManager(flags, interactive, config);
   // Reglas de dependencias: activadas por defecto (no se pregunta); flag → preferencia → sí.
   opts.rules = flags["no-rules"] ? false : (flags.rules ?? config.rules ?? true);
+  // Código de ejemplo: se pregunta (con No por defecto) si alguna arquitectura elegida lo tiene.
+  const archs = [opts.arch, opts.web?.arch, opts.api?.arch].filter((a): a is string => !!a);
+  if (archs.some((id) => registry.arch(id).examples)) {
+    if (flags["with-examples"]) opts.examples = true;
+    else if (flags["no-examples"]) opts.examples = false;
+    else if (!interactive) opts.examples = config.examples ?? false;
+    else opts.examples = await askConfirm(t.askExamples, config.examples ?? false);
+  }
   const pmInstalled = detectPackageManagers().has(opts.pm);
   if (flags.install && !pmInstalled) throw new CabinetError(t.pmMissingInstall(opts.pm));
 
@@ -212,6 +222,9 @@ async function applyProjectFile(registry: Registry, name: string | undefined, fl
       "web-arch": flags["web-arch"] ?? file.web?.arch,
       "api-framework": flags["api-framework"] ?? file.api?.framework,
       "api-arch": flags["api-arch"] ?? file.api?.arch,
+      ...(flags["with-examples"] === undefined && flags["no-examples"] === undefined && file.examples !== undefined
+        ? file.examples ? { "with-examples": true } : { "no-examples": true }
+        : {}),
       // El archivo fija las reglas salvo que se indique --rules/--no-rules.
       ...(flags.rules === undefined && flags["no-rules"] === undefined && file.rules !== undefined
         ? file.rules ? { rules: true } : { "no-rules": true }

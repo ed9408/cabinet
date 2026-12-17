@@ -137,6 +137,7 @@ export const en: typeof es = {
     lang: "Interface language",
     updates: "Notify about new versions",
     rules: "Generate dependency rules between layers",
+    examples: "Include example code for each layer",
   },
   configDefaults: {
     pm: "the first one installed (bun → npm → pnpm)",
@@ -146,6 +147,7 @@ export const en: typeof es = {
     lang: "system language",
     updates: "yes (at most one check per day)",
     rules: "yes",
+    examples: "asked (No); with -y, no",
   },
   configUnsetLabel: "not set",
   configSaved: (key, value) => `Preference saved: ${key} = ${value}`,
@@ -243,6 +245,12 @@ export const en: typeof es = {
   archDocRulesEdit: (file) => `To adjust them or add others, edit \`${file}\`.`,
   rulesNone: "The architecture defines no dependency rules; only circular dependencies are checked.",
 
+  askExamples: "Include example code for each layer?",
+  archDocExamplesTitle: "Example code",
+  archDocExamplesTry: "Try it with the server running:",
+  archDocExamplesNote:
+    "It is a starting point: data is kept in memory and lost on restart. Replace the repository with your database and delete what you do not need.",
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -256,7 +264,7 @@ ${b("Usage")}
   cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Update cabinet to the latest version (--check: only check)
   cabinet config [list|get|set|unset|path]
-                                  Preferences: pm, git, install, commit, lang, updates, rules (no arguments: interactive editor)
+                                  Preferences: pm, git, install, commit, lang, updates, rules, examples (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack
@@ -271,6 +279,8 @@ ${b("Options for new")}
       --commit / --no-commit Create (or not) the initial commit (requires git)
       --install / --no-install
                              Install (or not) dependencies
+      --with-examples / --no-examples
+                             Include (or not) example code for each layer (default: no)
       --rules / --no-rules   Generate (or not) the dependency rules between layers (default: yes)
       --from <file>          Reuse the choices from a cabinet.json (flags take precedence)
       --dry-run              Show the structure without writing anything

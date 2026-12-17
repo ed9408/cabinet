@@ -65,6 +65,7 @@ src/
     frameworks/           archivos base de cada framework (frontend, backend, fullstack)
     architectures/        árboles de carpetas de cada arquitectura
     rules.ts              reglas de dependencias de cada arquitectura (dependency-cruiser)
+    examples.ts           código de ejemplo de cada arquitectura (--with-examples)
 tests/                    bun test
 scripts/                  build multiplataforma y generación de la fórmula de Homebrew
 install/                  install.sh / install.ps1
@@ -116,6 +117,30 @@ smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependen
 - **Detección de runtimes**: `bun run` añade al `PATH` un `node` falso que en realidad es Bun; se
   descarta comprobando `process.versions.bun` (INC-006).
 - **Idioma**: cualquier locale `es*` → español, el resto → inglés; `CABINET_LANG` lo fuerza.
+
+## Código de ejemplo
+
+Los ejemplos de cada arquitectura están en `src/catalog/examples.ts` (siempre el caso "usuarios"), y
+los adaptadores HTTP de cada backend, en `exampleAdapter` de `src/catalog/frameworks/backend.ts`.
+
+- Escribe los imports entre capas como `"@/ruta"` (relativa a la carpeta de código, sin extensión):
+  `rewriteImports()` los adapta al framework (alias, `.js` en Node o rutas relativas).
+- Usa `import type` para los tipos y solo sintaxis "borrable": Node sin framework ejecuta TypeScript
+  sin compilar, así que nada de `enum` ni parámetros-propiedad (salvo en `nest-modular`).
+- En backend, la fachada exporta `getUser(id)` y `createUser(input)`; así un solo adaptador por
+  framework sirve para todas las arquitecturas.
+- El ejemplo debe cumplir las reglas de su arquitectura.
+
+Los tests (`tests/examples.test.ts`) comprueban que cada import apunta a un archivo existente y que
+la sintaxis es válida. La verificación completa genera 52 proyectos: instala, compila, comprueba las
+reglas y prueba la API.
+
+```bash
+bun run scripts/verify-examples.ts                         # todo (varios minutos)
+ONLY=bun,express-npm bun run scripts/verify-examples.ts    # solo esas variantes de backend
+```
+
+Ejecútala antes de publicar si cambias un framework, un ejemplo o un adaptador.
 
 ## Reglas de dependencias
 
