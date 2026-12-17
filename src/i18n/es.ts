@@ -240,6 +240,20 @@ export const es = {
     `No hay permiso para escribir en ${dir}. Ejecuta el comando con permisos de administrador (p. ej. sudo cabinet upgrade).`,
   upgradeCommandFailed: (cmd: string) => `"${cmd}" falló; revisa la salida anterior.`,
 
+  // --from (cabinet.json)
+  fromNotFound: (path: string) => `No se encontró el archivo ${path}.`,
+  fromInvalidJson: (path: string, reason: string) => `${path} no es un JSON válido: ${reason}`,
+  fromInvalid: (path: string, errors: string[]) => `${path} no es una configuración de cabinet válida:\n  - ${errors.join("\n  - ")}`,
+  fromNewerVersion: (file: string, current: string) =>
+    `cabinet.json lo generó cabinet ${file} y tienes la ${current}: puede usar opciones que esta versión no conoce (actualiza con cabinet upgrade).`,
+  fromUnknownKeys: (keys: string[]) => `Se ignoran campos que esta versión no conoce: ${keys.join(", ")}.`,
+  fromMissingTemplates: (ids: string[]) =>
+    `El proyecto usa plantillas personalizadas que no tienes instaladas: ${ids.join(", ")}. Cópialas a la carpeta de plantillas (cabinet templates path).`,
+  archDocReproduce:
+    "La configuración con la que se generó este proyecto está en `cabinet.json`. Para crear otro igual:\n\n" +
+    "```bash\ncabinet new <nombre> --from cabinet.json\n```",
+  archDocReproduceTitle: "Reproducir este proyecto",
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -269,6 +283,7 @@ ${b("Opciones de new")}
       --commit / --no-commit Crear (o no) el commit inicial (requiere git)
       --install / --no-install
                              Instalar (o no) dependencias
+      --from <archivo>       Reutiliza las elecciones de un cabinet.json (los flags tienen prioridad)
       --dry-run              Muestra la estructura sin escribir nada
   -y, --yes                  Sin preguntas: falla si falta alguna opción obligatoria
 

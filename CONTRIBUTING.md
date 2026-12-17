@@ -57,6 +57,7 @@ src/
     config.ts             preferencias (~/.cabinet/config.json)
     install.ts            método de instalación (Homebrew, script, npm, código fuente)
     complete.ts           sugerencias de autocompletado (`cabinet __complete`)
+    project-file.ts       cabinet.json del proyecto generado y `cabinet new --from`
     update.ts             última versión publicada, aviso diario y reemplazo del ejecutable (`cabinet upgrade`)
     runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
@@ -114,6 +115,17 @@ smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependen
 - **Detección de runtimes**: `bun run` añade al `PATH` un `node` falso que en realidad es Bun; se
   descarta comprobando `process.versions.bun` (INC-006).
 - **Idioma**: cualquier locale `es*` → español, el resto → inglés; `CABINET_LANG` lo fuerza.
+
+## cabinet.json
+
+Describe la estructura de cada proyecto generado (`src/core/project-file.ts`). Al añadir una opción que
+cambie lo que se genera (reglas, ejemplos, extras…):
+
+1. Añádela a `ProjectFile`, a `toProjectFile()`, al esquema de `schema()` y a `KNOWN`.
+2. Aplícala en `applyProjectFile()` (`src/commands/new.ts`) como valor por defecto del flag.
+
+Un archivo de una versión más nueva se acepta con un aviso, y sus campos desconocidos se ignoran.
+Así, un `cabinet.json` nuevo sigue funcionando con versiones anteriores.
 
 ## Autocompletado
 

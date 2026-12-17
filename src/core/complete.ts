@@ -19,7 +19,8 @@ export interface Candidate {
 
 const NEW_FLAGS = [
   "--type", "--framework", "--arch", "--web-framework", "--web-arch", "--api-framework", "--api-arch",
-  "--pm", "--git", "--no-git", "--commit", "--no-commit", "--install", "--no-install", "--dry-run", "--yes", "--help",
+  "--pm", "--git", "--no-git", "--commit", "--no-commit", "--install", "--no-install", "--from", "--dry-run", "--yes",
+  "--help",
 ];
 const SHORT: Record<string, string> = { "-t": "--type", "-f": "--framework", "-a": "--arch", "-y": "--yes" };
 
@@ -60,6 +61,7 @@ export function complete(registry: Registry, words: string[], current: string): 
     else if (prev === "--web-arch") candidates = archsOf(optionValue(rest, "--web-framework"), "frontend");
     else if (prev === "--api-arch") candidates = archsOf(optionValue(rest, "--api-framework"), "backend");
     else if (prev === "--pm") candidates = plain(PACKAGE_MANAGERS);
+    else if (prev === "--from") candidates = FILES;
     else if (current.startsWith("-")) {
       const used = new Set(rest.map((w) => SHORT[w] ?? w));
       candidates = plain(NEW_FLAGS.filter((f) => !used.has(f)));

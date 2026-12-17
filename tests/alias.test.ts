@@ -50,7 +50,9 @@ describe("alias @/", () => {
 describe("sección Imports de ARCHITECTURE.md", () => {
   const imports = (fw: string, arch: string, pm: PackageManager = "bun") => {
     const doc = project(fw, arch, pm).file("ARCHITECTURE.md");
-    return doc.slice(doc.indexOf("## Imports"));
+    const start = doc.indexOf("## Imports");
+    const end = doc.indexOf("\n## ", start + 1); // solo esta sección
+    return doc.slice(start, end < 0 ? undefined : end);
   };
 
   test("usa una capa real de la arquitectura, preferiblemente anidada", () => {

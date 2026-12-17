@@ -2,6 +2,7 @@ import * as p from "@clack/prompts";
 import pc from "picocolors";
 import type { Config } from "../core/config";
 import { exec } from "../core/exec";
+import { checkCustomTemplates, readProjectFile } from "../core/project-file";
 import { buildPlan, validateName, writePlan } from "../core/generator";
 import type { Registry } from "../core/registry";
 import { defaultPackageManager, detectPackageManagers, detectRuntimes } from "../core/runtime";
@@ -37,6 +38,7 @@ export interface NewFlags {
   commit?: boolean;
   "no-commit"?: boolean;
   "dry-run"?: boolean;
+  from?: string;
   yes?: boolean;
 }
 
@@ -186,7 +188,32 @@ async function resolveOptions(
   return { opts, git, install, commit };
 }
 
-export async function newCommand(registry: Registry, name: string | undefined, flags: NewFlags, config: Config = {}) {
+/**
+ * --from: las elecciones de un cabinet.json pasan a ser valores por defecto de los flags. Los flags
+ * explícitos tienen prioridad, y lo que falte se resuelve como siempre (preferencias, preguntas…).
+ */
+async function applyProjectFile(registry: Registry, name: string | undefined, flags: NewFlags) {
+  if (!flags.from) return { name, flags };
+  const { file, warnings } = await readProjectFile(flags.from);
+  for (const w of warnings) p.log.warn(w);
+  checkCustomTemplates(registry, file);
+  return {
+    name: name ?? file.name,
+    flags: {
+      ...flags,
+      framework: flags.framework ?? file.framework,
+      arch: flags.arch ?? file.arch,
+      pm: flags.pm ?? file.pm,
+      "web-framework": flags["web-framework"] ?? file.web?.framework,
+      "web-arch": flags["web-arch"] ?? file.web?.arch,
+      "api-framework": flags["api-framework"] ?? file.api?.framework,
+      "api-arch": flags["api-arch"] ?? file.api?.arch,
+    },
+  };
+}
+
+export async function newCommand(registry: Registry, nameArg: string | undefined, flagsArg: NewFlags, config: Config = {}) {
+  const { name, flags } = await applyProjectFile(registry, nameArg, flagsArg);
   const interactive = !flags.yes && isInteractive();
   if (interactive) {
     console.log(`\n${banner(version)}\n`);

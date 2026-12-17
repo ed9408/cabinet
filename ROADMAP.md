@@ -32,14 +32,14 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | Extras opcionales | Selección múltiple en el asistente: linter/formateador (Biome o ESLint + Prettier), tests (Vitest / `bun test`), Dockerfile, GitHub Actions, `.env.example`, EditorConfig. | M |
 | Código de ejemplo por capa (`--with-examples`) | Un caso de uso completo (entidad → caso de uso → repositorio → controlador) que muestre cómo se comunican las capas. Muy útil para equipos que adoptan una arquitectura nueva. | M |
 | ✅ Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
-| Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
+| ✅ Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
 
 ## v0.4 — Trabajar sobre proyectos existentes
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
 | `cabinet add <elemento> <nombre>` | Añadir una feature, un módulo, un bounded context o un slice con la estructura correcta según la arquitectura del proyecto (por ejemplo, `cabinet add feature payments` en FSD, o `cabinet add context billing` en DDD). Convierte a cabinet en una herramienta de uso diario, no solo de arranque. | L |
-| Archivo `cabinet.json` en el proyecto generado | Guarda el framework y la arquitectura elegidos; es la base de `cabinet add`. | S |
+| ✅ Archivo `cabinet.json` en el proyecto generado (hecho en la v0.3) | Guarda el framework y la arquitectura elegidos; es la base de `cabinet add`. | S |
 
 ## v0.5 — Catálogo
 

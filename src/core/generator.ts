@@ -2,7 +2,8 @@ import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 import { t, tr } from "../i18n";
 import type { Registry } from "./registry";
-import { render } from "./render";
+import { PROJECT_FILE, toProjectFile } from "./project-file";
+import { json, render } from "./render";
 import {
   CabinetError,
   type AppSelection,
@@ -114,7 +115,7 @@ export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
   const fw = registry.framework(opts.framework);
   const ctx: Context = { projectName: opts.name, packageName: opts.name, pm: opts.pm };
 
-  if (!fw.composite) return { name: opts.name, ...appPlan(registry, opts, ctx) };
+  if (!fw.composite) return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx) });
 
   const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx)];
   for (const [key, type] of [["web", "frontend"], ["api", "backend"]] as const) {
@@ -125,11 +126,22 @@ export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
       throw new CabinetError(t.invalidSubFramework(sub.id, type, key));
     parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` })));
   }
-  return {
+  return withProjectFile(registry, opts, {
     name: opts.name,
     dirs: parts.flatMap((p) => p.dirs),
     files: parts.flatMap((p) => p.files),
-  };
+  });
+}
+
+/** Añade cabinet.json en la raíz y explica en su ARCHITECTURE.md cómo reproducir el proyecto. */
+function withProjectFile(registry: Registry, opts: GenerateOptions, plan: Plan): Plan {
+  const files = plan.files.map((f) =>
+    f.path === "ARCHITECTURE.md"
+      ? { ...f, content: `${f.content.trimEnd()}\n\n## ${t.archDocReproduceTitle}\n\n${t.archDocReproduce}\n` }
+      : f,
+  );
+  files.push({ path: PROJECT_FILE, content: json(toProjectFile(registry, opts)) });
+  return { ...plan, files };
 }
 
 async function isEmptyDir(path: string): Promise<boolean> {

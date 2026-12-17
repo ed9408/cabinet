@@ -45,7 +45,7 @@ describe("sugerencias", () => {
     const flags = values(["new", "app", "--git"], "--");
     expect(flags).toContain("--framework");
     expect(flags).not.toContain("--git");
-    expect(values(["new", "app", "-f", "hono"], "--f")).toEqual([]); // -f equivale a --framework
+    expect(values(["new", "app", "-f", "hono"], "--f")).toEqual(["--from"]); // -f equivale a --framework
   });
 
   test("valores de --pm, list, config y completion", () => {

@@ -26,6 +26,7 @@ cabinet genera:
 - [Catálogo](#catálogo)
 - [Bun o Node.js](#bun-o-nodejs)
 - [Imports con `@/`](#imports-con-)
+- [Reproducir un proyecto](#reproducir-un-proyecto)
 - [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
 - [Autocompletado](#autocompletado)
@@ -94,6 +95,7 @@ mi-api/
 │   ├── domain/{model,services}/
 │   └── index.ts
 ├── ARCHITECTURE.md
+├── cabinet.json
 ├── README.md
 ├── package.json
 └── tsconfig.json
@@ -137,6 +139,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `--git` / `--no-git` | Inicializar o no un repositorio git. |
 | `--commit` / `--no-commit` | Crear o no el commit inicial (requiere git). Se hace después de instalar dependencias, para incluir el lockfile. |
 | `--install` / `--no-install` | Instalar o no las dependencias. |
+| `--from <archivo>` | Reutiliza las elecciones de un [`cabinet.json`](#reproducir-un-proyecto). Los flags tienen prioridad sobre el archivo. |
 | `--dry-run` | Muestra la estructura sin escribir nada. |
 | `-y, --yes` | No pregunta nada. Si falta una opción obligatoria, termina con error y te dice los valores válidos. |
 
@@ -222,6 +225,31 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 | Bun, y Hono / Express con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
 | Hono / Express con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
+
+## Reproducir un proyecto
+
+Cada proyecto generado incluye un `cabinet.json` con las elecciones que definen su estructura:
+
+```json
+{
+  "cabinet": "0.3.0",
+  "name": "api",
+  "framework": "hono",
+  "arch": "hexagonal",
+  "pm": "bun"
+}
+```
+
+Sirve para crear otros proyectos iguales (por ejemplo, el estándar de tu equipo, o en CI):
+
+```bash
+cabinet new otra-api --from api/cabinet.json              # mismas elecciones, otro nombre
+cabinet new otra-api --from api/cabinet.json --pm pnpm    # los flags tienen prioridad
+```
+
+- `git`, `install` y `commit` no se guardan: dependen de tus [preferencias](#preferencias) o de los flags.
+- Si el proyecto usa una [plantilla personalizada](#plantillas-personalizadas), tienes que tenerla instalada.
+- Si lo generó una versión más nueva de cabinet, se avisa: puede contener opciones que tu versión no conoce.
 
 ## Preferencias
 
