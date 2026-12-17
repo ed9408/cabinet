@@ -26,6 +26,10 @@ export interface ProjectFile {
   rules: boolean;
   /** Si se incluyó código de ejemplo por capa. */
   examples: boolean;
+  /** Linter y formateador elegido. */
+  lint: "none" | "biome" | "eslint";
+  /** Si se añadieron tests. */
+  tests: boolean;
   /** Ids de las arquitecturas que vienen de plantillas personalizadas (no incluidas en cabinet). */
   customTemplates?: string[];
 }
@@ -41,6 +45,8 @@ export function toProjectFile(registry: Registry, opts: GenerateOptions): Projec
     pm: opts.pm,
     rules: opts.rules ?? true,
     examples: opts.examples ?? false,
+    lint: opts.lint ?? "none",
+    tests: opts.tests ?? false,
     ...(opts.web && { web: opts.web }),
     ...(opts.api && { api: opts.api }),
     ...(custom.length && { customTemplates: custom }),
@@ -58,13 +64,15 @@ function schema() {
     pm: z.enum(PACKAGE_MANAGERS).optional(),
     rules: z.boolean().optional(),
     examples: z.boolean().optional(),
+    lint: z.enum(["none", "biome", "eslint"]).optional(),
+    tests: z.boolean().optional(),
     web: app.optional(),
     api: app.optional(),
     customTemplates: z.array(z.string()).optional(),
   });
 }
 
-const KNOWN = new Set(["cabinet", "name", "framework", "arch", "pm", "rules", "examples", "web", "api", "customTemplates"]);
+const KNOWN = new Set(["cabinet", "name", "framework", "arch", "pm", "rules", "examples", "lint", "tests", "web", "api", "customTemplates"]);
 
 /** Lee y valida un cabinet.json. Los campos desconocidos (de versiones más nuevas) se avisan, no fallan. */
 export async function readProjectFile(path: string): Promise<{ file: Partial<ProjectFile>; warnings: string[] }> {

@@ -29,10 +29,12 @@ jobs:
       - name: Proyecto Node sin framework
         if: runner.os != 'Windows'
         run: |
-          node dist/npm/cli.js new node-demo -f node -a hexagonal -y --install --pm npm --with-examples
+          node dist/npm/cli.js new node-demo -f node -a hexagonal -y --install --pm npm --with-examples --tests --lint eslint
           cd node-demo
           npm run build
           npm run check:architecture
+          npm run lint
+          npm test   # node --test con TypeScript nativo
           (PORT=3917 node src/index.ts &) && sleep 2
           curl -fsS localhost:3917/health
           # Código de ejemplo con Node real: POST /users (201) y GET /users/:id (200).

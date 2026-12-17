@@ -2,6 +2,7 @@ import * as p from "@clack/prompts";
 import pc from "picocolors";
 import type { Config } from "../core/config";
 import { exec } from "../core/exec";
+import type { Linter } from "../core/extras";
 import { checkCustomTemplates, readProjectFile } from "../core/project-file";
 import { buildPlan, validateName, writePlan } from "../core/generator";
 import type { Registry } from "../core/registry";
@@ -43,6 +44,9 @@ export interface NewFlags {
   "no-rules"?: boolean;
   "with-examples"?: boolean;
   "no-examples"?: boolean;
+  lint?: string;
+  tests?: boolean;
+  "no-tests"?: boolean;
   yes?: boolean;
 }
 
@@ -183,6 +187,24 @@ async function resolveOptions(
     else if (!interactive) opts.examples = config.examples ?? false;
     else opts.examples = await askConfirm(t.askExamples, config.examples ?? false);
   }
+
+  // Extras: linter/formateador y tests. Nada marcado por defecto (salvo preferencia).
+  opts.lint = await choose<Linter>({
+    flag: "lint",
+    given: flags.lint ?? (interactive ? undefined : (config.lint ?? "none")),
+    message: t.askLint,
+    choices: [
+      { value: "none", label: t.lintNone },
+      { value: "biome", label: t.lintBiome },
+      { value: "eslint", label: t.lintEslint },
+    ],
+    interactive,
+    initial: config.lint ?? "none",
+  });
+  if (flags.tests) opts.tests = true;
+  else if (flags["no-tests"]) opts.tests = false;
+  else if (!interactive) opts.tests = config.tests ?? false;
+  else opts.tests = await askConfirm(t.askTests, config.tests ?? false);
   const pmInstalled = detectPackageManagers().has(opts.pm);
   if (flags.install && !pmInstalled) throw new CabinetError(t.pmMissingInstall(opts.pm));
 
@@ -222,6 +244,10 @@ async function applyProjectFile(registry: Registry, name: string | undefined, fl
       "web-arch": flags["web-arch"] ?? file.web?.arch,
       "api-framework": flags["api-framework"] ?? file.api?.framework,
       "api-arch": flags["api-arch"] ?? file.api?.arch,
+      lint: flags.lint ?? file.lint,
+      ...(flags.tests === undefined && flags["no-tests"] === undefined && file.tests !== undefined
+        ? file.tests ? { tests: true } : { "no-tests": true }
+        : {}),
       ...(flags["with-examples"] === undefined && flags["no-examples"] === undefined && file.examples !== undefined
         ? file.examples ? { "with-examples": true } : { "no-examples": true }
         : {}),
@@ -276,6 +302,10 @@ export async function newCommand(registry: Registry, nameArg: string | undefined
   });
   if (git) await step(t.initGit, () => exec("git", ["init"], target));
   if (install) await step(t.installing(opts.pm), () => exec(opts.pm, ["install"], target));
+  // Con el linter instalado, se aplica su formato para que el proyecto lo cumpla desde el principio
+  // (antes del commit inicial, para que entre en él).
+  if (install && opts.lint && opts.lint !== "none")
+    await step(t.formatting, () => exec(opts.pm, ["run", "format"], target));
   // Después de instalar, para que el lockfile entre en el commit. Si falla no se aborta: el proyecto ya existe.
   if (commit) {
     try {

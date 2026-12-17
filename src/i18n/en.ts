@@ -138,6 +138,8 @@ export const en: typeof es = {
     updates: "Notify about new versions",
     rules: "Generate dependency rules between layers",
     examples: "Include example code for each layer",
+    lint: "Default linter and formatter",
+    tests: "Add tests",
   },
   configDefaults: {
     pm: "the first one installed (bun → npm → pnpm)",
@@ -148,6 +150,8 @@ export const en: typeof es = {
     updates: "yes (at most one check per day)",
     rules: "yes",
     examples: "asked (No); with -y, no",
+    lint: "asked (None); with -y, none",
+    tests: "asked (No); with -y, no",
   },
   configUnsetLabel: "not set",
   configSaved: (key, value) => `Preference saved: ${key} = ${value}`,
@@ -251,6 +255,18 @@ export const en: typeof es = {
   archDocExamplesNote:
     "It is a starting point: data is kept in memory and lost on restart. Replace the repository with your database and delete what you do not need.",
 
+  askLint: "Linter and formatter",
+  lintNone: "None",
+  lintBiome: "Biome (lint and format in a single tool)",
+  lintEslint: "ESLint + Prettier",
+  askTests: "Add tests?",
+  testPlaceholder: "Starter test: replace it with your own.",
+  formatting: "Applying the linter's formatting",
+  extrasDocTitle: "Code quality",
+  extrasDocLint: (cmd, fmt) => `- \`${cmd}\`: checks the code and its formatting · \`${fmt}\`: applies the formatting.`,
+  extrasDocFormatFirst: (fmt) => `  If you install the dependencies yourself, run \`${fmt}\` first.`,
+  extrasDocTests: (cmd, runner) => `- \`${cmd}\`: runs the tests (${runner}) in the \`tests/\` folder.`,
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -264,7 +280,7 @@ ${b("Usage")}
   cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Update cabinet to the latest version (--check: only check)
   cabinet config [list|get|set|unset|path]
-                                  Preferences: pm, git, install, commit, lang, updates, rules, examples (no arguments: interactive editor)
+                                  Preferences: pm, git, install, commit, lang, updates, rules, examples, lint, tests (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack
@@ -279,6 +295,8 @@ ${b("Options for new")}
       --commit / --no-commit Create (or not) the initial commit (requires git)
       --install / --no-install
                              Install (or not) dependencies
+      --lint <linter>        biome | eslint (ESLint + Prettier) | none (default: none)
+      --tests / --no-tests   Add (or not) tests with each ecosystem's runner (default: no)
       --with-examples / --no-examples
                              Include (or not) example code for each layer (default: no)
       --rules / --no-rules   Generate (or not) the dependency rules between layers (default: yes)

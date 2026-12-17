@@ -58,6 +58,7 @@ src/
     install.ts            método de instalación (Homebrew, script, npm, código fuente)
     complete.ts           sugerencias de autocompletado (`cabinet __complete`)
     project-file.ts       cabinet.json del proyecto generado y `cabinet new --from`
+    extras.ts             linter/formateador (Biome, ESLint + Prettier) y tests (--lint, --tests)
     update.ts             última versión publicada, aviso diario y reemplazo del ejecutable (`cabinet upgrade`)
     runtime.ts            detección (y versión) de runtimes y gestores de paquetes instalados
     tree.ts, render.ts, exec.ts
@@ -141,6 +142,19 @@ ONLY=bun,express-npm bun run scripts/verify-examples.ts    # solo esas variantes
 ```
 
 Ejecútala antes de publicar si cambias un framework, un ejemplo o un adaptador.
+
+## Linter y tests
+
+Las configuraciones de los extras están en `src/core/extras.ts`: Biome, ESLint + Prettier por framework
+(`eslintConfig()`) y el runner de tests de cada ecosistema (`testRunner()`). Las APIs de ESLint y de
+sus plugins cambian a menudo, así que verifícalas con proyectos reales:
+
+```bash
+bun run scripts/verify-extras.ts              # 30 proyectos: format, lint, test, build y reglas
+ONLY=vue,next bun run scripts/verify-extras.ts
+```
+
+Los tests de Node sin framework (`node --test`) necesitan Node real; sin él se omiten y los ejecuta la CI.
 
 ## Reglas de dependencias
 

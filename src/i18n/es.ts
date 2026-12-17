@@ -154,6 +154,8 @@ export const es = {
     updates: "Avisar de nuevas versiones",
     rules: "Generar reglas de dependencias entre capas",
     examples: "Incluir código de ejemplo por capa",
+    lint: "Linter y formateador por defecto",
+    tests: "Añadir tests",
   },
   configDefaults: {
     pm: "el primero instalado (bun → npm → pnpm)",
@@ -164,6 +166,8 @@ export const es = {
     updates: "sí (como mucho una consulta al día)",
     rules: "sí",
     examples: "se pregunta (No); con -y, no",
+    lint: "se pregunta (Ninguno); con -y, ninguno",
+    tests: "se pregunta (No); con -y, no",
   },
   configUnsetLabel: "sin definir",
   configSaved: (key: string, value: string) => `Preferencia guardada: ${key} = ${value}`,
@@ -278,6 +282,19 @@ export const es = {
   archDocExamplesNote:
     "Es un punto de partida: los datos se guardan en memoria y se pierden al reiniciar. Sustituye el repositorio por tu base de datos y borra lo que no necesites.",
 
+  // extras
+  askLint: "Linter y formateador",
+  lintNone: "Ninguno",
+  lintBiome: "Biome (lint y formato en una sola herramienta)",
+  lintEslint: "ESLint + Prettier",
+  askTests: "¿Añadir tests?",
+  testPlaceholder: "Test inicial: sustitúyelo por los tuyos.",
+  formatting: "Aplicando el formato del linter",
+  extrasDocTitle: "Calidad del código",
+  extrasDocLint: (cmd: string, fmt: string) => `- \`${cmd}\`: revisa el código y su formato · \`${fmt}\`: aplica el formato.`,
+  extrasDocFormatFirst: (fmt: string) => `  Si instalas las dependencias a mano, ejecuta antes \`${fmt}\`.`,
+  extrasDocTests: (cmd: string, runner: string) => `- \`${cmd}\`: ejecuta los tests (${runner}) de la carpeta \`tests/\`.`,
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -292,7 +309,7 @@ ${b("Uso")}
   cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Actualiza cabinet a la última versión (--check: solo comprueba)
   cabinet config [list|get|set|unset|path]
-                                  Preferencias: pm, git, install, commit, lang, updates, rules, examples (sin argumentos: editor interactivo)
+                                  Preferencias: pm, git, install, commit, lang, updates, rules, examples, lint, tests (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack
@@ -307,6 +324,8 @@ ${b("Opciones de new")}
       --commit / --no-commit Crear (o no) el commit inicial (requiere git)
       --install / --no-install
                              Instalar (o no) dependencias
+      --lint <linter>        biome | eslint (ESLint + Prettier) | none (por defecto: none)
+      --tests / --no-tests   Añadir (o no) tests con el runner de cada ecosistema (por defecto: no)
       --with-examples / --no-examples
                              Incluir (o no) código de ejemplo por capa (por defecto: no)
       --rules / --no-rules   Generar (o no) las reglas de dependencias entre capas (por defecto: sí)

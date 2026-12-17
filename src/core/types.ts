@@ -49,6 +49,11 @@ export interface ExampleSpec {
   http?: { facade: string; adapter: string; nestModule?: string };
   /** Ruta base de la API de ejemplo, para la documentación ("/users" en backend, "/api/users" en Next/Nuxt). */
   endpoint?: string;
+  /**
+   * Qué prueba el test de ejemplo (con --tests): una fachada con getUser/createUser, el store del
+   * frontend o el servicio de NestJS. En backend se deduce de `http.facade`.
+   */
+  test?: { kind: "facade" | "store" | "nest-service"; module: string };
 }
 
 export interface Framework {
@@ -134,6 +139,10 @@ export interface GenerateOptions extends AppSelection {
   pm: PackageManager;
   /** Incluir código de ejemplo por capa (por defecto, no). */
   examples?: boolean;
+  /** Linter y formateador (por defecto, ninguno). */
+  lint?: "none" | "biome" | "eslint";
+  /** Añadir tests con el runner propio del ecosistema (por defecto, no). */
+  tests?: boolean;
   /** Generar las reglas de dependencias entre capas (por defecto, sí). */
   rules?: boolean;
   /** Solo para frameworks `composite` (monorepo). */

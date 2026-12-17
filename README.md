@@ -27,6 +27,7 @@ cabinet genera:
 - [Bun o Node.js](#bun-o-nodejs)
 - [Imports con `@/`](#imports-con-)
 - [Código de ejemplo](#código-de-ejemplo)
+- [Linter y tests](#linter-y-tests)
 - [Reglas de dependencias](#reglas-de-dependencias)
 - [Reproducir un proyecto](#reproducir-un-proyecto)
 - [Preferencias](#preferencias)
@@ -142,6 +143,8 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `--git` / `--no-git` | Inicializar o no un repositorio git. |
 | `--commit` / `--no-commit` | Crear o no el commit inicial (requiere git). Se hace después de instalar dependencias, para incluir el lockfile. |
 | `--install` / `--no-install` | Instalar o no las dependencias. |
+| `--lint <linter>` | [Linter y formateador](#linter-y-tests): `biome`, `eslint` (ESLint + Prettier) o `none` (por defecto). |
+| `--tests` / `--no-tests` | Añadir o no [tests](#linter-y-tests) con el runner de cada ecosistema (por defecto, no). |
 | `--with-examples` / `--no-examples` | Incluir o no [código de ejemplo](#código-de-ejemplo) por capa (por defecto, no; el asistente lo pregunta). |
 | `--rules` / `--no-rules` | Generar o no las [reglas de dependencias](#reglas-de-dependencias) entre capas (por defecto, sí). |
 | `--from <archivo>` | Reutiliza las elecciones de un [`cabinet.json`](#reproducir-un-proyecto). Los flags tienen prioridad sobre el archivo. |
@@ -255,6 +258,33 @@ curl -X POST http://localhost:3000/users -H "content-type: application/json" -d 
 
 Los datos se guardan en memoria. Sustituye el repositorio por tu base de datos y borra lo que no necesites.
 
+## Linter y tests
+
+El asistente pregunta si quieres un linter y tests (no viene nada marcado por defecto), o puedes
+indicarlo con `--lint` y `--tests`:
+
+| Linter (`--lint`) | Qué configura |
+| --- | --- |
+| `biome` | [Biome](https://biomejs.dev): lint y formato en una sola herramienta |
+| `eslint` | ESLint + Prettier, con la configuración propia de cada framework (React Hooks, Vue, Svelte, Next, Nuxt) |
+
+Se añaden los scripts `lint` (comprueba el código y el formato) y `format` (aplica el formato). Si
+eliges instalar dependencias, cabinet aplica el formato al terminar, así el proyecto cumple el linter
+desde el principio.
+
+Los tests (`--tests`) usan el runner propio de cada ecosistema y van en la carpeta `tests/`:
+
+| Proyecto | Runner |
+| --- | --- |
+| Bun, y Hono/Express con `--pm bun` | `bun test` |
+| Node.js sin framework | `node --test` (sin dependencias) |
+| React, Vue, Svelte, Next.js, Nuxt, y Hono/Express con npm/pnpm | Vitest |
+| NestJS | Jest |
+
+Con el [código de ejemplo](#código-de-ejemplo), el test prueba el caso real: crea y recupera un
+usuario y rechaza un email inválido, o prueba el store en frontend. Sin él, es un test inicial para
+sustituir por los tuyos.
+
 ## Reglas de dependencias
 
 Cada proyecto incluye reglas que hacen que la arquitectura **se cumpla**, no solo que se describa: por
@@ -328,6 +358,8 @@ cabinet config list               # ver todas
 | `updates` | `true`, `false` | Avisar de nuevas versiones (como mucho una consulta al día). |
 | `rules` | `true`, `false` | Generar las reglas de dependencias entre capas (sí). |
 | `examples` | `true`, `false` | Incluir código de ejemplo por capa (se pregunta, con No preseleccionado; con `-y`, no). |
+| `lint` | `none`, `biome`, `eslint` | Linter y formateador (se pregunta, con Ninguno preseleccionado). |
+| `tests` | `true`, `false` | Añadir tests (se pregunta, con No preseleccionado). |
 
 Se guardan en `~/.cabinet/config.json`. Si el archivo tiene errores, los valores inválidos se ignoran
 con un aviso.

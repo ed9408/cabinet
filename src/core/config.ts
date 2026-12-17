@@ -18,6 +18,8 @@ export interface Config {
   updates?: boolean;
   rules?: boolean;
   examples?: boolean;
+  lint?: "none" | "biome" | "eslint";
+  tests?: boolean;
 }
 export type ConfigKey = keyof Config;
 
@@ -31,6 +33,8 @@ export const CONFIG_VALUES: Record<ConfigKey, readonly string[]> = {
   updates: ["true", "false"],
   rules: ["true", "false"],
   examples: ["true", "false"],
+  lint: ["none", "biome", "eslint"],
+  tests: ["true", "false"],
 };
 export const CONFIG_KEYS = Object.keys(CONFIG_VALUES) as ConfigKey[];
 

@@ -51,16 +51,19 @@ export function rulesConfig(rules: DependencyRule[], srcDir: string, hasTsconfig
   };
 }
 
+/** Comando que ejecuta un script en todas las apps y paquetes de un monorepo. */
+export function workspaceRun(ctx: Context, script: string): string {
+  return {
+    // Filtros por ruta: con "*" Bun también incluiría la raíz y el script se llamaría a sí mismo.
+    bun: `bun run --filter './apps/*' --filter './packages/*' ${script}`,
+    npm: `npm run ${script} --workspaces --if-present`,
+    pnpm: `pnpm -r --if-present ${script}`,
+  }[ctx.pm];
+}
+
 /** Script de la raíz de un monorepo: sus reglas (entre apps y paquetes) y luego las de cada app. */
 export function workspaceRulesCommand(ctx: Context, dirs: string[]): string {
-  const own = `depcruise ${dirs.join(" ")} --config ${RULES_CONFIG}`;
-  const each = {
-    // Filtros por ruta: con "*" Bun también incluiría la raíz y el script se llamaría a sí mismo.
-    bun: `bun run --filter './apps/*' --filter './packages/*' ${RULES_SCRIPT}`,
-    npm: `npm run ${RULES_SCRIPT} --workspaces --if-present`,
-    pnpm: `pnpm -r --if-present ${RULES_SCRIPT}`,
-  }[ctx.pm];
-  return `${own} && ${each}`;
+  return `depcruise ${dirs.join(" ")} --config ${RULES_CONFIG} && ${workspaceRun(ctx, RULES_SCRIPT)}`;
 }
 
 /** Añade el script y las dependencias necesarias a un package.json generado. */

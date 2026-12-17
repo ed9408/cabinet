@@ -8,8 +8,10 @@ import {
   scanDirs,
   withRulesScript,
   workspaceRulesCommand,
+  workspaceRun,
 } from "./dependency-rules";
 import { exampleContext, exampleFiles, examplesDocSection, rewriteImports } from "./examples";
+import { applyToPackageJson, linterAddition, testRunner, testsAddition, type Addition, type Linter } from "./extras";
 import type { Registry } from "./registry";
 import { PROJECT_FILE, toProjectFile } from "./project-file";
 import { json, render } from "./render";
@@ -90,13 +92,16 @@ function importsSection(fw: Framework, layers: [string, string][], ctx: Context)
   return [`## ${t.archDocImports}`, "", body, ""];
 }
 
-function appPlan(
-  registry: Registry,
-  sel: AppSelection,
-  baseCtx: Context,
-  rules: boolean,
-  examples: boolean,
-): Omit<Plan, "name"> {
+/** Opciones que añaden piezas al proyecto (comunes a todas las apps de un monorepo). */
+interface Features {
+  rules: boolean;
+  examples: boolean;
+  lint: Linter;
+  tests: boolean;
+}
+
+function appPlan(registry: Registry, sel: AppSelection, baseCtx: Context, features: Features): Omit<Plan, "name"> {
+  const { rules, examples } = features;
   const fw = registry.framework(sel.framework);
   const arch = registry.arch(sel.arch, fw.id);
   const withExamples = examples && !!arch.examples;
@@ -133,6 +138,25 @@ function appPlan(
     files.set("package.json", withRulesScript(files.get("package.json")!, command));
     doc = `${doc.trimEnd()}\n\n${rulesDocSection(arch, ctx).join("\n")}`;
   }
+
+  // Extras: linter/formateador y tests. En la raíz de un monorepo solo se añaden los scripts que
+  // los ejecutan en cada app (cada app trae su configuración).
+  const additions: Addition[] = [];
+  if (fw.composite) {
+    const each = (script: string) => workspaceRun(ctx, script);
+    if (features.lint !== "none")
+      additions.push({ files: [], scripts: { lint: each("lint"), format: each("format") }, devDependencies: {} });
+    if (features.tests) additions.push({ files: [], scripts: { test: each("test") }, devDependencies: {} });
+  } else {
+    const lint = linterAddition(features.lint, fw);
+    if (lint) additions.push(lint);
+    if (features.tests) additions.push(testsAddition(fw, arch, ctx, withExamples));
+  }
+  for (const add of additions) {
+    for (const f of add.files) files.set(f.path, f.content);
+    files.set("package.json", applyToPackageJson(files.get("package.json")!, add));
+  }
+  if (additions.length) files.set("README.md", `${files.get("README.md")!.trimEnd()}\n\n${extrasReadme(fw, ctx, features)}`);
   files.set("ARCHITECTURE.md", doc);
 
   return {
@@ -153,19 +177,22 @@ export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
   const fw = registry.framework(opts.framework);
   const ctx: Context = { projectName: opts.name, packageName: opts.name, pm: opts.pm };
 
-  const rules = opts.rules ?? true;
-  const examples = opts.examples ?? false;
-  if (!fw.composite)
-    return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx, rules, examples) });
+  const features: Features = {
+    rules: opts.rules ?? true,
+    examples: opts.examples ?? false,
+    lint: opts.lint ?? "none",
+    tests: opts.tests ?? false,
+  };
+  if (!fw.composite) return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx, features) });
 
-  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx, rules, examples)];
+  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx, features)];
   for (const [key, type] of [["web", "frontend"], ["api", "backend"]] as const) {
     const sel = opts[key];
     if (!sel) throw new CabinetError(t.compositeNeeds(tr(fw.name), key));
     const sub = registry.framework(sel.framework);
     if (sub.type !== type || sub.composite)
       throw new CabinetError(t.invalidSubFramework(sub.id, type, key));
-    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` }, rules, examples)));
+    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` }, features)));
   }
   return withProjectFile(registry, opts, {
     name: opts.name,
@@ -206,4 +233,16 @@ export async function writePlan(plan: Plan, parentDir: string): Promise<string> 
     await writeFile(path, f.content);
   }
   return target;
+}
+
+/** Sección del README con los comandos de calidad (linter y tests). */
+function extrasReadme(fw: Framework, ctx: Context, features: Features): string {
+  const run = (s: string) => `${ctx.pm} run ${s}`;
+  const lines = [`## ${t.extrasDocTitle}`, ""];
+  if (features.lint !== "none") lines.push(t.extrasDocLint(run("lint"), run("format")), t.extrasDocFormatFirst(run("format")));
+  if (features.tests) {
+    const runner = fw.composite ? "" : { bun: "bun test", node: "node --test", vitest: "Vitest", jest: "Jest" }[testRunner(fw, ctx)];
+    lines.push(t.extrasDocTests(run("test"), runner || "workspaces"));
+  }
+  return `${lines.join("\n")}\n`;
 }

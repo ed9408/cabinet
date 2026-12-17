@@ -500,6 +500,7 @@ const verticalSlice: ExampleSpec = {
 };
 
 const nestModular: ExampleSpec = {
+  test: { kind: "nest-service", module: "modules/users/users.service" },
   description: {
     es: "El módulo `UsersModule` agrupa el controlador (`GET /users/:id`, `POST /users`), el servicio inyectable y el DTO del módulo `users`. `AppModule` lo importa.",
     en: "`UsersModule` groups the controller (`GET /users/:id`, `POST /users`), the injectable service and the DTO of the `users` module. `AppModule` imports it.",
@@ -628,6 +629,7 @@ const frontendUsage = {
 };
 
 const fsd: ExampleSpec = {
+  test: { kind: "store", module: "shared/lib/store" },
   description: {
     es: `La feature \`auth\` guarda la sesión (\`features/auth/model/session.ts\`) y carga el usuario a través de la API pública de la entidad \`user\` (\`entities/user\`), que usa el cliente HTTP de \`shared/api\`. ${frontendUsage.es}`,
     en: `The \`auth\` feature keeps the session (\`features/auth/model/session.ts\`) and loads the user through the public API of the \`user\` entity (\`entities/user\`), which uses the HTTP client in \`shared/api\`. ${frontendUsage.en}`,
@@ -663,6 +665,7 @@ const fsd: ExampleSpec = {
 };
 
 const atomic: ExampleSpec = {
+  test: { kind: "store", module: "lib/store" },
   description: {
     es: `Los componentes (átomos → páginas) solo pintan datos. La lógica está fuera de la UI: \`services/user-service.ts\` llama a la API, \`store/user-store.ts\` guarda el estado y \`lib/format.ts\` formatea. Una página conecta el store con los organismos. ${frontendUsage.es}`,
     en: `Components (atoms → pages) only render data. Logic lives outside the UI: \`services/user-service.ts\` calls the API, \`store/user-store.ts\` keeps the state and \`lib/format.ts\` formats. A page connects the store to the organisms. ${frontendUsage.en}`,
@@ -698,6 +701,7 @@ const atomic: ExampleSpec = {
 };
 
 const featureBased: ExampleSpec = {
+  test: { kind: "store", module: "shared/utils/store" },
   description: {
     es: `Todo lo de autenticación está en \`features/auth\` (tipos, API y estado) y se usa desde fuera solo a través de \`features/auth/index.ts\`. Lo genérico (cliente HTTP, store) está en \`shared\`. ${frontendUsage.es}`,
     en: `Everything about authentication is in \`features/auth\` (types, API and state) and is used from outside only through \`features/auth/index.ts\`. Generic code (HTTP client, store) is in \`shared\`. ${frontendUsage.en}`,
@@ -731,6 +735,7 @@ const featureBased: ExampleSpec = {
 };
 
 const cleanFrontend: ExampleSpec = {
+  test: { kind: "store", module: "presentation/state/store" },
   description: {
     es: `El caso de uso \`GetCurrentUser\` (aplicación) depende de la interfaz \`UserRepository\` (dominio); \`di/container.ts\` le inyecta la implementación HTTP (infraestructura). La presentación (\`presentation/state/session.ts\`) solo usa el contenedor y los tipos del dominio. ${frontendUsage.es}`,
     en: `The \`GetCurrentUser\` use case (application) depends on the \`UserRepository\` interface (domain); \`di/container.ts\` injects the HTTP implementation (infrastructure). Presentation (\`presentation/state/session.ts\`) only uses the container and domain types. ${frontendUsage.en}`,
@@ -826,6 +831,7 @@ const nextRoutes = (importFrom: string) => [
 ];
 
 const nextFeatureBased: ExampleSpec = {
+  test: { kind: "facade", module: "server/services/user-service" },
   endpoint: "/api/users",
   description: {
     es: "La lógica de servidor (`server/services/user-service.ts` sobre `server/db`) la usan tanto los route handlers de `app/api/users` como la feature `auth`: una consulta para Server Components (`features/auth/queries`) y una Server Action (`features/auth/actions`).",
@@ -879,6 +885,7 @@ const nextFeatureBased: ExampleSpec = {
 };
 
 const nextClean: ExampleSpec = {
+  test: { kind: "facade", module: "di/container" },
   endpoint: "/api/users",
   description: {
     es: "Los route handlers de `app/api/users` (presentación) usan los casos de uso a través de `di/container.ts`. Los casos de uso dependen de la interfaz del dominio, que implementa el repositorio en memoria de la infraestructura.",
@@ -997,6 +1004,7 @@ const userService = (typeImport: string) => `
 `;
 
 const nuxtFeatureBased: ExampleSpec = {
+  test: { kind: "facade", module: "~/server/services/user-service" },
   endpoint: "/api/users",
   description: {
     es: "El servidor (`server/api/users`, sobre `server/services/user-service.ts`) y la app comparten el tipo de `shared/types/user.ts`. La feature `auth` lo consume con el composable `useUser`, que llama a la API con `useFetch`: la app nunca importa código del servidor.",
@@ -1021,6 +1029,7 @@ const nuxtFeatureBased: ExampleSpec = {
 };
 
 const nuxtLayers: ExampleSpec = {
+  test: { kind: "facade", module: "~/layers/auth/server/services/user-service" },
   endpoint: "/api/users",
   description: {
     es: "Todo el dominio de autenticación vive en la capa `layers/auth`: su API (`server/api/users`, sobre `server/services/user-service.ts`) y el composable `useUser` que la consume. Otras capas solo pueden usar `auth` y `base`.",
