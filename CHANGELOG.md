@@ -3,6 +3,34 @@
 Todas las versiones publicadas de cabinet. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [0.3.0] - 2026-12-17
+
+Más valor en el proyecto generado: la arquitectura ya no solo se describe, también se cumple.
+
+### Añadido
+
+- **Reglas de dependencias entre capas**: cada proyecto incluye las reglas de su arquitectura (por
+  ejemplo, que `domain` no importe de `infrastructure`, que una feature no importe otra, o que en FSD
+  cada capa solo use las inferiores), comprobadas con dependency-cruiser mediante
+  `check:architecture`, que falla si se incumplen (útil en CI). Activadas por defecto (`--no-rules`).
+  Las plantillas personalizadas también pueden definir reglas.
+- **Código de ejemplo por capa** (`--with-examples`): un caso "usuarios" resuelto según cada
+  arquitectura. En backend incluye una API real (`POST /users`, `GET /users/:id`) conectada a Bun,
+  Node, Hono, Express o NestJS; en frontend, entidad, cliente HTTP y un store para React, Vue o
+  Svelte; en Next y Nuxt, una API en `/api/users`.
+- **Linter y formateador** (`--lint biome|eslint`): Biome, o ESLint + Prettier configurado para cada
+  framework, con los scripts `lint` y `format`.
+- **Tests** (`--tests`) con el runner de cada ecosistema: `bun test`, `node --test`, Vitest o Jest.
+- **Alias de imports `@/`** hacia la carpeta de código, configurado en cada herramienta.
+- **`cabinet.json` y `cabinet new --from`**: cada proyecto guarda las elecciones con las que se
+  generó, para crear otros iguales.
+- Preferencias nuevas: `rules`, `examples`, `lint` y `tests`.
+
+### Corregido
+
+- Homebrew: la instalación o actualización fallaba con `exec failed (EACCES)` al generar el
+  autocompletado. La fórmula de la 0.2.0 ya se corrigió en el tap.
+
 ## [0.2.0] - 2026-12-15
 
 Mejoras de experiencia de uso.
@@ -41,5 +69,6 @@ Primera versión.
 - Interfaz y documentación generada en español o inglés según el sistema.
 - Ejecutables para macOS, Linux y Windows; paquete npm `cabinet-cli`; instaladores y Homebrew.
 
+[0.3.0]: https://github.com/ed9408/cabinet/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ed9408/cabinet/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/ed9408/cabinet/releases/tag/v0.1.0

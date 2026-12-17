@@ -24,7 +24,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | ✅ Autocompletado para zsh, bash, fish y PowerShell | Completar comandos, ids de frameworks y arquitecturas. | M |
 | ✅ Aviso de nueva versión y `cabinet upgrade` | Los ejecutables autónomos no se actualizan solos. | M |
 
-## v0.3 — Más valor en el proyecto generado
+## ✅ v0.3 — Más valor en el proyecto generado (v0.3.0)
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
