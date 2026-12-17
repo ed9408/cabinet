@@ -39,6 +39,8 @@ export interface NewFlags {
   "no-commit"?: boolean;
   "dry-run"?: boolean;
   from?: string;
+  rules?: boolean;
+  "no-rules"?: boolean;
   yes?: boolean;
 }
 
@@ -169,6 +171,8 @@ async function resolveOptions(
   }
 
   opts.pm = await choosePackageManager(flags, interactive, config);
+  // Reglas de dependencias: activadas por defecto (no se pregunta); flag → preferencia → sí.
+  opts.rules = flags["no-rules"] ? false : (flags.rules ?? config.rules ?? true);
   const pmInstalled = detectPackageManagers().has(opts.pm);
   if (flags.install && !pmInstalled) throw new CabinetError(t.pmMissingInstall(opts.pm));
 
@@ -208,6 +212,10 @@ async function applyProjectFile(registry: Registry, name: string | undefined, fl
       "web-arch": flags["web-arch"] ?? file.web?.arch,
       "api-framework": flags["api-framework"] ?? file.api?.framework,
       "api-arch": flags["api-arch"] ?? file.api?.arch,
+      // El archivo fija las reglas salvo que se indique --rules/--no-rules.
+      ...(flags.rules === undefined && flags["no-rules"] === undefined && file.rules !== undefined
+        ? file.rules ? { rules: true } : { "no-rules": true }
+        : {}),
     },
   };
 }

@@ -26,6 +26,7 @@ cabinet genera:
 - [Catálogo](#catálogo)
 - [Bun o Node.js](#bun-o-nodejs)
 - [Imports con `@/`](#imports-con-)
+- [Reglas de dependencias](#reglas-de-dependencias)
 - [Reproducir un proyecto](#reproducir-un-proyecto)
 - [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
@@ -95,6 +96,7 @@ mi-api/
 │   ├── domain/{model,services}/
 │   └── index.ts
 ├── ARCHITECTURE.md
+├── .dependency-cruiser.json
 ├── cabinet.json
 ├── README.md
 ├── package.json
@@ -139,6 +141,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | `--git` / `--no-git` | Inicializar o no un repositorio git. |
 | `--commit` / `--no-commit` | Crear o no el commit inicial (requiere git). Se hace después de instalar dependencias, para incluir el lockfile. |
 | `--install` / `--no-install` | Instalar o no las dependencias. |
+| `--rules` / `--no-rules` | Generar o no las [reglas de dependencias](#reglas-de-dependencias) entre capas (por defecto, sí). |
 | `--from <archivo>` | Reutiliza las elecciones de un [`cabinet.json`](#reproducir-un-proyecto). Los flags tienen prioridad sobre el archivo. |
 | `--dry-run` | Muestra la estructura sin escribir nada. |
 | `-y, --yes` | No pregunta nada. Si falta una opción obligatoria, termina con error y te dice los valores válidos. |
@@ -226,6 +229,30 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 | Hono / Express con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
 
+## Reglas de dependencias
+
+Cada proyecto incluye reglas que hacen que la arquitectura **se cumpla**, no solo que se describa: por
+ejemplo, que `domain` no importe de `infrastructure`, que una feature no importe otra, o que en FSD
+cada capa solo use las inferiores. Se comprueban con [dependency-cruiser](https://github.com/sverweij/dependency-cruiser):
+
+```bash
+bun run check:architecture        # o npm / pnpm run check:architecture
+```
+
+```text
+  error domain-independiente: src/domain/user.ts → src/infrastructure/db.ts
+
+x 1 dependency violations (1 errors, 0 warnings).
+```
+
+Termina con error si alguna se incumple, así que puedes añadirlo a tu CI. Las reglas de cada
+arquitectura aparecen en su `ARCHITECTURE.md`, y puedes ajustarlas en `.dependency-cruiser.json`.
+También se avisa de las dependencias circulares.
+
+- Funcionan con `.ts`, `.vue` y `.svelte`, y entienden el alias `@/`.
+- En un monorepo, la raíz comprueba las reglas entre apps y paquetes, y después las de cada app.
+- Para no generarlas: `--no-rules`, o `cabinet config set rules false`.
+
 ## Reproducir un proyecto
 
 Cada proyecto generado incluye un `cabinet.json` con las elecciones que definen su estructura:
@@ -273,6 +300,7 @@ cabinet config list               # ver todas
 | `commit` | `true`, `false` | Se pregunta (solo si se inicializa git); con `-y`, no. |
 | `lang` | `es`, `en` | Idioma del sistema. |
 | `updates` | `true`, `false` | Avisar de nuevas versiones (como mucho una consulta al día). |
+| `rules` | `true`, `false` | Generar las reglas de dependencias entre capas (sí). |
 
 Se guardan en `~/.cabinet/config.json`. Si el archivo tiene errores, los valores inválidos se ignoran
 con un aviso.
@@ -312,6 +340,7 @@ cabinet templates path                          # muestra la carpeta de plantill
 | `frameworks` | No | Limita la plantilla a estos frameworks. Sin él, aplica a todos los de `appliesTo`. |
 | `tree` | Sí | Carpetas (capas) con su descripción; cada una recibe un `README.md`. |
 | `files` | No | Archivos extra. En `content` puedes usar `{{projectName}}` y `{{packageName}}`. |
+| `rules` | No | [Reglas de dependencias](#reglas-de-dependencias): `{ "name", "description", "from", "to", "toNot"? }`. `from`/`to` son expresiones regulares relativas a la carpeta de código (`~/` = raíz); en `to`, `$1`… son los grupos de `from`. |
 
 - Las rutas son relativas a la carpeta de código del framework (`src`, o `app` en Nuxt). Si empiezan por `~/`, son relativas a la raíz del proyecto. No se permiten rutas absolutas ni `..`.
 - Si una plantilla tiene el mismo `id` que una arquitectura interna, la sustituye (se muestra un aviso).
@@ -363,6 +392,7 @@ Si reportas un problema, incluye su salida (no muestra tu correo de git).
 | No aparece `npm` o `pnpm` al elegir el gestor de paquetes | No está instalado o no está en el `PATH`. Puedes pedirlo con `--pm`, pero no se podrán instalar dependencias hasta que lo instales. |
 | `Falta --framework` u otra opción | Estás usando `-y` o una terminal no interactiva: indica la opción o quita `-y`. |
 | `No se creó el commit inicial` | git no tiene tu nombre y correo configurados (o el commit falló por otro motivo, que se indica). El proyecto sí se creó; configura git con `git config --global user.name` / `user.email` y haz el commit a mano. |
+| `check:architecture` falla con `missing-tsc-transpiler` | dependency-cruiser necesita TypeScript 5–6, o 7.1 o posterior; **la 7.0 no es compatible**. Los proyectos generados usan `typescript@^6`. Ojo: hoy `^7` instala la 7.0. Si quieres TypeScript 7, espera a la 7.1 estable y usa `^7.1.0`. |
 | `Plantilla omitida …` | Tu JSON tiene errores; compruébalo con `cabinet templates validate <archivo>`. |
 | `No hay permiso para escribir en …` al ejecutar `cabinet upgrade` | Lo instalaste en una carpeta del sistema (p. ej. `/usr/local/bin`). Ejecuta `sudo cabinet upgrade`. |
 | La CLI sale en otro idioma | Usa `cabinet config set lang es` (o `en`). Comprueba también que no tengas definida `CABINET_LANG`, que tiene prioridad. |

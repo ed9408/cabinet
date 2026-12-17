@@ -28,7 +28,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
-| Reglas de dependencias entre capas | Generar la configuración de `dependency-cruiser` o `eslint-plugin-boundaries` para que la arquitectura **se cumpla**, no solo se describa (por ejemplo, que `domain` no importe de `infrastructure`, o las reglas de capas de FSD). Es el principal diferenciador frente a otros generadores. | M |
+| ✅ Reglas de dependencias entre capas | Generar la configuración de `dependency-cruiser` o `eslint-plugin-boundaries` para que la arquitectura **se cumpla**, no solo se describa (por ejemplo, que `domain` no importe de `infrastructure`, o las reglas de capas de FSD). Es el principal diferenciador frente a otros generadores. | M |
 | Extras opcionales | Selección múltiple en el asistente: linter/formateador (Biome o ESLint + Prettier), tests (Vitest / `bun test`), Dockerfile, GitHub Actions, `.env.example`, EditorConfig. | M |
 | Código de ejemplo por capa (`--with-examples`) | Un caso de uso completo (entidad → caso de uso → repositorio → controlador) que muestre cómo se comunican las capas. Muy útil para equipos que adoptan una arquitectura nueva. | M |
 | ✅ Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
@@ -50,6 +50,12 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | Plantillas compartidas desde un repositorio | `cabinet templates add <url git>` para que un equipo distribuya sus arquitecturas sin copiar archivos a mano. | M |
 | Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
 | Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
+
+## Mantenimiento
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Pasar a TypeScript `^7.1.0` cuando se publique la 7.1 estable | Los proyectos generados usan `^6`: la 7.0 (la que instala hoy `^7`) no es compatible con dependency-cruiser ni con svelte-check, y vue-tsc, Next y el CLI de NestJS aún usan la API de TypeScript que la 7.0 no tiene (INC-003). Con la 7.1 estable: comprobarlo con proyectos reales de cada framework (`build` y `check:architecture`) y, si todo funciona, pasar a `^7.1.0` (no `^7`, que podría instalar la 7.0). | S |
 
 ## Distribución
 

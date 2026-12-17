@@ -64,6 +64,7 @@ src/
   catalog/
     frameworks/           archivos base de cada framework (frontend, backend, fullstack)
     architectures/        árboles de carpetas de cada arquitectura
+    rules.ts              reglas de dependencias de cada arquitectura (dependency-cruiser)
 tests/                    bun test
 scripts/                  build multiplataforma y generación de la fórmula de Homebrew
 install/                  install.sh / install.ps1
@@ -115,6 +116,22 @@ smoke test real (ver [Pruebas](#pruebas)), porque los tests no instalan dependen
 - **Detección de runtimes**: `bun run` añade al `PATH` un `node` falso que en realidad es Bun; se
   descarta comprobando `process.versions.bun` (INC-006).
 - **Idioma**: cualquier locale `es*` → español, el resto → inglés; `CABINET_LANG` lo fuerza.
+
+## Reglas de dependencias
+
+Las reglas de cada arquitectura están en `src/catalog/rules.ts`. Cada una dice "los archivos de `from`
+no pueden importar de `to` (salvo `toNot`)"; son expresiones regulares relativas a la carpeta de código
+del framework, o a la raíz si empiezan por `~/`. En `to`/`toNot`, `$1`, `$2`… son los grupos de `from`:
+así, "una feature no importa otra" se escribe sin enumerar features
+(`from: "features/([^/]+)/"`, `to: "features/"`, `toNot: "features/$1/"`).
+
+- **Criterio:** solo reglas que la propia arquitectura establece claramente. Una regla que salta con
+  código correcto hace que el equipo deje de usarlas.
+- **Pruebas:** cada regla nueva necesita al menos un caso prohibido y uno permitido en `CASES`
+  (`tests/rules.test.ts`), que ejecuta dependency-cruiser de verdad. Los archivos de prueba son `.js`
+  porque dependency-cruiser no es compatible con TypeScript 7.0, que usa este repositorio.
+- dependency-cruiser se lanza siempre con `bun`: su ejecutable usa `#!/usr/bin/env node`, y un equipo
+  sin Node lo haría fallar sin salida (INC-020).
 
 ## cabinet.json
 

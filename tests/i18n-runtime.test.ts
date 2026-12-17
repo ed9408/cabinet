@@ -144,7 +144,7 @@ describe("NestJS se adapta al runtime del gestor de paquetes", () => {
 
   test("con bun: tsc compila y Bun ejecuta, sin depender de node", () => {
     const pkg = JSON.parse(generate("bun").file("package.json")!);
-    expect(pkg.scripts).toEqual({ dev: "nest start --watch --exec bun", build: "nest build", start: "bun dist/main.js" });
+    expect(pkg.scripts).toMatchObject({ dev: "nest start --watch --exec bun", build: "nest build", start: "bun dist/main.js" });
   });
 
   test.each(["npm", "pnpm"] as const)("con %s: Node.js", (pm) => {

@@ -19,7 +19,7 @@ export interface Candidate {
 
 const NEW_FLAGS = [
   "--type", "--framework", "--arch", "--web-framework", "--web-arch", "--api-framework", "--api-arch",
-  "--pm", "--git", "--no-git", "--commit", "--no-commit", "--install", "--no-install", "--from", "--dry-run", "--yes",
+  "--pm", "--git", "--no-git", "--commit", "--no-commit", "--install", "--no-install", "--rules", "--no-rules", "--from", "--dry-run", "--yes",
   "--help",
 ];
 const SHORT: Record<string, string> = { "-t": "--type", "-f": "--framework", "-a": "--arch", "-y": "--yes" };

@@ -130,6 +130,7 @@ export const es = {
   tplOverrides: (id: string, source: string) =>
     `La plantilla "${id}" (${source}) sustituye a la arquitectura interna con el mismo id.`,
   tplJsonError: (reason: string) => `No se pudo leer el JSON: ${reason}`,
+  tplInvalidRegex: (what: string) => `expresión regular inválida (${what})`,
   tplPathRule: "la ruta no puede ser absoluta ni contener '..'",
   tplIdRule: "usa minúsculas, números y '-'",
   tplUnknownFrameworks: (ids: string[]) => `frameworks: desconocidos (${ids.join(", ")})`,
@@ -151,6 +152,7 @@ export const es = {
     commit: "Crear el commit inicial (requiere git)",
     lang: "Idioma de la interfaz",
     updates: "Avisar de nuevas versiones",
+    rules: "Generar reglas de dependencias entre capas",
   },
   configDefaults: {
     pm: "el primero instalado (bun → npm → pnpm)",
@@ -159,6 +161,7 @@ export const es = {
     commit: "se pregunta; con -y, no",
     lang: "idioma del sistema",
     updates: "sí (como mucho una consulta al día)",
+    rules: "sí",
   },
   configUnsetLabel: "sin definir",
   configSaved: (key: string, value: string) => `Preferencia guardada: ${key} = ${value}`,
@@ -254,6 +257,18 @@ export const es = {
     "```bash\ncabinet new <nombre> --from cabinet.json\n```",
   archDocReproduceTitle: "Reproducir este proyecto",
 
+  // reglas de dependencias
+  ruleNoCycles: "No hay dependencias circulares entre módulos (aviso, no error).",
+  archDocRulesTitle: "Reglas de dependencias",
+  archDocRulesIntro: (cmd: string) =>
+    `Estas reglas hacen que la arquitectura se cumpla, no solo que se describa. Se comprueban con ` +
+    `[dependency-cruiser](https://github.com/sverweij/dependency-cruiser): ejecuta \`${cmd}\` (por ejemplo, en CI). ` +
+    `Cada violación indica el archivo y el import que la rompe.`,
+  archDocRule: "Regla",
+  archDocRuleForbids: "Qué garantiza",
+  archDocRulesEdit: (file: string) => `Para ajustarlas o añadir otras, edita \`${file}\`.`,
+  rulesNone: "La arquitectura no define reglas de dependencias; solo se comprueban las dependencias circulares.",
+
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
@@ -268,7 +283,7 @@ ${b("Uso")}
   cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Actualiza cabinet a la última versión (--check: solo comprueba)
   cabinet config [list|get|set|unset|path]
-                                  Preferencias: pm, git, install, commit, lang, updates (sin argumentos: editor interactivo)
+                                  Preferencias: pm, git, install, commit, lang, updates, rules (sin argumentos: editor interactivo)
 
 ${b("Opciones de new")}
   -t, --type <tipo>          frontend | backend | fullstack
@@ -283,6 +298,7 @@ ${b("Opciones de new")}
       --commit / --no-commit Crear (o no) el commit inicial (requiere git)
       --install / --no-install
                              Instalar (o no) dependencias
+      --rules / --no-rules   Generar (o no) las reglas de dependencias entre capas (por defecto: sí)
       --from <archivo>       Reutiliza las elecciones de un cabinet.json (los flags tienen prioridad)
       --dry-run              Muestra la estructura sin escribir nada
   -y, --yes                  Sin preguntas: falla si falta alguna opción obligatoria

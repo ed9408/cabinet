@@ -55,6 +55,8 @@ async function main() {
       "no-commit": { type: "boolean" },
       "dry-run": { type: "boolean" },
       from: { type: "string" },
+      rules: { type: "boolean" },
+      "no-rules": { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       check: { type: "boolean" },
       help: { type: "boolean", short: "h" },

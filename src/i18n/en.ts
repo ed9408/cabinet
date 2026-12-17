@@ -116,6 +116,7 @@ export const en: typeof es = {
   tplSkipped: (path, errors) => `Skipped template ${path}:\n  - ${errors.join("\n  - ")}`,
   tplOverrides: (id, source) => `The "${id}" template (${source}) replaces the built-in architecture with the same id.`,
   tplJsonError: (reason) => `Could not read the JSON: ${reason}`,
+  tplInvalidRegex: (what) => `invalid regular expression (${what})`,
   tplPathRule: "the path cannot be absolute or contain '..'",
   tplIdRule: "use lowercase letters, numbers and '-'",
   tplUnknownFrameworks: (ids) => `frameworks: unknown (${ids.join(", ")})`,
@@ -135,6 +136,7 @@ export const en: typeof es = {
     commit: "Create the initial commit (requires git)",
     lang: "Interface language",
     updates: "Notify about new versions",
+    rules: "Generate dependency rules between layers",
   },
   configDefaults: {
     pm: "the first one installed (bun → npm → pnpm)",
@@ -143,6 +145,7 @@ export const en: typeof es = {
     commit: "asked; with -y, no",
     lang: "system language",
     updates: "yes (at most one check per day)",
+    rules: "yes",
   },
   configUnsetLabel: "not set",
   configSaved: (key, value) => `Preference saved: ${key} = ${value}`,
@@ -229,6 +232,17 @@ export const en: typeof es = {
     "```bash\ncabinet new <name> --from cabinet.json\n```",
   archDocReproduceTitle: "Reproduce this project",
 
+  ruleNoCycles: "There are no circular dependencies between modules (warning, not error).",
+  archDocRulesTitle: "Dependency rules",
+  archDocRulesIntro: (cmd) =>
+    `These rules make the architecture enforced, not just described. They are checked with ` +
+    `[dependency-cruiser](https://github.com/sverweij/dependency-cruiser): run \`${cmd}\` (e.g. in CI). ` +
+    `Each violation shows the file and the import that breaks it.`,
+  archDocRule: "Rule",
+  archDocRuleForbids: "What it guarantees",
+  archDocRulesEdit: (file) => `To adjust them or add others, edit \`${file}\`.`,
+  rulesNone: "The architecture defines no dependency rules; only circular dependencies are checked.",
+
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
   help: (b) => `
@@ -242,7 +256,7 @@ ${b("Usage")}
   cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Update cabinet to the latest version (--check: only check)
   cabinet config [list|get|set|unset|path]
-                                  Preferences: pm, git, install, commit, lang, updates (no arguments: interactive editor)
+                                  Preferences: pm, git, install, commit, lang, updates, rules (no arguments: interactive editor)
 
 ${b("Options for new")}
   -t, --type <type>          frontend | backend | fullstack
@@ -257,6 +271,7 @@ ${b("Options for new")}
       --commit / --no-commit Create (or not) the initial commit (requires git)
       --install / --no-install
                              Install (or not) dependencies
+      --rules / --no-rules   Generate (or not) the dependency rules between layers (default: yes)
       --from <file>          Reuse the choices from a cabinet.json (flags take precedence)
       --dry-run              Show the structure without writing anything
   -y, --yes                  No questions: fails if a required option is missing

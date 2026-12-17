@@ -1,6 +1,14 @@
 import { mkdir, readdir, writeFile } from "node:fs/promises";
 import { dirname, join, posix } from "node:path";
 import { t, tr } from "../i18n";
+import {
+  RULES_CONFIG,
+  rulesConfig,
+  rulesDocSection,
+  scanDirs,
+  withRulesScript,
+  workspaceRulesCommand,
+} from "./dependency-rules";
 import type { Registry } from "./registry";
 import { PROJECT_FILE, toProjectFile } from "./project-file";
 import { json, render } from "./render";
@@ -81,7 +89,7 @@ function importsSection(fw: Framework, layers: [string, string][], ctx: Context)
   return [`## ${t.archDocImports}`, "", body, ""];
 }
 
-function appPlan(registry: Registry, sel: AppSelection, ctx: Context): Omit<Plan, "name"> {
+function appPlan(registry: Registry, sel: AppSelection, ctx: Context, rules: boolean): Omit<Plan, "name"> {
   const fw = registry.framework(sel.framework);
   const arch = registry.arch(sel.arch, fw.id);
   const files = new Map<string, string>();
@@ -95,7 +103,19 @@ function appPlan(registry: Registry, sel: AppSelection, ctx: Context): Omit<Plan
     files.set(`${dir}/README.md`, layerReadme(dir, description, arch));
   for (const f of arch.files ?? [])
     files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { ...ctx }));
-  files.set("ARCHITECTURE.md", architectureDoc(arch, fw, layers, ctx));
+  let doc = architectureDoc(arch, fw, layers, ctx);
+
+  if (rules) {
+    // Reglas de dependencias: .dependency-cruiser.json + script check:architecture (+ sección en la doc).
+    const dirs = scanDirs(fw.srcDir, layers.map(([p]) => p));
+    files.set(RULES_CONFIG, json(rulesConfig(arch.rules ?? [], fw.srcDir, files.has("tsconfig.json"))));
+    const command = fw.composite
+      ? workspaceRulesCommand(ctx, dirs)
+      : `depcruise ${dirs.join(" ")} --config ${RULES_CONFIG}`;
+    files.set("package.json", withRulesScript(files.get("package.json")!, command));
+    doc = `${doc.trimEnd()}\n\n${rulesDocSection(arch, ctx).join("\n")}`;
+  }
+  files.set("ARCHITECTURE.md", doc);
 
   return {
     dirs: [...new Set(layers.map(([d]) => d))],
@@ -115,16 +135,17 @@ export function buildPlan(registry: Registry, opts: GenerateOptions): Plan {
   const fw = registry.framework(opts.framework);
   const ctx: Context = { projectName: opts.name, packageName: opts.name, pm: opts.pm };
 
-  if (!fw.composite) return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx) });
+  const rules = opts.rules ?? true;
+  if (!fw.composite) return withProjectFile(registry, opts, { name: opts.name, ...appPlan(registry, opts, ctx, rules) });
 
-  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx)];
+  const parts: Omit<Plan, "name">[] = [appPlan(registry, opts, ctx, rules)];
   for (const [key, type] of [["web", "frontend"], ["api", "backend"]] as const) {
     const sel = opts[key];
     if (!sel) throw new CabinetError(t.compositeNeeds(tr(fw.name), key));
     const sub = registry.framework(sel.framework);
     if (sub.type !== type || sub.composite)
       throw new CabinetError(t.invalidSubFramework(sub.id, type, key));
-    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` })));
+    parts.push(prefixed(`apps/${key}`, appPlan(registry, sel, { ...ctx, packageName: `${opts.name}-${key}` }, rules)));
   }
   return withProjectFile(registry, opts, {
     name: opts.name,

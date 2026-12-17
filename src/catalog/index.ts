@@ -5,6 +5,7 @@ import { fullstackArchitectures } from "./architectures/fullstack";
 import { backendFrameworks } from "./frameworks/backend";
 import { frontendFrameworks } from "./frameworks/frontend";
 import { fullstackFrameworks } from "./frameworks/fullstack";
+import { ARCHITECTURE_RULES } from "./rules";
 
 export const builtinFrameworks: Framework[] = [...frontendFrameworks, ...backendFrameworks, ...fullstackFrameworks];
 
@@ -12,4 +13,4 @@ export const builtinArchitectures: Architecture[] = [
   ...frontendArchitectures,
   ...backendArchitectures,
   ...fullstackArchitectures,
-].map((a) => ({ ...a, source: "builtin" }));
+].map((a) => ({ ...a, source: "builtin", rules: ARCHITECTURE_RULES[a.id] }));

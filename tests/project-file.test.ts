@@ -20,7 +20,7 @@ const projectFile = (plan: ReturnType<typeof buildPlan>) =>
 describe("cabinet.json", () => {
   test("describe la estructura del proyecto y la versión de cabinet", () => {
     const plan = buildPlan(registry, { name: "api", framework: "hono", arch: "hexagonal", pm: "npm" });
-    expect(projectFile(plan)).toEqual({ cabinet: version, name: "api", framework: "hono", arch: "hexagonal", pm: "npm" });
+    expect(projectFile(plan)).toEqual({ cabinet: version, name: "api", framework: "hono", arch: "hexagonal", pm: "npm", rules: true });
   });
 
   test("en un monorepo incluye web y api, solo en la raíz", () => {

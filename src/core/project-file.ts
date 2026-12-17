@@ -22,6 +22,8 @@ export interface ProjectFile {
   pm: GenerateOptions["pm"];
   web?: { framework: string; arch: string };
   api?: { framework: string; arch: string };
+  /** Si se generaron las reglas de dependencias entre capas. */
+  rules: boolean;
   /** Ids de las arquitecturas que vienen de plantillas personalizadas (no incluidas en cabinet). */
   customTemplates?: string[];
 }
@@ -35,6 +37,7 @@ export function toProjectFile(registry: Registry, opts: GenerateOptions): Projec
     framework: opts.framework,
     arch: opts.arch,
     pm: opts.pm,
+    rules: opts.rules ?? true,
     ...(opts.web && { web: opts.web }),
     ...(opts.api && { api: opts.api }),
     ...(custom.length && { customTemplates: custom }),
@@ -50,13 +53,14 @@ function schema() {
     framework: z.string().min(1),
     arch: z.string().min(1),
     pm: z.enum(PACKAGE_MANAGERS).optional(),
+    rules: z.boolean().optional(),
     web: app.optional(),
     api: app.optional(),
     customTemplates: z.array(z.string()).optional(),
   });
 }
 
-const KNOWN = new Set(["cabinet", "name", "framework", "arch", "pm", "web", "api", "customTemplates"]);
+const KNOWN = new Set(["cabinet", "name", "framework", "arch", "pm", "rules", "web", "api", "customTemplates"]);
 
 /** Lee y valida un cabinet.json. Los campos desconocidos (de versiones más nuevas) se avisan, no fallan. */
 export async function readProjectFile(path: string): Promise<{ file: Partial<ProjectFile>; warnings: string[] }> {

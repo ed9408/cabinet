@@ -4,6 +4,7 @@ import { z } from "zod";
 import { builtinArchitectures, builtinFrameworks } from "../catalog";
 import { lang, t } from "../i18n";
 import { cabinetHome } from "./config";
+import { invalidRulePatterns } from "./dependency-rules";
 import { Registry } from "./registry";
 import { PROJECT_TYPES, type Architecture } from "./types";
 
@@ -27,6 +28,18 @@ function architectureSchema() {
     frameworks: z.array(z.string()).min(1).optional(),
     tree: z.array(z.object({ path: safePath, description: text })).min(1),
     files: z.array(z.object({ path: safePath, content: z.string() })).optional(),
+    rules: z
+      .array(
+        z.object({
+          name: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, t.tplIdRule),
+          description: text,
+          from: z.string().min(1),
+          to: z.string().min(1),
+          toNot: z.string().min(1).optional(),
+          severity: z.enum(["error", "warn"]).optional(),
+        }),
+      )
+      .optional(),
   });
 }
 
@@ -41,6 +54,8 @@ export function validateTemplate(data: unknown, source: string): ValidationResul
     };
   const unknown = (result.data.frameworks ?? []).filter((f) => !builtinFrameworks.some((b) => b.id === f));
   if (unknown.length) return { ok: false, errors: [t.tplUnknownFrameworks(unknown)] };
+  const badRegex = (result.data.rules ?? []).flatMap((r) => invalidRulePatterns(r).map((p) => `rules.${r.name}: ${p}`));
+  if (badRegex.length) return { ok: false, errors: badRegex.map(t.tplInvalidRegex) };
   return { ok: true, arch: { ...result.data, source } };
 }
 

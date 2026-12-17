@@ -62,6 +62,21 @@ export interface DirNode {
   description: Text;
 }
 
+/**
+ * Regla de dependencias entre capas (se comprueba con dependency-cruiser): los archivos que encajan con
+ * `from` no pueden importar archivos que encajen con `to` (salvo los de `toNot`). Son expresiones
+ * regulares relativas a `framework.srcDir` (o a la raíz si empiezan por `~/`); en `to`/`toNot`, `$1`,
+ * `$2`… son los grupos de `from`.
+ */
+export interface DependencyRule {
+  name: string;
+  description: Text;
+  from: string;
+  to: string;
+  toNot?: string;
+  severity?: "error" | "warn";
+}
+
 export interface Architecture {
   id: string;
   name: Text;
@@ -70,6 +85,8 @@ export interface Architecture {
   /** Si se indica, solo es compatible con estos frameworks. */
   frameworks?: string[];
   tree: DirNode[];
+  /** Reglas de dependencias entre capas (`.dependency-cruiser.json` + script `check:architecture`). */
+  rules?: DependencyRule[];
   /** Archivos extra (mismas reglas de ruta que `tree`); el contenido admite `{{projectName}}`. */
   files?: FileEntry[];
   /** `builtin` o la ruta del JSON de usuario. */
@@ -84,6 +101,8 @@ export interface AppSelection {
 export interface GenerateOptions extends AppSelection {
   name: string;
   pm: PackageManager;
+  /** Generar las reglas de dependencias entre capas (por defecto, sí). */
+  rules?: boolean;
   /** Solo para frameworks `composite` (monorepo). */
   web?: AppSelection;
   api?: AppSelection;
