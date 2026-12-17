@@ -39,9 +39,16 @@ jobs:
         run: |
           node dist/npm/cli.js new hono-demo -f hono -a clean -y --install --pm npm
           cd hono-demo
+          # El alias @/ debe funcionar en desarrollo (tsx) y en producción (tsc + tsc-alias → node).
+          echo 'export const aliasCheck = "alias-ok";' > src/alias-check.ts
+          sed -i '1i import { aliasCheck } from "@/alias-check.js"; console.log(aliasCheck);' src/index.ts
           npm run build
-          (PORT=3918 node dist/index.js &) && sleep 2
+          ! grep -rl '"@/' dist
+          (PORT=3918 node dist/index.js > out.log 2>&1 &) && sleep 2
           curl -fsS localhost:3918/health
+          grep -q alias-ok out.log
+          (PORT=3919 npx tsx src/index.ts > dev.log 2>&1 &) && sleep 3
+          grep -q alias-ok dev.log
       # Los scripts de bash y zsh se prueban en bun test; fish y PowerShell, aquí (solo Linux).
       - name: Autocompletado en fish y PowerShell
         if: runner.os == 'Linux'

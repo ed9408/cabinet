@@ -16,6 +16,7 @@ export const bunServe: Framework = {
   type: "backend",
   runtime: "bun",
   srcDir: "src",
+  pathAlias: "@/",
   files: (ctx) => [
     {
       path: "package.json",
@@ -41,6 +42,8 @@ export const bunServe: Framework = {
           module: "Preserve",
           moduleResolution: "bundler",
           types: ["bun"],
+          // Bun resuelve este alias de forma nativa, al ejecutar y al empaquetar.
+          paths: { "@/*": ["./src/*"] },
           allowImportingTsExtensions: true,
           verbatimModuleSyntax: true,
           strict: true,
@@ -81,6 +84,10 @@ export const nodeHttp: Framework = {
   type: "backend",
   runtime: "node",
   srcDir: "src",
+  noAliasReason: {
+    es: "Node.js no resuelve los alias de `tsconfig` de forma nativa. Si los necesitas, usa los [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) de `package.json` (`#…`).",
+    en: "Node.js does not resolve `tsconfig` aliases natively. If you need them, use `package.json` [subpath imports](https://nodejs.org/api/packages.html#subpath-imports) (`#…`).",
+  },
   files: (ctx) => [
     {
       path: "package.json",
@@ -168,11 +175,12 @@ function serverProject(
           build: "tsc --noEmit && bun build src/index.ts --target=bun --outdir dist",
           start: "bun dist/index.js",
         }
-      : { dev: "tsx watch src/index.ts", build: "tsc", start: "node dist/index.js" },
+      : // tsc no reescribe los alias @/ de tsconfig: tsc-alias lo hace en dist/ (tsx ya los resuelve en dev).
+        { dev: "tsx watch src/index.ts", build: "tsc && tsc-alias", start: "node dist/index.js" },
     dependencies: { ...deps.common, ...(bun ? {} : deps.node) },
     devDependencies: {
       ...deps.devTypes,
-      ...(bun ? { "@types/bun": "latest" } : { "@types/node": "^24.0.0", tsx: "^4.0.0" }),
+      ...(bun ? { "@types/bun": "latest" } : { "@types/node": "^24.0.0", tsx: "^4.0.0", "tsc-alias": "^1.9.0" }),
       typescript: TS,
     },
   };
@@ -183,7 +191,10 @@ function serverProject(
     { path: "package.json", content: json(pkg) },
     {
       path: "tsconfig.json",
-      content: json({ compilerOptions: { ...compilerOptions, strict: true, skipLibCheck: true }, include: ["src"] }),
+      content: json({
+        compilerOptions: { ...compilerOptions, paths: { "@/*": ["./src/*"] }, strict: true, skipLibCheck: true },
+        include: ["src"],
+      }),
     },
   ];
 }
@@ -197,6 +208,8 @@ export const hono: Framework = {
   },
   type: "backend",
   srcDir: "src",
+  pathAlias: "@/",
+  aliasExtension: (ctx) => (runtimeOf(ctx) === "node" ? ".js" : ""),
   files: (ctx) => [
     ...serverProject(ctx, { common: { hono: "^5.0.0" }, node: { "@hono/node-server": "^2.0.0" } }),
     {
@@ -239,6 +252,8 @@ export const express: Framework = {
   },
   type: "backend",
   srcDir: "src",
+  pathAlias: "@/",
+  aliasExtension: (ctx) => (runtimeOf(ctx) === "node" ? ".js" : ""),
   files: (ctx) => [
     ...serverProject(ctx, { common: { express: "^5.0.0" }, devTypes: { "@types/express": "^5.0.0" } }),
     {
@@ -271,6 +286,11 @@ export const nestjs: Framework = {
   },
   type: "backend",
   srcDir: "src",
+  // Sin alias: ni `nest build` ni `nest start` reescriben los alias de tsconfig (verificado con Nest 12).
+  noAliasReason: {
+    es: "ni `nest build` ni `nest start` reescriben los alias de `tsconfig`, y es la convención de los generadores de Nest (`nest g`).",
+    en: "neither `nest build` nor `nest start` rewrite `tsconfig` aliases, and it is the convention of Nest's generators (`nest g`).",
+  },
   files: (ctx) => [
     {
       path: "package.json",

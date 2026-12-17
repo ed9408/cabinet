@@ -31,7 +31,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | Reglas de dependencias entre capas | Generar la configuración de `dependency-cruiser` o `eslint-plugin-boundaries` para que la arquitectura **se cumpla**, no solo se describa (por ejemplo, que `domain` no importe de `infrastructure`, o las reglas de capas de FSD). Es el principal diferenciador frente a otros generadores. | M |
 | Extras opcionales | Selección múltiple en el asistente: linter/formateador (Biome o ESLint + Prettier), tests (Vitest / `bun test`), Dockerfile, GitHub Actions, `.env.example`, EditorConfig. | M |
 | Código de ejemplo por capa (`--with-examples`) | Un caso de uso completo (entidad → caso de uso → repositorio → controlador) que muestre cómo se comunican las capas. Muy útil para equipos que adoptan una arquitectura nueva. | M |
-| Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
+| ✅ Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
 | Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
 
 ## v0.4 — Trabajar sobre proyectos existentes

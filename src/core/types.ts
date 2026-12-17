@@ -38,6 +38,18 @@ export interface Framework {
   runtime?: Runtime;
   /** Carpeta donde se monta el árbol de la arquitectura (p. ej. `src`, `app`). */
   srcDir: string;
+  /**
+   * Alias de importación hacia `srcDir` ya configurado en el proyecto (p. ej. "@/"). Sin él, el
+   * proyecto usa rutas relativas (Node sin framework: Node no resuelve los alias de tsconfig).
+   */
+  pathAlias?: string;
+  /**
+   * Extensión obligatoria en los imports con alias (".js" en Node con módulos ES, `NodeNext`), o "" si
+   * no hace falta. Depende del contexto porque Express y Hono cambian de runtime según el gestor.
+   */
+  aliasExtension?(ctx: Context): string;
+  /** Si no hay `pathAlias`, por qué el proyecto usa rutas relativas (se explica en ARCHITECTURE.md). */
+  noAliasReason?: Text;
   /** Monorepo: además de su arquitectura, se elige un frontend y un backend. */
   composite?: boolean;
   files(ctx: Context): FileEntry[];

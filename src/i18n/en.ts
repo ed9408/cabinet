@@ -21,6 +21,13 @@ export const en: typeof es = {
   archDocStructure: "Structure",
   archDocFolder: "Folder",
   archDocResponsibility: "Responsibility",
+  archDocImports: "Imports",
+  archDocAlias: (alias, srcDir, example) =>
+    `Use the \`${alias}\` alias to import from \`${srcDir}/\` without long relative paths:\n\n` +
+    `\`\`\`ts\nimport { … } from "${example}";\n\`\`\``,
+  archDocAliasExtension: (ext) =>
+    `Include the \`${ext}\` extension in imports, also with the alias: Node.js requires it in ES modules (\`NodeNext\`).`,
+  archDocNoAlias: (reason) => `This project uses relative paths (\`./\`, \`../\`): ${reason}`,
   readmeIntro: (framework) =>
     `${framework} project generated with **cabinet**. The folder layout is described in\n` +
     `[ARCHITECTURE.md](./ARCHITECTURE.md) and each layer has its own README.`,

@@ -25,6 +25,7 @@ cabinet genera:
 - [Comandos](#comandos)
 - [Catálogo](#catálogo)
 - [Bun o Node.js](#bun-o-nodejs)
+- [Imports con `@/`](#imports-con-)
 - [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
 - [Autocompletado](#autocompletado)
@@ -203,6 +204,24 @@ fallan con `Cannot access 'X' before initialization`. En ese caso, tipa esos par
 ```ts
 constructor(@Inject(forwardRef(() => BService)) private readonly b: WrapperType<BService>) {}
 ```
+
+## Imports con `@/`
+
+Los proyectos generados traen configurado el alias `@/`, que apunta a la carpeta de código (`src/`,
+o `app/` en Nuxt). Así importas entre capas sin rutas relativas largas:
+
+```ts
+import { User } from "@/domain/entities/user"; // en lugar de "../../../domain/entities/user"
+```
+
+Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
+
+| Proyecto | Alias |
+| --- | --- |
+| React, Vue, Svelte, Next.js, Nuxt | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
+| Bun, y Hono / Express con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
+| Hono / Express con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
+| NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
 
 ## Preferencias
 

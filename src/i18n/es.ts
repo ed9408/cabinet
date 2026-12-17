@@ -23,6 +23,13 @@ export const es = {
   archDocStructure: "Estructura",
   archDocFolder: "Carpeta",
   archDocResponsibility: "Responsabilidad",
+  archDocImports: "Imports",
+  archDocAlias: (alias: string, srcDir: string, example: string) =>
+    `Usa el alias \`${alias}\` para importar desde \`${srcDir}/\` sin rutas relativas largas:\n\n` +
+    `\`\`\`ts\nimport { … } from "${example}";\n\`\`\``,
+  archDocAliasExtension: (ext: string) =>
+    `Incluye la extensión \`${ext}\` en los imports, también con el alias: Node.js la exige en módulos ES (\`NodeNext\`).`,
+  archDocNoAlias: (reason: string) => `Este proyecto usa rutas relativas (\`./\`, \`../\`): ${reason}`,
   readmeIntro: (framework: string) =>
     `Proyecto ${framework} generado con **cabinet**. La organización de carpetas se describe en\n` +
     `[ARCHITECTURE.md](./ARCHITECTURE.md) y cada capa tiene su propio README.`,

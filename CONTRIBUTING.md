@@ -87,6 +87,10 @@ añádelo a la lista exportada del archivo.
 
 - `files(ctx)` devuelve los archivos base; usa `ctx.pm` si el runtime depende del gestor (ver `serverProject` en `backend.ts`).
 - Si es un proyecto sin framework atado a un runtime, define `runtime: "bun" | "node"` para que el asistente lo filtre.
+- Alias de imports: si el proyecto resuelve `@/` → `srcDir` (en `tsconfig` **y** en quien ejecuta o empaqueta),
+  define `pathAlias: "@/"`; si los imports necesitan extensión (Node con `NodeNext`), `aliasExtension`. Si no
+  se puede configurar de forma fiable, omite `pathAlias` y explica el motivo en `noAliasReason`. Comprueba
+  siempre que el alias funciona compilando y ejecutando un proyecto real (no basta con `tsconfig`).
 - Los textos visibles en los archivos generados salen de `t` (i18n), no se escriben fijos.
 
 **Nuevo mensaje de la CLI:** añádelo a `src/i18n/es.ts` y `src/i18n/en.ts`. El tipo de `en` es

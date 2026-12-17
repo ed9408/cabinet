@@ -14,6 +14,7 @@ export const nextjs: Framework = {
   },
   type: "fullstack",
   srcDir: "src",
+  pathAlias: "@/",
   files: (ctx) => [
     {
       path: "package.json",
@@ -100,6 +101,7 @@ export const nuxt: Framework = {
   description: { es: "Vue full stack con Nuxt 4 (app/ + server/ con Nitro)", en: "Full-stack Vue with Nuxt 4 (app/ + server/ with Nitro)" },
   type: "fullstack",
   srcDir: "app",
+  pathAlias: "@/", // alias de serie de Nuxt hacia app/
   files: (ctx) => [
     {
       path: "package.json",

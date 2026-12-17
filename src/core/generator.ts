@@ -41,7 +41,7 @@ function layerReadme(dir: string, description: string, arch: Architecture): stri
   return `# ${dir}\n\n${description}\n\n${t.layerNote(tr(arch.name))}\n`;
 }
 
-function architectureDoc(arch: Architecture, fw: Framework, layers: [string, string][]): string {
+function architectureDoc(arch: Architecture, fw: Framework, layers: [string, string][], ctx: Context): string {
   const rows = layers.map(([p, d]) => `| \`${p}/\` | ${d.replace(/\|/g, "\\|").replace(/\n/g, " ")} |`);
   return [
     `# ${t.archDocTitle(tr(arch.name))}`,
@@ -57,7 +57,27 @@ function architectureDoc(arch: Architecture, fw: Framework, layers: [string, str
     "| --- | --- |",
     ...rows,
     "",
+    ...importsSection(fw, layers, ctx),
   ].join("\n");
+}
+
+/** Cómo importar entre capas: con el alias del framework o, si no lo hay, con rutas relativas. */
+function importsSection(fw: Framework, layers: [string, string][], ctx: Context): string[] {
+  let body: string;
+  if (fw.pathAlias) {
+    // Ejemplo real: una capa de srcDir, mejor anidada ("src/shared/ui" → "@/shared/ui").
+    const inner = layers.map(([p]) => p.slice(fw.srcDir.length + 1)).filter((_, i) => layers[i]![0].startsWith(`${fw.srcDir}/`));
+    const ext = fw.aliasExtension?.(ctx) ?? "";
+    const layer = inner.find((p) => p.includes("/")) ?? inner[0] ?? "…";
+    // Con extensión obligatoria se importa un archivo, no una carpeta: "@/domain/model/index.js".
+    const example = `${fw.pathAlias}${layer}${ext ? `/index${ext}` : ""}`;
+    body = t.archDocAlias(fw.pathAlias, fw.srcDir, example) + (ext ? `\n\n${t.archDocAliasExtension(ext)}` : "");
+  } else if (fw.noAliasReason) {
+    body = t.archDocNoAlias(tr(fw.noAliasReason));
+  } else {
+    return []; // p. ej. la raíz de un monorepo: cada app documenta sus propios imports
+  }
+  return [`## ${t.archDocImports}`, "", body, ""];
 }
 
 function appPlan(registry: Registry, sel: AppSelection, ctx: Context): Omit<Plan, "name"> {
@@ -74,7 +94,7 @@ function appPlan(registry: Registry, sel: AppSelection, ctx: Context): Omit<Plan
     files.set(`${dir}/README.md`, layerReadme(dir, description, arch));
   for (const f of arch.files ?? [])
     files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { ...ctx }));
-  files.set("ARCHITECTURE.md", architectureDoc(arch, fw, layers));
+  files.set("ARCHITECTURE.md", architectureDoc(arch, fw, layers, ctx));
 
   return {
     dirs: [...new Set(layers.map(([d]) => d))],

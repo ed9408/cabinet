@@ -1,7 +1,7 @@
 import { dedent, json } from "../../core/render";
 import type { Framework } from "../../core/types";
 import { lang } from "../../i18n";
-import { bundlerTsconfig, gitignore, readme } from "./shared";
+import { bundlerTsconfig, gitignore, readme, viteConfig } from "./shared";
 
 // TypeScript 6 (última versión con API JS): vue-tsc, svelte-check y Next aún dependen de ella.
 const TS = "^6.0.0";
@@ -43,6 +43,7 @@ export const react: Framework = {
   description: { es: "SPA con React 19, Vite y TypeScript", en: "SPA with React 19, Vite and TypeScript" },
   type: "frontend",
   srcDir: "src",
+  pathAlias: "@/",
   files: (ctx) => [
     vitePkg(
       ctx.packageName,
@@ -51,15 +52,7 @@ export const react: Framework = {
       { "@vitejs/plugin-react": "^6.0.0", "@types/react": "^19.0.0", "@types/react-dom": "^19.0.0" },
     ),
     { path: "tsconfig.json", content: json(bundlerTsconfig({ jsx: "react-jsx", types: ["vite/client"] })) },
-    {
-      path: "vite.config.ts",
-      content: dedent(`
-        import { defineConfig } from "vite";
-        import react from "@vitejs/plugin-react";
-
-        export default defineConfig({ plugins: [react()] });
-      `),
-    },
+    viteConfig('import react from "@vitejs/plugin-react";', "react()"),
     indexHtml(ctx.packageName, "/src/main.tsx"),
     {
       path: "src/main.tsx",
@@ -94,21 +87,14 @@ export const vue: Framework = {
   description: { es: "SPA con Vue 3, Vite y TypeScript", en: "SPA with Vue 3, Vite and TypeScript" },
   type: "frontend",
   srcDir: "src",
+  pathAlias: "@/",
   files: (ctx) => [
     vitePkg(ctx.packageName, "vue-tsc --noEmit", { vue: "^3.5.0" }, { "@vitejs/plugin-vue": "^6.0.0", "vue-tsc": "^3.0.0" }),
     {
       path: "tsconfig.json",
       content: json(bundlerTsconfig({ jsx: "preserve", types: ["vite/client"] }, ["src/**/*.ts", "src/**/*.vue"])),
     },
-    {
-      path: "vite.config.ts",
-      content: dedent(`
-        import { defineConfig } from "vite";
-        import vue from "@vitejs/plugin-vue";
-
-        export default defineConfig({ plugins: [vue()] });
-      `),
-    },
+    viteConfig('import vue from "@vitejs/plugin-vue";', "vue()"),
     indexHtml(ctx.packageName, "/src/main.ts"),
     {
       path: "src/main.ts",
@@ -138,6 +124,7 @@ export const svelte: Framework = {
   description: { es: "SPA con Svelte 5, Vite y TypeScript", en: "SPA with Svelte 5, Vite and TypeScript" },
   type: "frontend",
   srcDir: "src",
+  pathAlias: "@/",
   files: (ctx) => [
     vitePkg(
       ctx.packageName,
@@ -159,15 +146,7 @@ export const svelte: Framework = {
         export default { preprocess: vitePreprocess() };
       `),
     },
-    {
-      path: "vite.config.ts",
-      content: dedent(`
-        import { defineConfig } from "vite";
-        import { svelte } from "@sveltejs/vite-plugin-svelte";
-
-        export default defineConfig({ plugins: [svelte()] });
-      `),
-    },
+    viteConfig('import { svelte } from "@sveltejs/vite-plugin-svelte";', "svelte()"),
     indexHtml(ctx.packageName, "/src/main.ts"),
     {
       path: "src/main.ts",
