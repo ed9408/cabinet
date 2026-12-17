@@ -221,8 +221,12 @@ para añadir sugerencias a un comando nuevo basta con tocar ese archivo.
   cd app && bun run build
   ```
 
-- **CI** (`ci.yml`): tests y tipos en macOS, Linux y Windows; bundle npm con Node; arranque real de
-  los proyectos `node` (sin framework) y Hono sobre Node.
+- **CI** (`ci.yml`): tests y tipos en Linux, Windows y macOS; bundle npm con Node; arranque real de
+  los proyectos `node` (sin framework) y Hono sobre Node, con ejemplos, lint y tests.
+- **macOS en la CI:** se prueba en ARM (`macos-latest`) e Intel (`macos-15-intel`), y el trabajo
+  **"macOS (ARM o Intel)"** da el resultado: pasa si al menos uno pasó y ninguno falló de verdad. A
+  menudo GitHub no asigna equipo a uno de los dos (sobre todo ARM); así no bloquea. Si los dos fallan
+  por falta de equipo, vuelve a lanzar los trabajos de macOS (`gh run rerun <id> --failed`).
 
 ## Publicar una versión
 
@@ -239,7 +243,7 @@ para añadir sugerencias a un comando nuevo basta con tocar ese archivo.
 1. Actualiza `version` en `package.json`.
 2. Añade la sección `## [X.Y.Z] - fecha` a [CHANGELOG.md](CHANGELOG.md): será el texto de la release
    de GitHub (si falta, el workflow se detiene antes de publicar nada).
-3. Haz commit y push, y espera a que la CI pase.
+3. Haz commit y push, y espera a que la CI pase: Linux, Windows y el trabajo "macOS (ARM o Intel)".
 4. Crea y sube el tag: `git tag vX.Y.Z && git push origin vX.Y.Z`.
 5. Tras el workflow, npm puede tardar unos minutos en procesar la versión (INC-013); compruébalo con
    `npm view cabinet-cli version`.

@@ -8,11 +8,14 @@ on:
 jobs:
   test:
     runs-on: ${{ matrix.os }}
+    # macOS se prueba en ARM e Intel y basta con que uno pase (lo decide el trabajo "macos"): a menudo
+    # GitHub no asigna equipo a uno de los dos, y eso no debe bloquear (INC-021).
+    continue-on-error: ${{ startsWith(matrix.os, 'macos') }}
     strategy:
       # Si un sistema falla, los demás terminan igualmente: así se ven todos los resultados.
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        os: [ubuntu-latest, windows-latest, macos-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -72,3 +75,24 @@ jobs:
             $b = (TabExpansion2 -inputScript "cabinet config set lang " -cursorColumn 24).CompletionMatches.CompletionText
             "hex → $a"; "lang → $b"
             if ($a -notcontains "hexagonal" -or $b -notcontains "es") { exit 1 }'
+
+  # Resultado de macOS: falla si alguno falló de verdad o si ninguno llegó a ejecutarse; pasa si al
+  # menos uno (ARM o Intel) pasó. Es el que cuenta para publicar una versión.
+  macos:
+    name: macOS (ARM o Intel)
+    needs: test
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+    steps:
+      - name: Al menos un macOS en verde y ninguno en rojo
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          results=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/attempts/${{ github.run_attempt }}/jobs" \
+            --jq '.jobs[] | select(.name | startswith("test (macos")) | "\(.name)=\(.conclusion)"')
+          echo "$results"
+          if echo "$results" | grep -q '=failure$'; then echo "::error::Un macOS falló: es un error real"; exit 1; fi
+          if ! echo "$results" | grep -q '=success$'; then echo "::error::Ningún macOS llegó a ejecutarse"; exit 1; fi
+          echo "macOS OK"
