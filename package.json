@@ -1,6 +1,6 @@
 {
   "name": "cabinet-cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "TUI/CLI para generar proyectos frontend, backend o fullstack a partir de una arquitectura.",
   "type": "module",
   "license": "MIT",

@@ -35,7 +35,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | ✅ Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
 | ✅ Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
 
-## v0.4 — Trabajar sobre proyectos existentes
+## ✅ v0.4 — Trabajar sobre proyectos existentes (v0.4.0)
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
