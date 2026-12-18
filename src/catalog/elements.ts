@@ -407,7 +407,19 @@ const component = (level: string, es: string, en: string): ElementSpec => ({
         {@render children?.()}
       </div>
     `),
-    { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react"] },
+    {
+      path: "{{Name}}.ts",
+      content: dedent(`
+        export function {{Name}}(...children: (Node | string)[]): HTMLElement {
+          const element = document.createElement("div");
+          element.className = "{{name}}";
+          element.append(...children);
+          return element;
+        }
+      `),
+      frameworks: ["vanilla"],
+    },
+    { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react", "vanilla"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.vue";\n', frameworks: ["vue"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.svelte";\n', frameworks: ["svelte"] },
   ].map((f) => {

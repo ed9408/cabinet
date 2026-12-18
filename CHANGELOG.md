@@ -3,6 +3,14 @@
 Todas las versiones publicadas de cabinet. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+
+- **Frontend sin framework** (`--framework vanilla`): Vite + TypeScript trabajando con el DOM
+  directamente, compatible con las cuatro arquitecturas de frontend, el alias `@/`, el código de
+  ejemplo, el linter, los tests y `cabinet add`.
+
 ## [0.4.0] - 2026-12-18
 
 Trabajar sobre proyectos existentes: cabinet ya no solo arranca proyectos, también los hace crecer

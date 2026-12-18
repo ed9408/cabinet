@@ -44,12 +44,20 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 
 ## v0.5 — Catálogo
 
+Alcance decidido (2026-12-18): frontend sin framework, plantillas compartidas y frameworks
+personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volumen de trabajo.
+
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
-| Frontend sin framework (Vite + TypeScript) | Completa la opción "sin framework" que ya existe en backend. | S |
-| Nuevos frameworks | Frontend: Angular, SolidJS. Backend: Fastify, Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). | M |
+| ✅ Frontend sin framework (Vite + TypeScript) | Completa la opción "sin framework" que ya existe en backend. | S |
 | Plantillas compartidas desde un repositorio | `cabinet templates add <url git>` para que un equipo distribuya sus arquitecturas sin copiar archivos a mano. | M |
 | Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
+
+## v0.6 — Más frameworks
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Nuevos frameworks | Frontend: Angular, SolidJS. Backend: Fastify, Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
 | Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
 
 ## Mantenimiento

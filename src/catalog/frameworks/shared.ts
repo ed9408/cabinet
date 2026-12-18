@@ -43,17 +43,18 @@ export const bundlerTsconfig = (extra: Record<string, unknown> = {}, include = [
   include,
 });
 
-/** vite.config.ts con el plugin del framework y el alias @/ → src/. */
-export const viteConfig = (pluginImport: string, plugin: string): FileEntry => ({
+/** vite.config.ts con el plugin del framework (si lo hay) y el alias @/ → src/. */
+export const viteConfig = (pluginImport?: string, plugin?: string): FileEntry => ({
   path: "vite.config.ts",
-  content: dedent(`
-    import { fileURLToPath, URL } from "node:url";
-    import { defineConfig } from "vite";
-    ${pluginImport}
-
-    export default defineConfig({
-      plugins: [${plugin}],
-      resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
-    });
-  `),
+  content: [
+    'import { fileURLToPath, URL } from "node:url";',
+    'import { defineConfig } from "vite";',
+    ...(pluginImport ? [pluginImport] : []),
+    "",
+    "export default defineConfig({",
+    ...(plugin ? [`  plugins: [${plugin}],`] : []),
+    '  resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },',
+    "});",
+    "",
+  ].join("\n"),
 });

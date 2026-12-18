@@ -172,4 +172,33 @@ export const svelte: Framework = {
   ],
 };
 
-export const frontendFrameworks = [react, vue, svelte];
+/** Sin framework: Vite + TypeScript, con el DOM directamente. */
+export const vanilla: Framework = {
+  id: "vanilla",
+  name: { es: "Vite + TypeScript (sin framework)", en: "Vite + TypeScript (no framework)" },
+  description: {
+    es: "SPA con Vite y TypeScript, sin framework de UI: trabajas directamente con el DOM",
+    en: "SPA with Vite and TypeScript, no UI framework: you work with the DOM directly",
+  },
+  type: "frontend",
+  srcDir: "src",
+  pathAlias: "@/",
+  files: (ctx) => [
+    vitePkg(ctx.packageName, "tsc --noEmit", {}, {}),
+    { path: "tsconfig.json", content: json(bundlerTsconfig({ types: ["vite/client"] })) },
+    viteConfig(),
+    indexHtml(ctx.packageName, "/src/main.ts"),
+    {
+      path: "src/main.ts",
+      content: dedent(`
+        const title = document.createElement("h1");
+        title.textContent = "${ctx.packageName}";
+        document.getElementById("app")?.append(title);
+      `),
+    },
+    gitignore(),
+    readme(ctx, "Vite + TypeScript"),
+  ],
+};
+
+export const frontendFrameworks = [react, vue, svelte, vanilla];

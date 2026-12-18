@@ -13,9 +13,9 @@ export interface Addition {
   packageFields?: Record<string, unknown>;
 }
 
-type Flavor = "react" | "vue" | "svelte" | "next" | "nuxt" | "node";
+type Flavor = "react" | "vue" | "svelte" | "vanilla" | "next" | "nuxt" | "node";
 const flavor = (fw: Framework): Flavor =>
-  fw.id === "react" || fw.id === "vue" || fw.id === "svelte"
+  fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "vanilla"
     ? fw.id
     : fw.id === "nextjs"
       ? "next"
@@ -108,6 +108,7 @@ function eslintConfig(kind: Flavor): string {
       '    languageOptions: { parserOptions: { parser: tseslint.parser, extraFileExtensions: [".svelte"] } },',
       "  },",
     ],
+    vanilla: [],
     node: [],
   }[kind];
   return [
@@ -333,8 +334,8 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
       };
     case "vitest": {
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
-      // En React, Vue y Svelte lo toma de vite.config.ts.
-      const viteProject = flavor(fw) === "react" || flavor(fw) === "vue" || flavor(fw) === "svelte";
+      // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
+      const viteProject = ["react", "vue", "svelte", "vanilla"].includes(flavor(fw));
       if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
         files.push({
           path: "vitest.config.ts",

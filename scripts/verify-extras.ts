@@ -37,6 +37,8 @@ const VARIANTS: [string, string[]][] = [
   ["react-clean", ["-f", "react", "-a", "clean-frontend"]],
   ["vue", ["-f", "vue", "-a", "atomic"]],
   ["svelte", ["-f", "svelte", "-a", "feature-based"]],
+  ["vanilla", ["-f", "vanilla", "-a", "fsd"]],
+  ["vanilla-clean", ["-f", "vanilla", "-a", "clean-frontend"]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-layers"]],
   ["monorepo", ["-f", "monorepo", "-a", "monorepo-basic", "--web-framework", "vue", "--web-arch", "fsd", "--api-framework", "express", "--api-arch", "ddd", "--pm", "bun"]],

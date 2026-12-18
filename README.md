@@ -181,7 +181,7 @@ cabinet list archs --type backend
 
 | Tipo | Framework (`--framework`) | Arquitecturas (`--arch`) |
 | --- | --- | --- |
-| Frontend | `react`, `vue`, `svelte` (Vite + TypeScript) | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
+| Frontend | `react`, `vue`, `svelte` · `vanilla` (sin framework), todos con Vite + TypeScript | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
 | Backend | `bun`, `node` (sin framework) · `hono` · `express` · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
 | Full stack | `nextjs` | `next-feature-based` · `next-clean` |
 | | `nuxt` | `nuxt-feature-based` · `nuxt-layers` |
@@ -198,6 +198,12 @@ cabinet list archs --type backend
 Ninguno añade dependencias. El asistente solo los ofrece si tienes instalado el runtime
 correspondiente, y `cabinet list` marca los que no encuentra. Si lo pides con `-f`, el proyecto se
 genera igualmente y se muestra un aviso.
+
+### Frontend sin framework
+
+- **`vanilla`**: Vite + TypeScript sin framework de UI; el código trabaja directamente con el DOM.
+  Admite las cuatro arquitecturas de frontend, el alias `@/`, el código de ejemplo, Biome o ESLint,
+  Vitest y `cabinet add` (en Atomic Design, cada componente es una función que devuelve un `HTMLElement`).
 
 ## Bun o Node.js
 
@@ -234,7 +240,7 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 
 | Proyecto | Alias |
 | --- | --- |
-| React, Vue, Svelte, Next.js, Nuxt | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
+| React, Vue, Svelte, sin framework (Vite), Next.js, Nuxt | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
 | Bun, y Hono / Express con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
 | Hono / Express con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
@@ -283,7 +289,7 @@ Los tests (`--tests`) usan el runner propio de cada ecosistema y van en la carpe
 | --- | --- |
 | Bun, y Hono/Express con `--pm bun` | `bun test` |
 | Node.js sin framework | `node --test` (sin dependencias) |
-| React, Vue, Svelte, Next.js, Nuxt, y Hono/Express con npm/pnpm | Vitest |
+| React, Vue, Svelte, sin framework (Vite), Next.js, Nuxt, y Hono/Express con npm/pnpm | Vitest |
 | NestJS | Jest |
 
 Con el [código de ejemplo](#código-de-ejemplo), el test prueba el caso real: crea y recupera un
@@ -327,8 +333,8 @@ actual y en las superiores.
   servicio, repositorio en memoria y controlador, ya conectados entre sí respetando las capas. Las
   rutas HTTP y la composición (`config/` o `di/`) se conectan a mano; el comentario de cada archivo
   explica cómo.
-- En Atomic Design, crea un componente en el formato del framework (`.tsx`, `.vue` o `.svelte`) con
-  su `index.ts`.
+- En Atomic Design, crea un componente en el formato del framework (`.tsx`, `.vue`, `.svelte`, o una
+  función en `.ts` sin framework) con su `index.ts`.
 
 ```bash
 cabinet add feature payments          # FSD: src/features/payments/{ui,model,api} + index.ts
