@@ -30,7 +30,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | --- | --- | --- |
 | ✅ Reglas de dependencias entre capas | Generar la configuración de `dependency-cruiser` o `eslint-plugin-boundaries` para que la arquitectura **se cumpla**, no solo se describa (por ejemplo, que `domain` no importe de `infrastructure`, o las reglas de capas de FSD). Es el principal diferenciador frente a otros generadores. | M |
 | ✅ Extras: linter/formateador y tests | Biome o ESLint + Prettier por framework, y tests con el runner de cada ecosistema (`--lint`, `--tests`). | M |
-| Extras: Docker, CI y archivos base | Dockerfile multietapa según el runtime o el tipo (SPA, Next, Nuxt), workflow de GitHub Actions (instala, lint, build, test, `check:architecture`), `.env.example` y EditorConfig. Se dejó para una versión posterior al priorizar linter y tests en la v0.3. | M |
+| ➡️ Extras: Docker, CI y archivos base | Dockerfile multietapa según el runtime o el tipo (SPA, Next, Nuxt), workflow de GitHub Actions (instala, lint, build, test, `check:architecture`), `.env.example` y EditorConfig. Se dejó para una versión posterior al priorizar linter y tests en la v0.3. **Pasa al [sistema de plugins](#v07--sistema-de-plugins-en-estudio)** como plugin de infraestructura. | M |
 | ✅ Código de ejemplo por capa (`--with-examples`) | Un caso de uso completo (entidad → caso de uso → repositorio → controlador) que muestre cómo se comunican las capas. Muy útil para equipos que adoptan una arquitectura nueva. | M |
 | ✅ Alias de rutas por arquitectura | Configurar `@/features`, `@/domain`… en `tsconfig` y en el bundler según la arquitectura elegida. | S |
 | ✅ Generación reproducible (`cabinet new --from cabinet.json`) | Guardar las respuestas en un archivo y reutilizarlo: útil para equipos y para CI. | S |
@@ -59,6 +59,40 @@ personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volum
 | --- | --- | --- |
 | Nuevos frameworks | Frontend: Angular, SolidJS. Backend: Fastify, Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
 | Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
+
+## v0.7 — Sistema de plugins (en estudio)
+
+Sugerencias recibidas (2026-12-18): usar cabinet para crear librerías, para preparar proyectos con
+flujos de trabajo con agentes de IA (SDD, ODD o uno propio) y para preparar la infraestructura de
+despliegue, todo ello como plugins. Va al final, después de los nuevos frameworks (v0.6): así los
+plugins propios (infraestructura, agentes) cubren desde el principio el catálogo completo.
+
+Enfoque propuesto, por fases (pendiente de validar):
+
+1. **Plugins declarativos.** Un plugin es un paquete de datos con un manifiesto `cabinet-plugin.json`:
+   id, versión, versiones de cabinet compatibles y lo que aporta (arquitecturas, frameworks, elementos
+   de `cabinet add` y **complementos**: archivos, scripts y dependencias que se añaden a un proyecto
+   según su tipo, framework o runtime, con sus propias preguntas). Se instala desde un repositorio git
+   (como las plantillas compartidas) o desde npm. No ejecuta código, igual que las plantillas actuales.
+2. **Plugins propios de cabinet** construidos con esa misma API (infraestructura y agentes), que
+   sirven para validarla antes de abrirla a terceros.
+3. **Plugins con código** (hooks en JavaScript/TypeScript), solo si los declarativos se quedan cortos:
+   exigen confirmación explícita al instalarlos, porque ejecutan código de terceros.
+
+| Propuesta | Por qué | Esfuerzo |
+| --- | --- | --- |
+| Formato de plugin y `cabinet plugins add/update/remove/list` | Agrupa en un paquete versionado lo que hoy son plantillas sueltas, y añade los complementos. Instalación desde git (`cabinet plugins add <url git>`) o npm (`cabinet plugins add npm:<paquete>`). Las plantillas actuales siguen funcionando. `cabinet.json` registra los plugins, sus versiones y las opciones usadas, para `--from`. | L |
+| Aplicar complementos a proyectos existentes (`cabinet plugins apply <id>`) | Como `cabinet add`, pero para piezas transversales (Docker, CI, agentes): no hay que regenerar el proyecto. | M |
+| Plugin de infraestructura | Sustituye al extra pendiente de la v0.3: Dockerfile multietapa según runtime y tipo (Bun, Node, SPA estática, Next standalone, Nuxt), `.dockerignore`, `docker-compose`, workflow de CI (instala, lint, build, test, `check:architecture`) y `.env.example`. Necesita verificarse construyendo las imágenes. | M |
+| Plugin de desarrollo con agentes | Estructura de trabajo para agentes: **SDD** (Spec-Driven Development: `specs/`, plantillas de especificación, plan y tareas), **ODD** (Organic Driven Development; su estructura concreta está por definir) y flujos propios definidos por el usuario con el mismo formato. Genera las instrucciones del proyecto para los agentes principales (Claude Code, GitHub Copilot, Cursor, Codex y Antigravity), cada uno en su formato, a partir de una única fuente; otros agentes se pueden añadir con el mismo mecanismo. Esas instrucciones se construyen con la arquitectura y las reglas de dependencias del proyecto, que cabinet ya conoce. | L |
+| Tipo de proyecto "librería" | Librerías de TypeScript: build con tipos (`.d.ts`), `exports` en `package.json`, tests y publicación en npm, con arquitecturas para librerías. Como el tipo de proyecto forma parte del núcleo (compatibilidades, asistente, `cabinet add`), se propone hacerlo primero en el núcleo y permitir más adelante que un plugin aporte tipos nuevos. | M |
+
+Decidido (2026-12-18): ODD = Organic Driven Development; instrucciones para Claude Code, GitHub
+Copilot, Cursor, Codex y Antigravity, ampliables a otros agentes; distribución por git y por npm;
+los plugins van después de la v0.6.
+
+Por definir: la estructura de trabajo de ODD (carpetas, documentos y comandos que genera) y el
+formato de instrucciones de cada agente en el momento de implementarlo, porque cambian a menudo.
 
 ## Mantenimiento
 
