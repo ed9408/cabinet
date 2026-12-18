@@ -68,6 +68,7 @@ async function main() {
       app: { type: "string" },
       name: { type: "string" },
       ref: { type: "string" },
+      kind: { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -99,7 +100,7 @@ async function main() {
 async function run(
   command: string | undefined,
   args: string[],
-  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean; app?: string; name?: string; ref?: string },
+  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean; app?: string; name?: string; ref?: string; kind?: string },
   config: ReturnType<typeof loadConfig>["config"],
   configWarnings: string[],
 ) {

@@ -180,6 +180,9 @@ export function buildAddPlan(choice: ElementChoice, name: string, file: Partial<
     files.push({ path, content });
   }
 
+  // Un elemento sin archivos para este framework (p. ej. un componente en un framework personalizado).
+  if (!files.length) throw new CabinetError(t.addNoFilesForFramework(element.id, tr(fw.name)));
+
   let nest: AddPlan["nest"];
   if (element.nestModule) {
     const appModule = posix.join(fw.srcDir, "app.module.ts");

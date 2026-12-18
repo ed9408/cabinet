@@ -112,6 +112,8 @@ export function complete(
   } else if (command === "templates") {
     if (rest.length === 0) candidates = plain(["list", "path", "init", "validate", "add", "update", "remove"]);
     else if (rest[0] === "validate" && rest.length === 1) candidates = FILES;
+    else if (rest[0] === "init" && prev === "--kind") candidates = plain(["architecture", "framework"]);
+    else if (rest[0] === "init" && current.startsWith("-")) candidates = plain(["--kind"]);
     else if (rest[0] === "add" && current.startsWith("-")) candidates = plain(["--name", "--ref"].filter((f) => !rest.includes(f)));
     else if ((rest[0] === "update" || rest[0] === "remove") && rest.length === 1)
       candidates = plain(subdirs(templatesDir()).filter((d) => existsSync(join(templatesDir(), d, ".git"))));

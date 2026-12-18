@@ -5,12 +5,13 @@ import type { Registry } from "../core/registry";
 import { json } from "../core/render";
 import { CabinetError } from "../core/types";
 import { cloneRepo, listRepos, removeRepo, templateFilesIn, updateRepo } from "../core/template-repos";
-import { exampleTemplate, templatesDir, validateTemplateFile } from "../core/user-templates";
+import { exampleFrameworkTemplate, exampleTemplate, templatesDir, validateTemplateFile } from "../core/user-templates";
 import { t, tr } from "../i18n";
 
 export interface TemplatesFlags {
   name?: string;
   ref?: string;
+  kind?: string;
 }
 
 /** Valida las plantillas de un repositorio clonado: devuelve sus ids o falla si no hay ninguna válida. */
@@ -19,7 +20,7 @@ async function repoTemplates(dir: string): Promise<{ ids: string[]; errors: stri
   const errors: string[] = [];
   for (const file of templateFilesIn(dir)) {
     const result = await validateTemplateFile(file);
-    if (result.ok) ids.push(result.arch.id);
+    if (result.ok) ids.push((result.arch ?? result.framework).id);
     else errors.push(`${file.slice(dir.length + 1)}: ${result.errors.join("; ")}`);
   }
   if (!ids.length) throw new CabinetError(t.tplRepoNoTemplates(errors));
@@ -32,11 +33,14 @@ export async function templatesCommand(registry: Registry, args: string[], flags
   switch (sub) {
     case undefined:
     case "list": {
-      const user = registry.architectures.filter((a) => a.source !== "builtin");
+      const archs = registry.architectures.filter((a) => a.source !== "builtin");
+      const fws = registry.frameworks.filter((f) => f.source !== "builtin");
+      const line = (a: { id: string; name: Parameters<typeof tr>[0]; source?: string }, tag = "") =>
+        `${pc.bold(a.id.padEnd(20))} ${tr(a.name)}${tag} ${pc.dim(a.source ?? "")}`;
       console.log(`${t.tplDirectory}: ${dir}\n`);
       console.log(
-        user.length
-          ? user.map((a) => `${pc.bold(a.id.padEnd(20))} ${tr(a.name)} ${pc.dim(a.source ?? "")}`).join("\n")
+        archs.length || fws.length
+          ? [...fws.map((f) => line(f, pc.cyan(` [${t.tplFrameworkTag}]`))), ...archs.map((a) => line(a))].join("\n")
           : pc.dim(t.tplNone),
       );
       const repos = await listRepos(dir);
@@ -78,7 +82,10 @@ export async function templatesCommand(registry: Registry, args: string[], flags
       const file = join(dir, `${arg}.json`);
       await mkdir(dir, { recursive: true });
       try {
-        await writeFile(file, json(exampleTemplate(arg)), { flag: "wx" });
+        if (flags.kind !== undefined && flags.kind !== "framework" && flags.kind !== "architecture")
+          throw new CabinetError(t.invalidFlagValue("kind", flags.kind, ["architecture", "framework"]));
+        const template = flags.kind === "framework" ? exampleFrameworkTemplate(arg) : exampleTemplate(arg);
+        await writeFile(file, json(template), { flag: "wx" });
       } catch (e) {
         if ((e as NodeJS.ErrnoException).code === "EEXIST") throw new CabinetError(t.tplExists(file));
         throw e;
@@ -88,9 +95,11 @@ export async function templatesCommand(registry: Registry, args: string[], flags
     }
     case "validate": {
       if (!arg) throw new CabinetError(t.tplValidateUsage);
-      const result = await validateTemplateFile(arg);
+      // Una arquitectura puede limitarse a frameworks personalizados ya instalados.
+      const result = await validateTemplateFile(arg, registry.frameworks.map((f) => f.id));
       if (!result.ok) throw new CabinetError(t.tplInvalid(result.errors));
-      console.log(`${pc.green("✔")} ${t.tplValid(result.arch.id, tr(result.arch.name))}`);
+      const tpl = result.arch ?? result.framework;
+      console.log(`${pc.green("✔")} ${t.tplValid(tpl.id, tr(tpl.name))}${result.framework ? ` [${t.tplFrameworkTag}]` : ""}`);
       return;
     }
     default:

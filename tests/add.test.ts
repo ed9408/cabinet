@@ -295,9 +295,9 @@ describe("plantillas de usuario con elementos", () => {
     const result = validateTemplate(tpl([{ id: "module", description: "Módulo", path: "modules/{{name}}", dirs: [{ path: "api", description: "x" }], files: [{ path: "index.ts", content: "// {{Name}}\n" }] }]), "/x/mia.json");
     expect(result.ok).toBe(true);
     if (!result.ok) return;
-    const reg = new Registry(builtinFrameworks, [...builtinArchitectures, result.arch]);
+    const reg = new Registry(builtinFrameworks, [...builtinArchitectures, result.arch!]);
     const plan = buildAddPlan(
-      { target: { prefix: "", fw: reg.framework("hono"), arch: result.arch }, element: result.arch.elements![0]! },
+      { target: { prefix: "", fw: reg.framework("hono"), arch: result.arch! }, element: result.arch!.elements![0]! },
       "billing", { name: "x", pm: "bun" }, "/x",
     );
     expect(plan.files.map((f) => f.path)).toEqual(["src/modules/billing/README.md", "src/modules/billing/api/README.md", "src/modules/billing/index.ts"]);

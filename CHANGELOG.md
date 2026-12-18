@@ -14,6 +14,14 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   arquitecturas de un repositorio (de tu equipo, por ejemplo), y `templates update` y
   `templates remove` las actualizan o eliminan. Solo se instala si contiene plantillas válidas, y no
   se ejecuta nada del repositorio.
+- **Frameworks personalizados**: una plantilla con `"kind": "framework"` define los archivos base de
+  tus proyectos (`cabinet templates init <id> --kind framework`), y se combina con las arquitecturas
+  de su tipo, las reglas, el linter, los tests y `cabinet add`.
+
+### Corregido
+
+- Las plantillas personalizadas no aceptaban elementos de `cabinet add` sin `path` ni archivos por
+  framework (`frameworks`), aunque la documentación de la 0.4.0 los describía.
 
 ## [0.4.0] - 2026-12-18
 

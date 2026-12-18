@@ -87,6 +87,8 @@ export interface Framework {
   /** Monorepo: además de su arquitectura, se elige un frontend y un backend. */
   composite?: boolean;
   files(ctx: Context): FileEntry[];
+  /** `builtin` o la ruta del JSON de usuario (frameworks personalizados). */
+  source?: string;
 }
 
 /** Carpeta (capa) de una arquitectura. Se genera con un README que explica su responsabilidad. */

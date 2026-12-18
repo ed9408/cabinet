@@ -461,6 +461,45 @@ cabinet templates path                          # muestra la carpeta de plantill
 - Si una plantilla tiene el mismo `id` que una arquitectura interna, la sustituye (se muestra un aviso).
 - Las plantillas con errores se ignoran con un aviso; el resto de la herramienta sigue funcionando.
 
+### Frameworks personalizados
+
+Una plantilla también puede ser un **framework**: los archivos base de los proyectos de tu equipo
+(su `package.json`, `tsconfig.json`, configuración…). Se marca con `"kind": "framework"`:
+
+```bash
+cabinet templates init mi-backend --kind framework   # crea un ejemplo (backend con tsx)
+cabinet new api -f mi-backend -a hexagonal
+```
+
+```json
+{
+  "kind": "framework",
+  "id": "mi-backend",
+  "name": "Backend del equipo",
+  "description": "Archivos base de nuestros servicios.",
+  "type": "backend",
+  "srcDir": "src",
+  "pathAlias": "@/",
+  "files": [
+    { "path": "package.json", "content": "{\n  \"name\": \"{{packageName}}\",\n  \"type\": \"module\"\n}\n" },
+    { "path": "src/main.ts", "content": "console.log(\"{{projectName}}\");\n" }
+  ]
+}
+```
+
+| Campo | Obligatorio | Descripción |
+| --- | --- | --- |
+| `kind` | Sí | `"framework"`. |
+| `id`, `name`, `description` | Sí | Como en las arquitecturas. |
+| `type` | Sí | `frontend`, `backend` o `fullstack`: le aplican las arquitecturas de ese tipo, internas o tuyas. |
+| `srcDir` | No | Carpeta donde se monta la arquitectura (`src` por defecto; `.` para la raíz). |
+| `pathAlias` | No | Alias de imports hacia `srcDir` que tu configuración ya resuelve (p. ej. `"@/"`). Sin él, el código de ejemplo usa rutas relativas. |
+| `files` | Sí | Archivos base, relativos a la raíz del proyecto. Debe incluir un `package.json` válido. En `content` puedes usar `{{projectName}}`, `{{packageName}}` y `{{pm}}`. Si no incluyes `README.md`, se genera uno. |
+
+- Funcionan las reglas de dependencias, el linter, los tests (Vitest), `cabinet add` y los monorepos (como `apps/web` o `apps/api`). El código de ejemplo de backend se genera, pero sin conectarlo a un servidor: cabinet no sabe cómo monta las rutas tu framework.
+- Una arquitectura puede limitarse a tu framework con `"frameworks": ["mi-backend"]`.
+- El `cabinet.json` del proyecto lo registra en `customTemplates`, igual que las arquitecturas personalizadas.
+
 ### Plantillas compartidas desde un repositorio git
 
 Para que todo un equipo use las mismas arquitecturas, guárdalas en un repositorio git e instálalo:

@@ -21,7 +21,10 @@ const flavor = (fw: Framework): Flavor =>
       ? "next"
       : fw.id === "nuxt"
         ? "nuxt"
-        : "node";
+        : // Frameworks personalizados: configuración genérica según el tipo (navegador o Node).
+          fw.type === "frontend"
+          ? "vanilla"
+          : "node";
 
 const IGNORED = ["dist", ".next", ".nuxt", ".output", "coverage", "next-env.d.ts"];
 
@@ -335,7 +338,7 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
     case "vitest": {
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
       // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
-      const viteProject = ["react", "vue", "svelte", "vanilla"].includes(flavor(fw));
+      const viteProject = ["react", "vue", "svelte", "vanilla"].includes(fw.id);
       if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
         files.push({
           path: "vitest.config.ts",

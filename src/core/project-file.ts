@@ -30,13 +30,19 @@ export interface ProjectFile {
   lint: "none" | "biome" | "eslint";
   /** Si se añadieron tests. */
   tests: boolean;
-  /** Ids de las arquitecturas que vienen de plantillas personalizadas (no incluidas en cabinet). */
+  /** Ids de los frameworks y arquitecturas que vienen de plantillas personalizadas (no incluidos en cabinet). */
   customTemplates?: string[];
 }
 
 export function toProjectFile(registry: Registry, opts: GenerateOptions): ProjectFile {
   const archIds = [opts.arch, opts.web?.arch, opts.api?.arch].filter((a): a is string => !!a);
-  const custom = [...new Set(archIds.filter((id) => registry.arch(id).source !== "builtin"))];
+  const fwIds = [opts.framework, opts.web?.framework, opts.api?.framework].filter((f): f is string => !!f);
+  const custom = [
+    ...new Set([
+      ...fwIds.filter((id) => registry.framework(id).source !== "builtin"),
+      ...archIds.filter((id) => registry.arch(id).source !== "builtin"),
+    ]),
+  ];
   return {
     cabinet: cabinetVersion,
     name: opts.name,
@@ -105,6 +111,8 @@ export async function readProjectFile(path: string): Promise<{ file: Partial<Pro
 
 /** Si una arquitectura del archivo es una plantilla personalizada que no está instalada aquí, lo explica. */
 export function checkCustomTemplates(registry: Registry, file: Partial<ProjectFile>) {
-  const missing = (file.customTemplates ?? []).filter((id) => !registry.architectures.some((a) => a.id === id));
+  const missing = (file.customTemplates ?? []).filter(
+    (id) => !registry.architectures.some((a) => a.id === id) && !registry.frameworks.some((f) => f.id === id),
+  );
   if (missing.length) throw new CabinetError(t.fromMissingTemplates(missing));
 }

@@ -148,10 +148,15 @@ export const es = {
   tplNoRepos: "No hay repositorios de plantillas. Añade uno con: cabinet templates add <url git>",
   tplRepos: "Repositorios",
   tplTemplates: "Plantillas",
+  tplAliasRule: 'el alias debe terminar en "/" (p. ej. "@/" o "~/")',
+  tplPackageJsonRule: "debe incluir un package.json con JSON válido",
+  tplFrameworkTag: "framework",
+  tplExampleFrameworkName: "Mi framework",
+  tplExampleFrameworkDescription: "Archivos base del equipo para proyectos backend con TypeScript.",
   tplJsonError: (reason: string) => `No se pudo leer el JSON: ${reason}`,
   tplInvalidRegex: (what: string) => `expresión regular inválida (${what})`,
   tplPathRule: "la ruta no puede ser absoluta ni contener '..'",
-  tplElementPathRule: "la ruta del elemento debe incluir {{name}}",
+  tplElementPathRule: "la ruta del elemento debe incluir {{name}} (o {{Name}})",
   tplIdRule: "usa minúsculas, números y '-'",
   tplUnknownFrameworks: (ids: string[]) => `frameworks: desconocidos (${ids.join(", ")})`,
   tplExampleName: "Mi arquitectura",
@@ -341,6 +346,8 @@ export const es = {
   addNameGlobal: (name: string) => `"${name}" coincide con un global de JavaScript; usa otro nombre (p. ej. app-${name.toLowerCase()}).`,
   addCreatedIn: (id: string, name: string) => `✔ Añadido ${id} "${name}"`,
   addDryRunSummary: (files: number) => `${files} archivos (simulación: no se escribió nada).`,
+  addNoFilesForFramework: (id: string, fw: string) =>
+    `"${id}" no tiene archivos para ${fw}: añade sus archivos a mano o defínelos en una plantilla (elements).`,
   addExists: (path: string) => `"${path}" ya existe: no se ha modificado nada.`,
   addCreated: (id: string, name: string, path: string) => `✔ Añadido ${id} "${name}" en ${path}`,
   addNestWillRegister: (cls: string, file: string) => `Se registrará ${cls} en ${file}.`,
@@ -364,6 +371,7 @@ ${b("Uso")}
   cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
+                                  (init <id> --kind framework: plantilla de framework)
   cabinet templates add <url git> [--name <nombre>] [--ref <rama|tag>]
                                   Instala las plantillas de un repositorio git (de tu equipo)
   cabinet templates update [nombre] | remove <nombre>

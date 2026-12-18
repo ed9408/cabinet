@@ -9,7 +9,9 @@ import { ARCHITECTURE_ELEMENTS } from "./elements";
 import { ARCHITECTURE_EXAMPLES } from "./examples";
 import { ARCHITECTURE_RULES } from "./rules";
 
-export const builtinFrameworks: Framework[] = [...frontendFrameworks, ...backendFrameworks, ...fullstackFrameworks];
+export const builtinFrameworks: Framework[] = [...frontendFrameworks, ...backendFrameworks, ...fullstackFrameworks].map(
+  (f) => ({ ...f, source: "builtin" }),
+);
 
 export const builtinArchitectures: Architecture[] = [
   ...frontendArchitectures,

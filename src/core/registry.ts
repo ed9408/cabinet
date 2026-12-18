@@ -13,7 +13,10 @@ export class Registry {
   readonly architectures: Architecture[];
 
   constructor(frameworks: Framework[], architectures: Architecture[]) {
-    this.frameworks = frameworks;
+    // Un framework personalizado con el mismo id que otro lo reemplaza, igual que las arquitecturas.
+    const fws = new Map<string, Framework>();
+    for (const f of frameworks) fws.set(f.id, f);
+    this.frameworks = [...fws.values()];
     // Una arquitectura posterior (de usuario) con el mismo id reemplaza a la anterior.
     const byId = new Map<string, Architecture>();
     for (const a of architectures) byId.set(a.id, a);

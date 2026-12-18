@@ -133,10 +133,15 @@ export const en: typeof es = {
   tplNoRepos: "No template repositories. Add one with: cabinet templates add <git url>",
   tplRepos: "Repositories",
   tplTemplates: "Templates",
+  tplAliasRule: 'the alias must end with "/" (e.g. "@/" or "~/")',
+  tplPackageJsonRule: "must include a package.json with valid JSON",
+  tplFrameworkTag: "framework",
+  tplExampleFrameworkName: "My framework",
+  tplExampleFrameworkDescription: "The team's base files for TypeScript backend projects.",
   tplJsonError: (reason) => `Could not read the JSON: ${reason}`,
   tplInvalidRegex: (what) => `invalid regular expression (${what})`,
   tplPathRule: "the path cannot be absolute or contain '..'",
-  tplElementPathRule: "the element path must include {{name}}",
+  tplElementPathRule: "the element path must include {{name}} (or {{Name}})",
   tplIdRule: "use lowercase letters, numbers and '-'",
   tplUnknownFrameworks: (ids) => `frameworks: unknown (${ids.join(", ")})`,
   tplExampleName: "My architecture",
@@ -309,6 +314,8 @@ export const en: typeof es = {
   addNameGlobal: (name) => `"${name}" matches a JavaScript global; use another name (e.g. app-${name.toLowerCase()}).`,
   addCreatedIn: (id, name) => `✔ Added ${id} "${name}"`,
   addDryRunSummary: (files) => `${files} files (dry run: nothing was written).`,
+  addNoFilesForFramework: (id, fw) =>
+    `"${id}" has no files for ${fw}: add its files by hand or define them in a template (elements).`,
   addExists: (path) => `"${path}" already exists: nothing was changed.`,
   addCreated: (id, name, path) => `✔ Added ${id} "${name}" in ${path}`,
   addNestWillRegister: (cls, file) => `${cls} will be registered in ${file}.`,
@@ -332,6 +339,7 @@ ${b("Usage")}
   cabinet list [frameworks|archs] Show frameworks and compatible architectures
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
+                                  (init <id> --kind framework: framework template)
   cabinet templates add <git url> [--name <name>] [--ref <branch|tag>]
                                   Install the templates of a git repository (your team's)
   cabinet templates update [name] | remove <name>

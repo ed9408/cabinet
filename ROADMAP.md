@@ -51,7 +51,7 @@ personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volum
 | --- | --- | --- |
 | ✅ Frontend sin framework (Vite + TypeScript) | Completa la opción "sin framework" que ya existe en backend. | S |
 | ✅ Plantillas compartidas desde un repositorio | `cabinet templates add <url git>` para que un equipo distribuya sus arquitecturas sin copiar archivos a mano. | M |
-| Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
+| ✅ Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
 
 ## v0.6 — Más frameworks
 
