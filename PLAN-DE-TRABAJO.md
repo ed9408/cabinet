@@ -18,7 +18,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F8 v0.2 Experiencia de uso | ✅ Completada y publicada (v0.2.0) | 2026-12-15 |
 | F9 v0.3 Más valor en el proyecto generado | ✅ Completada y publicada (v0.3.0) | 2026-12-17 |
 | F10 v0.4 Trabajar sobre proyectos existentes | ✅ Completada y publicada (v0.4.0) | 2026-12-18 |
-| F11 v0.5 Catálogo | 🟡 En curso (1 de 3 mejoras hecha) | — |
+| F11 v0.5 Catálogo | 🟡 En curso (2 de 3 mejoras hechas) | — |
 
 ## Fases e hitos
 
@@ -115,7 +115,7 @@ Decisiones del usuario (2026-12-18): `cabinet add` genera carpetas con README y 
 Decisiones del usuario (2026-12-18): entran el frontend sin framework, las plantillas compartidas desde un repositorio git y los frameworks personalizados; los nuevos frameworks (Angular, SolidJS, Fastify, Elysia, SvelteKit, Astro, React Router) y el tipo móvil pasan a la v0.6 por volumen de trabajo. Entrega de una mejora a la vez, revisada antes de seguir.
 
 - [x] H11.1 Frontend sin framework (2026-12-18): framework `vanilla` (Vite + TypeScript, `src/main.ts` con el DOM, sin dependencias de UI), compatible con FSD, Atomic, feature-based y Clean frontend; alias `@/` por `vite.config.ts` (que ahora admite no tener plugin, con salida idéntica en el resto), ESLint con globales de navegador, Vitest y Biome; en Atomic, `cabinet add` crea un componente como función que devuelve un `HTMLElement`; se ofrece también como `apps/web` de un monorepo. Verificado con 8 proyectos reales (`verify-extras` con FSD y Clean frontend; `verify-add` con FSD y Atomic; Biome y ESLint) y un monorepo con `apps/web` sin framework (build y reglas).
-- [ ] H11.2 Plantillas compartidas desde un repositorio git (`cabinet templates add <url git>`).
+- [x] H11.2 Plantillas compartidas desde un repositorio git (2026-12-18): `cabinet templates add <url> [--name] [--ref]` clona con `--depth 1` en `~/.cabinet/templates/<nombre>/` (primero en una carpeta temporal; solo se instala si hay al menos una plantilla válida, y si no, no deja restos); se leen los JSON de la raíz y de `templates/` (sin `package.json`, `tsconfig*.json`…); `templates update [nombre]` (`git pull --ff-only`), `templates remove <nombre>` y `templates list` con repositorios, URL y commit. Seguridad: las plantillas son solo datos; la URL va tras `--` y sin shell; `GIT_TERMINAL_PROMPT=0` para que un repositorio privado sin credenciales falle en vez de esperar. Aviso si dos plantillas usan el mismo id. Autocompletado de subcomandos, `--name`/`--ref` y repositorios instalados. 7 tests con repositorios git locales; probado también por HTTPS contra GitHub (repositorio sin plantillas rechazado sin restos; repositorio inexistente falla en 0,5 s).
 - [ ] H11.3 Frameworks personalizados en las plantillas de usuario.
 - [ ] H11.4 Publicar v0.5.0.
 

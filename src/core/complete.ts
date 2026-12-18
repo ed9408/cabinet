@@ -2,6 +2,8 @@ import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { tr } from "../i18n";
 import { APPS, availableElements, projectTargets, type App } from "./add";
+import { subdirs } from "./template-repos";
+import { templatesDir } from "./user-templates";
 import { CONFIG_KEYS, CONFIG_VALUES, isConfigKey } from "./config";
 import type { Registry } from "./registry";
 import { PACKAGE_MANAGERS, PROJECT_TYPES, type ProjectType } from "./types";
@@ -108,8 +110,11 @@ export function complete(
     else if (current.startsWith("-")) candidates = plain(["--type", "--framework"]);
     else if (!rest.some((w) => !w.startsWith("-"))) candidates = plain(["frameworks", "archs"]);
   } else if (command === "templates") {
-    if (rest.length === 0) candidates = plain(["list", "path", "init", "validate"]);
+    if (rest.length === 0) candidates = plain(["list", "path", "init", "validate", "add", "update", "remove"]);
     else if (rest[0] === "validate" && rest.length === 1) candidates = FILES;
+    else if (rest[0] === "add" && current.startsWith("-")) candidates = plain(["--name", "--ref"].filter((f) => !rest.includes(f)));
+    else if ((rest[0] === "update" || rest[0] === "remove") && rest.length === 1)
+      candidates = plain(subdirs(templatesDir()).filter((d) => existsSync(join(templatesDir(), d, ".git"))));
   } else if (command === "config") {
     if (rest.length === 0) candidates = plain(["list", "get", "set", "unset", "path"]);
     else if (["get", "set", "unset"].includes(rest[0]!) && rest.length === 1) candidates = plain(CONFIG_KEYS);

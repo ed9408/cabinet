@@ -10,6 +10,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 - **Frontend sin framework** (`--framework vanilla`): Vite + TypeScript trabajando con el DOM
   directamente, compatible con las cuatro arquitecturas de frontend, el alias `@/`, el código de
   ejemplo, el linter, los tests y `cabinet add`.
+- **Plantillas compartidas desde un repositorio git**: `cabinet templates add <url>` instala las
+  arquitecturas de un repositorio (de tu equipo, por ejemplo), y `templates update` y
+  `templates remove` las actualizan o eliminan. Solo se instala si contiene plantillas válidas, y no
+  se ejecuta nada del repositorio.
 
 ## [0.4.0] - 2026-12-18
 

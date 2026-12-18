@@ -66,6 +66,8 @@ async function main() {
       yes: { type: "boolean", short: "y" },
       check: { type: "boolean" },
       app: { type: "string" },
+      name: { type: "string" },
+      ref: { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -97,7 +99,7 @@ async function main() {
 async function run(
   command: string | undefined,
   args: string[],
-  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean; app?: string },
+  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean; app?: string; name?: string; ref?: string },
   config: ReturnType<typeof loadConfig>["config"],
   configWarnings: string[],
 ) {
@@ -117,7 +119,7 @@ async function run(
     case "ls":
       return listCommand(registry, args[0], values);
     case "templates":
-      return templatesCommand(registry, args);
+      return templatesCommand(registry, args, values);
     case "config":
       return configCommand(args, config);
     case "upgrade":

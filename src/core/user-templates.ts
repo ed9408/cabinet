@@ -6,6 +6,7 @@ import { lang, t } from "../i18n";
 import { cabinetHome } from "./config";
 import { invalidRulePatterns } from "./dependency-rules";
 import { Registry } from "./registry";
+import { subdirs, templateFilesIn } from "./template-repos";
 import { PROJECT_TYPES, type Architecture } from "./types";
 
 export const templatesDir = () => process.env.CABINET_TEMPLATES_DIR ?? join(cabinetHome(), "templates");
@@ -82,7 +83,10 @@ export async function validateTemplateFile(path: string): Promise<ValidationResu
   return validateTemplate(data, path);
 }
 
-/** Carga las plantillas de usuario. Las inválidas se omiten y se informan en `warnings`. */
+/**
+ * Carga las plantillas de usuario: los JSON de la carpeta de plantillas y los de cada subcarpeta
+ * (repositorios añadidos con `cabinet templates add`). Las inválidas se omiten y se informan en `warnings`.
+ */
 export async function loadUserTemplates(dir = templatesDir()) {
   const architectures: Architecture[] = [];
   const warnings: string[] = [];
@@ -92,8 +96,8 @@ export async function loadUserTemplates(dir = templatesDir()) {
   } catch {
     return { architectures, warnings };
   }
-  for (const file of entries) {
-    const path = join(dir, file);
+  const files = [...entries.map((f) => join(dir, f)), ...subdirs(dir).flatMap((d) => templateFilesIn(join(dir, d)))];
+  for (const path of files) {
     const result = await validateTemplateFile(path);
     if (result.ok) architectures.push(result.arch);
     else warnings.push(t.tplSkipped(path, result.errors));
@@ -104,8 +108,13 @@ export async function loadUserTemplates(dir = templatesDir()) {
 /** Registro con el catálogo interno + plantillas del usuario (estas sobrescriben por id). */
 export async function createRegistry(dir?: string) {
   const user = await loadUserTemplates(dir);
-  for (const a of user.architectures)
+  const seen = new Map<string, string>();
+  for (const a of user.architectures) {
     if (builtinArchitectures.some((b) => b.id === a.id)) user.warnings.push(t.tplOverrides(a.id, a.source ?? ""));
+    const previous = seen.get(a.id);
+    if (previous) user.warnings.push(t.tplDuplicate(a.id, previous, a.source ?? ""));
+    seen.set(a.id, a.source ?? "");
+  }
   return {
     registry: new Registry(builtinFrameworks, [...builtinArchitectures, ...user.architectures]),
     warnings: user.warnings,

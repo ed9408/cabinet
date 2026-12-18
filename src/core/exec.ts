@@ -10,17 +10,29 @@ import { CabinetError } from "./types";
 export const needsShell = (cmd: string, platform: string = process.platform) =>
   platform === "win32" && ["npm", "pnpm", "npx"].includes(cmd);
 
-/** Ejecuta un comando capturando su salida; lanza CabinetError con stderr si falla. */
-export function exec(cmd: string, args: string[], cwd: string): Promise<void> {
+/**
+ * Ejecuta un comando capturando su salida; devuelve stdout y lanza CabinetError con la salida si falla.
+ * `env` se añade al entorno actual.
+ */
+export function exec(cmd: string, args: string[], cwd: string, env?: Record<string, string>): Promise<string> {
   return new Promise((resolve, reject) => {
-    const child = spawn(cmd, args, { cwd, stdio: ["ignore", "pipe", "pipe"], shell: needsShell(cmd) });
+    const child = spawn(cmd, args, {
+      cwd,
+      stdio: ["ignore", "pipe", "pipe"],
+      shell: needsShell(cmd),
+      ...(env && { env: { ...process.env, ...env } }),
+    });
     let output = "";
-    child.stdout.on("data", (d) => (output += d));
+    let stdout = "";
+    child.stdout.on("data", (d) => {
+      output += d;
+      stdout += d;
+    });
     child.stderr.on("data", (d) => (output += d));
     child.on("error", (e) => reject(new CabinetError(t.execFailed(cmd, e.message))));
     child.on("close", (code) =>
       code === 0
-        ? resolve()
+        ? resolve(stdout)
         : reject(new CabinetError(`${t.execExitCode(`${cmd} ${args.join(" ")}`, code)}\n${output.trim().slice(-2000)}`)),
     );
   });

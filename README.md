@@ -461,6 +461,25 @@ cabinet templates path                          # muestra la carpeta de plantill
 - Si una plantilla tiene el mismo `id` que una arquitectura interna, la sustituye (se muestra un aviso).
 - Las plantillas con errores se ignoran con un aviso; el resto de la herramienta sigue funcionando.
 
+### Plantillas compartidas desde un repositorio git
+
+Para que todo un equipo use las mismas arquitecturas, guárdalas en un repositorio git e instálalo:
+
+```bash
+cabinet templates add https://github.com/mi-equipo/arquitecturas.git
+cabinet templates add git@github.com:mi-equipo/arquitecturas.git --ref v2   # rama o tag
+cabinet templates update                 # trae los cambios de todos los repositorios (o: update <nombre>)
+cabinet templates remove arquitecturas   # elimina el repositorio y sus plantillas
+cabinet templates list                   # plantillas y repositorios instalados
+```
+
+- El repositorio se clona en `~/.cabinet/templates/<nombre>/`; el nombre sale de la URL (cámbialo con `--name`).
+- Se leen los JSON de su raíz y de su carpeta `templates/`, con el mismo formato que las plantillas locales. Se ignoran `package.json`, `tsconfig*.json` y similares.
+- Solo se instala si contiene al menos una plantilla válida; las inválidas se avisan.
+- Las plantillas son solo datos: cabinet no ejecuta nada del repositorio.
+- Usa tus credenciales de git habituales (SSH o el gestor de credenciales). Si un repositorio privado necesita usuario y contraseña, git falla en lugar de pedirlos.
+- Si dos plantillas usan el mismo `id`, se usa la última cargada y se avisa.
+
 ## Autocompletado
 
 Con el autocompletado, Tab sugiere comandos, opciones y valores: frameworks, gestores, claves de

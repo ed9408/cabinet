@@ -112,9 +112,27 @@ export const en: typeof es = {
   tplValidateUsage: "Usage: cabinet templates validate <file.json>",
   tplValid: (id, name) => `Valid template: ${id} (${name})`,
   tplInvalid: (errors) => `Invalid template:\n  - ${errors.join("\n  - ")}`,
-  tplUnknownSub: (sub) => `Unknown subcommand "${sub}". Use: list | path | init <id> | validate <file>`,
+  tplUnknownSub: (sub) => `Unknown subcommand "${sub}". Use: list | path | init <id> | validate <file> | add <git url> | update [name] | remove <name>`,
   tplSkipped: (path, errors) => `Skipped template ${path}:\n  - ${errors.join("\n  - ")}`,
   tplOverrides: (id, source) => `The "${id}" template (${source}) replaces the built-in architecture with the same id.`,
+  tplDuplicate: (id, first, second) => `Two templates use the id "${id}": ${second} is used instead of ${first}.`,
+  tplRepoBadName: (name) =>
+    `Invalid repository name "${name}": use lowercase letters, numbers, '.', '_' or '-' (or pick another with --name).`,
+  tplRepoExists: (name) =>
+    `There is already a template repository "${name}". Update it with cabinet templates update ${name}, or use --name to install it under another name.`,
+  tplRepoNotFound: (name) => `There is no template repository "${name}". See the installed ones with cabinet templates list.`,
+  tplRepoNoTemplates: (errors) =>
+    `The repository has no valid template (JSON files are looked up in its root and in templates/); it was not installed.${errors.length ? `\n  - ${errors.join("\n  - ")}` : ""}`,
+  tplAddUsage: "Usage: cabinet templates add <git url> [--name <name>] [--ref <branch|tag>]",
+  tplRemoveUsage: "Usage: cabinet templates remove <name>",
+  tplCloning: (url) => `Cloning ${url}…`,
+  tplRepoAdded: (name, ids) => `Repository "${name}" added with ${ids.length} template(s): ${ids.join(", ")}`,
+  tplRepoUpdated: (name, before, after) =>
+    before === after ? `${name}: already up to date (${after})` : `${name}: updated ${before} → ${after}`,
+  tplRepoRemoved: (name) => `Repository "${name}" removed.`,
+  tplNoRepos: "No template repositories. Add one with: cabinet templates add <git url>",
+  tplRepos: "Repositories",
+  tplTemplates: "Templates",
   tplJsonError: (reason) => `Could not read the JSON: ${reason}`,
   tplInvalidRegex: (what) => `invalid regular expression (${what})`,
   tplPathRule: "the path cannot be absolute or contain '..'",
@@ -314,6 +332,10 @@ ${b("Usage")}
   cabinet list [frameworks|archs] Show frameworks and compatible architectures
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
+  cabinet templates add <git url> [--name <name>] [--ref <branch|tag>]
+                                  Install the templates of a git repository (your team's)
+  cabinet templates update [name] | remove <name>
+                                  Update or remove template repositories
   cabinet doctor                  Environment diagnostics (useful when reporting an issue)
   cabinet completion <shell>      Completion script: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Update cabinet to the latest version (--check: only check)

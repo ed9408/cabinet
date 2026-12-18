@@ -125,10 +125,29 @@ export const es = {
   tplValidateUsage: "Uso: cabinet templates validate <archivo.json>",
   tplValid: (id: string, name: string) => `Plantilla válida: ${id} (${name})`,
   tplInvalid: (errors: string[]) => `Plantilla inválida:\n  - ${errors.join("\n  - ")}`,
-  tplUnknownSub: (sub: string) => `Subcomando desconocido "${sub}". Usa: list | path | init <id> | validate <archivo>`,
+  tplUnknownSub: (sub: string) => `Subcomando desconocido "${sub}". Usa: list | path | init <id> | validate <archivo> | add <url git> | update [nombre] | remove <nombre>`,
   tplSkipped: (path: string, errors: string[]) => `Plantilla omitida ${path}:\n  - ${errors.join("\n  - ")}`,
   tplOverrides: (id: string, source: string) =>
     `La plantilla "${id}" (${source}) sustituye a la arquitectura interna con el mismo id.`,
+  tplDuplicate: (id: string, first: string, second: string) =>
+    `Dos plantillas usan el id "${id}": se usa ${second} en lugar de ${first}.`,
+  tplRepoBadName: (name: string) =>
+    `Nombre de repositorio no válido "${name}": usa minúsculas, números, '.', '_' o '-' (o indica otro con --name).`,
+  tplRepoExists: (name: string) =>
+    `Ya hay un repositorio de plantillas "${name}". Actualízalo con cabinet templates update ${name}, o usa --name para instalarlo con otro nombre.`,
+  tplRepoNotFound: (name: string) => `No hay ningún repositorio de plantillas "${name}". Consulta los instalados con cabinet templates list.`,
+  tplRepoNoTemplates: (errors: string[]) =>
+    `El repositorio no contiene ninguna plantilla válida (se buscan JSON en su raíz y en templates/); no se ha instalado.${errors.length ? `\n  - ${errors.join("\n  - ")}` : ""}`,
+  tplAddUsage: "Uso: cabinet templates add <url git> [--name <nombre>] [--ref <rama|tag>]",
+  tplRemoveUsage: "Uso: cabinet templates remove <nombre>",
+  tplCloning: (url: string) => `Clonando ${url}…`,
+  tplRepoAdded: (name: string, ids: string[]) => `Repositorio "${name}" añadido con ${ids.length} plantilla(s): ${ids.join(", ")}`,
+  tplRepoUpdated: (name: string, before: string, after: string) =>
+    before === after ? `${name}: ya estaba al día (${after})` : `${name}: actualizado ${before} → ${after}`,
+  tplRepoRemoved: (name: string) => `Repositorio "${name}" eliminado.`,
+  tplNoRepos: "No hay repositorios de plantillas. Añade uno con: cabinet templates add <url git>",
+  tplRepos: "Repositorios",
+  tplTemplates: "Plantillas",
   tplJsonError: (reason: string) => `No se pudo leer el JSON: ${reason}`,
   tplInvalidRegex: (what: string) => `expresión regular inválida (${what})`,
   tplPathRule: "la ruta no puede ser absoluta ni contener '..'",
@@ -345,6 +364,10 @@ ${b("Uso")}
   cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
+  cabinet templates add <url git> [--name <nombre>] [--ref <rama|tag>]
+                                  Instala las plantillas de un repositorio git (de tu equipo)
+  cabinet templates update [nombre] | remove <nombre>
+                                  Actualiza o elimina repositorios de plantillas
   cabinet doctor                  Diagnóstico del entorno (útil al reportar un problema)
   cabinet completion <shell>      Script de autocompletado: bash, zsh, fish, powershell
   cabinet upgrade [--check]       Actualiza cabinet a la última versión (--check: solo comprueba)
