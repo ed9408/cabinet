@@ -17,6 +17,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F7 Idioma (es/en) | ✅ Completada | 2026-12-14 |
 | F8 v0.2 Experiencia de uso | ✅ Completada y publicada (v0.2.0) | 2026-12-15 |
 | F9 v0.3 Más valor en el proyecto generado | ✅ Completada y publicada (v0.3.0) | 2026-12-17 |
+| F10 v0.4 Trabajar sobre proyectos existentes | 🟡 En curso (entrega 1 de 2 hecha) | — |
 
 ## Fases e hitos
 
@@ -99,6 +100,14 @@ Decisiones del usuario: reglas de capas con dependency-cruiser, activadas por de
 - [x] H9.4 Código de ejemplo por capa (`--with-examples`): caso "usuarios" en las 14 arquitecturas no monorepo (lógica en TS puro; en backend, adaptador HTTP de cada framework montado en el punto de entrada con `POST /users` y `GET /users/:id`; frontend con store compatible con React/Vue/Svelte; Next/Nuxt con API en `/api/users`); imports adaptados a cada framework; se pregunta (No por defecto), flags, preferencia `examples` y `cabinet.json`. Verificado con 52 proyectos reales (compilan, cumplen sus reglas y la API responde 201/200/404/400) con `scripts/verify-examples.ts`; Node real en la CI. La primera pasada encontró que el adaptador de Bun no compilaba (`req.json()` es `unknown`), corregido (2026-12-17)
 - [x] H9.5 Extras (alcance elegido por el usuario: linter y tests; Docker, CI, `.env.example` y EditorConfig pasan al roadmap): `--lint biome|eslint|none` (Biome; ESLint + Prettier con la configuración de cada framework) y `--tests` con el runner de cada ecosistema (bun test, node --test, Vitest, Jest), con test del caso real si hay ejemplos; se pregunta en el asistente (nada marcado por defecto); tras instalar se aplica el formato. Verificado con 30 proyectos (`scripts/verify-extras.ts`: format, lint, test, build y reglas); la primera pasada encontró que Vitest no resolvía el alias `@/` fuera de Vite y que Biome no aceptaba los decoradores en parámetros de NestJS, ambos corregidos (2026-12-17)
 - [x] H9.6 Publicar v0.3.0 (2026-12-17): CI en verde en Linux, Windows y "macOS (ARM o Intel)" (primera publicación con el nuevo esquema, sin excepciones); tag sobre `bf263fc`; release de GitHub con 5 ejecutables y notas del CHANGELOG; fórmula de Homebrew 0.3.0 (con el `chmod` de INC-018 y autocompletado); instalador verificado contra la release real. npm: `cabinet-cli@0.3.0` publicado (`latest`, provenance, 4 archivos) tras la revisión en npmjs.com (como en INC-013).
+
+### F10 — v0.4 Trabajar sobre proyectos existentes (ver ROADMAP.md)
+
+Decisiones del usuario (2026-12-18): `cabinet add` genera carpetas con README y una API pública (`index.ts`; en NestJS, el módulo real registrado en AppModule), no código por capa; entrega por partes, revisada antes de seguir: primero las arquitecturas por slices, después `add resource` para las arquitecturas por capas horizontales.
+
+- [x] H10.1 `cabinet add <elemento> <nombre>` para arquitecturas por slices (2026-12-18): elementos en `src/catalog/elements.ts` — FSD (`page`, `widget`, `feature`, `entity`), feature-based de frontend, Next y Nuxt (`feature`), DDD (`context`), vertical slice (`slice`, nombre `<área>/<slice>`), NestJS modular (`module`: módulo, controlador y servicio, registrado en `AppModule` con el import ordenado y el decorador partido si supera 100 columnas; si no reconoce el archivo, crea el módulo y explica cómo registrarlo), Nuxt layers (`layer`) y monorepo (`package` con su package.json). Busca `cabinet.json` hacia arriba; nombres en kebab-case; si el elemento existe no escribe nada; en monorepo elige la app por el elemento, la carpeta actual o `--app web|api`; asistente, `--dry-run`, `-y` y autocompletado (elementos del proyecto actual). Sección "Añadir elementos" en ARCHITECTURE.md; las plantillas de usuario pueden declarar `elements`. 18 tests en `tests/add.test.ts` (cada elemento en cada framework compatible). Verificado con 20 proyectos reales (`scripts/verify-add.ts`: Biome y ESLint; lint sin formatear antes, test, build y reglas; en FSD, un import entre dos features añadidas hace fallar `check:architecture`). La primera pasada encontró que en NestJS con Biome la línea de `@Module` superaba 100 columnas tras añadir dos módulos, corregido. Asistente probado en una pseudo-terminal.
+- [ ] H10.2 `cabinet add resource <nombre>` para arquitecturas por capas horizontales (Capas/MVC, Clean, Hexagonal, Clean frontend, Next clean) y componentes de Atomic Design.
+- [ ] H10.3 Publicar v0.4.0.
 
 ## Verificación realizada (2026-12-14)
 

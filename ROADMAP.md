@@ -39,7 +39,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
-| `cabinet add <elemento> <nombre>` | Añadir una feature, un módulo, un bounded context o un slice con la estructura correcta según la arquitectura del proyecto (por ejemplo, `cabinet add feature payments` en FSD, o `cabinet add context billing` en DDD). Convierte a cabinet en una herramienta de uso diario, no solo de arranque. | L |
+| 🟡 `cabinet add <elemento> <nombre>` | Añadir una feature, un módulo, un bounded context o un slice con la estructura correcta según la arquitectura del proyecto (por ejemplo, `cabinet add feature payments` en FSD, o `cabinet add context billing` en DDD). Convierte a cabinet en una herramienta de uso diario, no solo de arranque. **Entrega 1 hecha:** arquitecturas por slices (FSD, feature-based, DDD, vertical slice, NestJS modular, Nuxt layers, monorepo). **Pendiente (entrega 2):** `add resource` para las arquitecturas por capas horizontales (Capas/MVC, Clean, Hexagonal, Clean frontend, Next clean) y componentes de Atomic Design. | L |
 | ✅ Archivo `cabinet.json` en el proyecto generado (hecho en la v0.3) | Guarda el framework y la arquitectura elegidos; es la base de `cabinet add`. | S |
 
 ## v0.5 — Catálogo

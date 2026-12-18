@@ -3,6 +3,18 @@
 Todas las versiones publicadas de cabinet. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y las versiones, [SemVer](https://semver.org/lang/es/).
 
+## [Sin publicar]
+
+### Añadido
+
+- **`cabinet add <elemento> <nombre>`**: añade a un proyecto existente una feature, página, widget,
+  entidad, bounded context, slice, módulo de NestJS, capa de Nuxt o paquete de monorepo con la
+  estructura de su arquitectura (carpetas con README y API pública). En NestJS crea el módulo, el
+  controlador y el servicio, y lo registra en `AppModule`. Lee la arquitectura de `cabinet.json`; en
+  un monorepo elige la app (`--app web|api`). Con asistente, `--dry-run` y autocompletado.
+- El `ARCHITECTURE.md` generado lista los elementos que se pueden añadir.
+- Las plantillas personalizadas pueden definir sus propios elementos (`elements`).
+
 ## [0.3.0] - 2026-12-17
 
 Más valor en el proyecto generado: la arquitectura ya no solo se describe, también se cumple.

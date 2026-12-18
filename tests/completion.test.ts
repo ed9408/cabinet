@@ -17,7 +17,7 @@ const values = (words: string[], current = "") => {
 
 describe("sugerencias", () => {
   test("comandos y opciones globales", () => {
-    expect(values([])).toEqual(["new", "list", "templates", "config", "doctor", "completion", "help"]);
+    expect(values([])).toEqual(["new", "add", "list", "templates", "config", "doctor", "completion", "help"]);
     expect(values([], "co")).toEqual(["config", "completion"]);
     expect(values([], "-")).toEqual(["--help", "--version"]);
   });

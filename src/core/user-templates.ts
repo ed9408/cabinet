@@ -28,6 +28,19 @@ function architectureSchema() {
     frameworks: z.array(z.string()).min(1).optional(),
     tree: z.array(z.object({ path: safePath, description: text })).min(1),
     files: z.array(z.object({ path: safePath, content: z.string() })).optional(),
+    elements: z
+      .array(
+        z.object({
+          id: z.string().regex(/^[a-z0-9][a-z0-9-]*$/, t.tplIdRule),
+          description: text,
+          path: safePath.refine((p) => p.includes("{{name}}"), { message: t.tplElementPathRule }),
+          segments: z.number().int().min(1).max(3).optional(),
+          dirs: z.array(z.object({ path: safePath, description: text })).optional(),
+          files: z.array(z.object({ path: safePath, content: text.or(z.literal("")) })).optional(),
+          nestModule: z.boolean().optional(),
+        }),
+      )
+      .optional(),
     rules: z
       .array(
         z.object({

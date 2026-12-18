@@ -3,6 +3,7 @@ import * as p from "@clack/prompts";
 import { parseArgs } from "node:util";
 import pc from "picocolors";
 import { version } from "../package.json";
+import { addCommand } from "./commands/add";
 import { configCommand } from "./commands/config";
 import { doctorCommand } from "./commands/doctor";
 import { upgradeCommand } from "./commands/upgrade";
@@ -64,6 +65,7 @@ async function main() {
       "no-rules": { type: "boolean" },
       yes: { type: "boolean", short: "y" },
       check: { type: "boolean" },
+      app: { type: "string" },
       help: { type: "boolean", short: "h" },
       version: { type: "boolean", short: "v" },
     },
@@ -95,7 +97,7 @@ async function main() {
 async function run(
   command: string | undefined,
   args: string[],
-  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean },
+  values: Parameters<typeof newCommand>[2] & { check?: boolean; yes?: boolean; app?: string },
   config: ReturnType<typeof loadConfig>["config"],
   configWarnings: string[],
 ) {
@@ -109,6 +111,8 @@ async function run(
     case "new":
     case "create":
       return newCommand(registry, args[0], values, config);
+    case "add":
+      return addCommand(registry, args, values);
     case "list":
     case "ls":
       return listCommand(registry, args[0], values);

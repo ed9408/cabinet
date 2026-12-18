@@ -111,6 +111,27 @@ export interface DependencyRule {
   severity?: "error" | "warn";
 }
 
+/**
+ * Elemento que `cabinet add <id> <nombre>` añade a un proyecto existente (una feature, un contexto…).
+ * Las rutas siguen las reglas de `tree`; en rutas y contenidos, `{{name}}` es el nombre dado (kebab-case),
+ * `{{Name}}` en PascalCase, `{{nameCamel}}` en camelCase y `{{projectName}}` el nombre del proyecto.
+ */
+export interface ElementSpec {
+  /** Id del elemento en la línea de comandos (p. ej. "feature"). */
+  id: string;
+  description: Text;
+  /** Carpeta del elemento, con `{{name}}` (p. ej. "features/{{name}}"). */
+  path: string;
+  /** Partes del nombre separadas por "/" (vertical slice: "users/delete-user"). Por defecto, 1. */
+  segments?: number;
+  /** Subcarpetas (relativas a `path`), cada una con un README que explica su responsabilidad. */
+  dirs?: DirNode[];
+  /** Archivos (relativos a `path`). Los imports "@/ruta" se adaptan al framework, como en los ejemplos. */
+  files?: { path: string; content: Text }[];
+  /** NestJS: registrar el módulo `{{Name}}Module` (archivo `{{name}}.module.ts` de `path`) en AppModule. */
+  nestModule?: boolean;
+}
+
 export interface Architecture {
   id: string;
   name: Text;
@@ -125,6 +146,8 @@ export interface Architecture {
   rules?: DependencyRule[];
   /** Archivos extra (mismas reglas de ruta que `tree`); el contenido admite `{{projectName}}`. */
   files?: FileEntry[];
+  /** Elementos que se pueden añadir después con `cabinet add`. */
+  elements?: ElementSpec[];
   /** `builtin` o la ruta del JSON de usuario. */
   source?: string;
 }

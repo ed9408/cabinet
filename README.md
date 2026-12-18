@@ -18,6 +18,9 @@ cabinet genera:
 - un `ARCHITECTURE.md` que resume la arquitectura y sus capas;
 - opcionalmente, el repositorio git y las dependencias instaladas.
 
+Después, `cabinet add` añade al proyecto nuevas features, módulos o contextos con la estructura
+correcta de su arquitectura.
+
 ## Contenido
 
 - [Instalación](#instalación)
@@ -29,6 +32,7 @@ cabinet genera:
 - [Código de ejemplo](#código-de-ejemplo)
 - [Linter y tests](#linter-y-tests)
 - [Reglas de dependencias](#reglas-de-dependencias)
+- [Añadir elementos a un proyecto](#añadir-elementos-a-un-proyecto)
 - [Reproducir un proyecto](#reproducir-un-proyecto)
 - [Preferencias](#preferencias)
 - [Plantillas personalizadas](#plantillas-personalizadas)
@@ -121,6 +125,7 @@ Lee `ARCHITECTURE.md` y los `README.md` de cada carpeta para saber qué va en ca
 | --- | --- |
 | `cabinet` | Abre el asistente interactivo. |
 | `cabinet new [nombre] [opciones]` | Crea un proyecto. Pregunta lo que no indiques. |
+| `cabinet add [elemento] [nombre]` | [Añade](#añadir-elementos-a-un-proyecto) una feature, módulo, contexto… al proyecto actual con la estructura de su arquitectura. |
 | `cabinet list` | Muestra los frameworks y las arquitecturas compatibles con cada uno. |
 | `cabinet list archs` | Muestra todas las arquitecturas y a qué aplican. |
 | `cabinet config` | Edita tus [preferencias](#preferencias) (gestor, git, dependencias, idioma). |
@@ -309,6 +314,37 @@ También se avisa de las dependencias circulares.
 - En un monorepo, la raíz comprueba las reglas entre apps y paquetes, y después las de cada app.
 - Para no generarlas: `--no-rules`, o `cabinet config set rules false`.
 
+## Añadir elementos a un proyecto
+
+Dentro de un proyecto generado con cabinet, `cabinet add` crea un elemento nuevo con la estructura
+de su arquitectura: las carpetas, con un `README.md` en cada una, y su API pública (`index.ts`). Lee
+la arquitectura del `cabinet.json` del proyecto, que busca en la carpeta actual y en las superiores.
+
+```bash
+cabinet add feature payments          # FSD: src/features/payments/{ui,model,api} + index.ts
+cabinet add module billing            # NestJS: módulo, controlador y servicio, registrado en AppModule
+cabinet add slice orders/create-order # Vertical slice: src/features/orders/create-order
+cabinet add                           # asistente: elige qué añadir y el nombre
+cabinet add feature payments --dry-run
+```
+
+| Arquitectura | Elementos |
+| --- | --- |
+| Feature-Sliced Design | `page`, `widget`, `feature`, `entity` |
+| Feature-based (frontend, Next.js, Nuxt) | `feature` |
+| Domain-Driven Design | `context` (con sus capas de dominio, aplicación, infraestructura y presentación) |
+| Vertical Slice | `slice` (nombre `<área>/<slice>`) |
+| Monolito modular (NestJS) | `module` |
+| Nuxt Layers | `layer` (con su `nuxt.config.ts`) |
+| Monorepo | `package` (en `packages/`, con su `package.json`) |
+
+- El nombre va en kebab-case (`user-profile`); en NestJS, las clases se nombran a partir de él (`UserProfileModule`).
+- Si el elemento ya existe, no se modifica nada.
+- En un monorepo, cabinet añade el elemento en la app que lo tenga; si lo tienen las dos, usa la de la carpeta actual o la que indiques con `--app web|api`.
+- Lo añadido cumple las [reglas de dependencias](#reglas-de-dependencias), que también se aplican a él: `check:architecture` detectará, por ejemplo, que una feature nueva importe otra.
+- El `ARCHITECTURE.md` de cada proyecto lista los elementos disponibles. Las [plantillas personalizadas](#plantillas-personalizadas) pueden definir los suyos.
+- Arquitecturas por capas horizontales (Capas/MVC, Clean, Hexagonal, Atomic): llegarán en una próxima versión.
+
 ## Reproducir un proyecto
 
 Cada proyecto generado incluye un `cabinet.json` con las elecciones que definen su estructura:
@@ -399,6 +435,7 @@ cabinet templates path                          # muestra la carpeta de plantill
 | `frameworks` | No | Limita la plantilla a estos frameworks. Sin él, aplica a todos los de `appliesTo`. |
 | `tree` | Sí | Carpetas (capas) con su descripción; cada una recibe un `README.md`. |
 | `files` | No | Archivos extra. En `content` puedes usar `{{projectName}}` y `{{packageName}}`. |
+| `elements` | No | Elementos para [`cabinet add`](#añadir-elementos-a-un-proyecto): `{ "id", "description", "path", "dirs"?, "files"?, "segments"? }`. `path` debe incluir `{{name}}` (p. ej. `"modules/{{name}}"`); `dirs` son subcarpetas con su descripción y `files`, archivos con contenido. En rutas y contenidos puedes usar `{{name}}`, `{{Name}}`, `{{nameCamel}}` y `{{projectName}}`. `segments: 2` pide nombres `<área>/<nombre>`. |
 | `rules` | No | [Reglas de dependencias](#reglas-de-dependencias): `{ "name", "description", "from", "to", "toNot"? }`. `from`/`to` son expresiones regulares relativas a la carpeta de código (`~/` = raíz); en `to`, `$1`… son los grupos de `from`. |
 
 - Las rutas son relativas a la carpeta de código del framework (`src`, o `app` en Nuxt). Si empiezan por `~/`, son relativas a la raíz del proyecto. No se permiten rutas absolutas ni `..`.
@@ -409,7 +446,8 @@ cabinet templates path                          # muestra la carpeta de plantill
 
 Con el autocompletado, Tab sugiere comandos, opciones y valores: frameworks, gestores, claves de
 preferencias… Las arquitecturas que sugiere son solo las compatibles con el framework que ya
-escribiste (`cabinet new api -f hono -a ⇥`), e incluyen tus plantillas personalizadas.
+escribiste (`cabinet new api -f hono -a ⇥`), e incluyen tus plantillas personalizadas. En
+`cabinet add ⇥`, sugiere los elementos de la arquitectura del proyecto en el que estás.
 
 **Homebrew** lo instala automáticamente. Si tu zsh no lo carga, sigue la
 [guía de Homebrew](https://docs.brew.sh/Shell-Completion) para añadir sus completados al shell.

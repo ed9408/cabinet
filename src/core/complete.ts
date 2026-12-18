@@ -1,4 +1,7 @@
+import { existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { tr } from "../i18n";
+import { APPS, availableElements, projectTargets, type App } from "./add";
 import { CONFIG_KEYS, CONFIG_VALUES, isConfigKey } from "./config";
 import type { Registry } from "./registry";
 import { PACKAGE_MANAGERS, PROJECT_TYPES, type ProjectType } from "./types";
@@ -6,7 +9,7 @@ import { PACKAGE_MANAGERS, PROJECT_TYPES, type ProjectType } from "./types";
 export const SHELLS = ["bash", "zsh", "fish", "powershell"] as const;
 export type Shell = (typeof SHELLS)[number];
 
-export const COMMANDS = ["new", "list", "templates", "config", "doctor", "completion", "help"] as const;
+export const COMMANDS = ["new", "add", "list", "templates", "config", "doctor", "completion", "help"] as const;
 
 /** Respuesta especial: el shell debe completar rutas de archivo (p. ej. `templates validate <archivo>`). */
 export const FILES = ":files";
@@ -24,6 +27,26 @@ const NEW_FLAGS = [
 ];
 const SHORT: Record<string, string> = { "-t": "--type", "-f": "--framework", "-a": "--arch", "-y": "--yes" };
 
+const ADD_FLAGS = ["--app", "--dry-run", "--yes", "--help"];
+
+/** Elementos que `cabinet add` ofrece en el proyecto de `cwd` (busca su cabinet.json hacia arriba). */
+function projectElements(registry: Registry, cwd: string, app?: string): Candidate[] {
+  try {
+    let dir = resolve(cwd);
+    while (!existsSync(join(dir, "cabinet.json"))) {
+      if (dirname(dir) === dir) return [];
+      dir = dirname(dir);
+    }
+    const targets = projectTargets(registry, JSON.parse(readFileSync(join(dir, "cabinet.json"), "utf8")));
+    const seen = new Map<string, Candidate>();
+    for (const { element } of availableElements(targets, APPS.includes(app as App) ? (app as App) : undefined))
+      if (!seen.has(element.id)) seen.set(element.id, { value: element.id, description: tr(element.description) });
+    return [...seen.values()];
+  } catch {
+    return []; // cabinet.json roto o con plantillas que no están: sin sugerencias
+  }
+}
+
 /** Valor de una opción ya escrita (`--framework hono` → "hono"). */
 function optionValue(words: string[], flag: string): string | undefined {
   for (let i = 0; i < words.length - 1; i++) if ((SHORT[words[i]!] ?? words[i]) === flag) return words[i + 1];
@@ -33,7 +56,12 @@ function optionValue(words: string[], flag: string): string | undefined {
  * Sugerencias para la palabra en curso. `words` son las palabras ya escritas tras `cabinet`
  * (sin la actual) y `current` es lo que se está escribiendo.
  */
-export function complete(registry: Registry, words: string[], current: string): Candidate[] | typeof FILES {
+export function complete(
+  registry: Registry,
+  words: string[],
+  current: string,
+  cwd = process.cwd(),
+): Candidate[] | typeof FILES {
   const [command, ...rest] = words;
   const prev = SHORT[words.at(-1) ?? ""] ?? words.at(-1);
   const fw = (ids: { id: string; name: Parameters<typeof tr>[0] }[]) =>
@@ -68,6 +96,12 @@ export function complete(registry: Registry, words: string[], current: string): 
       candidates = plain(NEW_FLAGS.filter((f) => !used.has(f)));
     }
     // Si no, se está escribiendo el nombre del proyecto: sin sugerencias.
+  } else if (command === "add") {
+    const positionals = rest.filter((w, i) => !w.startsWith("-") && rest[i - 1] !== "--app");
+    if (prev === "--app") candidates = plain(APPS);
+    else if (current.startsWith("-")) candidates = plain(ADD_FLAGS.filter((f) => !rest.includes(f)));
+    else if (positionals.length === 0) candidates = projectElements(registry, cwd, optionValue(rest, "--app"));
+    // Si no, se está escribiendo el nombre del elemento: sin sugerencias.
   } else if (command === "list" || command === "ls") {
     if (prev === "--type") candidates = plain(PROJECT_TYPES);
     else if (prev === "--framework") candidates = fw(registry.frameworks);

@@ -156,6 +156,23 @@ ONLY=vue,next bun run scripts/verify-extras.ts
 
 Los tests de Node sin framework (`node --test`) necesitan Node real; sin él se omiten y los ejecuta la CI.
 
+## Elementos de `cabinet add`
+
+Los elementos de cada arquitectura (feature, contexto, módulo…) están en `src/catalog/elements.ts`, y
+la lógica del comando en `src/core/add.ts`. Lo que generan debe cumplir las reglas de su arquitectura
+y venir ya formateado como lo dejan Biome y Prettier (ancho 100), para que `lint` pase sin `format`.
+En NestJS, `registerNestModule()` añade el módulo a `AppModule` editando el texto; si no reconoce el
+archivo, crea el módulo igualmente y explica cómo registrarlo a mano.
+
+`tests/add.test.ts` recorre cada elemento en cada framework compatible. La verificación completa
+genera 20 proyectos, añade elementos y ejecuta lint (sin formatear antes), test, build y reglas; en
+FSD comprueba además que una feature añadida que importa otra hace fallar `check:architecture`:
+
+```bash
+bun run scripts/verify-add.ts                 # 20 proyectos (varios minutos)
+ONLY=react,nest bun run scripts/verify-add.ts
+```
+
 ## Reglas de dependencias
 
 Las reglas de cada arquitectura están en `src/catalog/rules.ts`. Cada una dice "los archivos de `from`

@@ -118,6 +118,7 @@ export const en: typeof es = {
   tplJsonError: (reason) => `Could not read the JSON: ${reason}`,
   tplInvalidRegex: (what) => `invalid regular expression (${what})`,
   tplPathRule: "the path cannot be absolute or contain '..'",
+  tplElementPathRule: "the element path must include {{name}}",
   tplIdRule: "use lowercase letters, numbers and '-'",
   tplUnknownFrameworks: (ids) => `frameworks: unknown (${ids.join(", ")})`,
   tplExampleName: "My architecture",
@@ -269,10 +270,42 @@ export const en: typeof es = {
 
   unknownCommand: (cmd) => `Unknown command "${cmd}". Did you mean: cabinet new ${cmd}?`,
   helpHint: "Help: cabinet --help",
+  // cabinet add
+  addUsage: "Usage: cabinet add <element> <name> [--app web|api] [--dry-run]",
+  addNoProject: (file) =>
+    `${file} was not found in this folder or any parent. Run cabinet add inside a project generated with cabinet.`,
+  addNoElements: (arch) => `The ${arch} architecture has no elements to add with cabinet add.`,
+  addAppNotMonorepo: "--app is only used in a monorepo (choose apps/web or apps/api).",
+  addUnknownElement: (id, available) =>
+    `Unknown element "${id}". Available in this project: ${list(available)}.`,
+  addAmbiguous: (id, apps) => `"${id}" exists in several apps (${list(apps)}): pick one with --app ${apps.join("|")}.`,
+  addMissingElement: (available) =>
+    `Say what to add: cabinet add <element> <name>. Available in this project: ${list(available)}.`,
+  addMissingName: (id) => `Give it a name: cabinet add ${id} <name>.`,
+  addAskElement: "What do you want to add?",
+  addAskName: (id) => `Element name (${id})`,
+  addNameFormat: "use lowercase letters, numbers and hyphens, starting with a letter (kebab-case, e.g. user-profile).",
+  addNameSegments: (n) => `give ${n} kebab-case parts separated by "/" (e.g. users/delete-user).`,
+  addExists: (path) => `"${path}" already exists: nothing was changed.`,
+  addCreated: (id, name, path) => `✔ Added ${id} "${name}" in ${path}`,
+  addNestWillRegister: (cls, file) => `${cls} will be registered in ${file}.`,
+  addNestRegistered: (cls, file) => `${cls} registered in ${file}.`,
+  addNestManual: (cls, file, importLine) =>
+    `Could not register ${cls} in ${file} automatically. Add it by hand:\n  ${importLine}\n  @Module({ imports: [${cls}] })`,
+  addNext: (commands) => `Next step:\n  ${commands.join("\n  ")}`,
+  archDocAddName: "<name>",
+  archDocAddNameNested: "<area>/<name>",
+  archDocAddCommand: "Command",
+  archDocAddWhat: "What it adds",
+  archDocAddTitle: "Adding elements",
+  archDocAdd: "To add new elements with this architecture's structure, run from the project:",
+
   help: (b) => `
 ${b("Usage")}
   cabinet                         Interactive wizard
   cabinet new [name] [options]    Create a project (asks for anything missing)
+  cabinet add [element] [name]    Add a feature, module, context… to the current project
+                                  with its architecture's structure (reads its cabinet.json)
   cabinet list [frameworks|archs] Show frameworks and compatible architectures
   cabinet templates [list|path|init <id>|validate <file>]
                                   Manage custom architecture templates
@@ -304,6 +337,11 @@ ${b("Options for new")}
       --dry-run              Show the structure without writing anything
   -y, --yes                  No questions: fails if a required option is missing
 
+${b("Options for add")}
+      --app <web|api>        Monorepo: app to add to (default: the one of the current folder)
+      --dry-run              Show what would be added without writing anything
+  -y, --yes                  No prompts: fail if the element or the name is missing
+
 ${b("Language")}
   Spanish if the system uses any Spanish locale; English otherwise.
   To set it: cabinet config set lang en  (or the CABINET_LANG=es|en variable, which takes precedence)
@@ -312,6 +350,8 @@ ${b("Examples")}
   cabinet new api --framework node --arch hexagonal --git
   cabinet new shop -f monorepo -a monorepo-basic --web-framework react --web-arch fsd \\
       --api-framework nestjs --api-arch nest-modular --pm pnpm
+  cabinet add feature payments
+  cabinet add module billing --app api
   cabinet list --type backend
 `,
 };

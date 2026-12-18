@@ -132,6 +132,7 @@ export const es = {
   tplJsonError: (reason: string) => `No se pudo leer el JSON: ${reason}`,
   tplInvalidRegex: (what: string) => `expresión regular inválida (${what})`,
   tplPathRule: "la ruta no puede ser absoluta ni contener '..'",
+  tplElementPathRule: "la ruta del elemento debe incluir {{name}}",
   tplIdRule: "usa minúsculas, números y '-'",
   tplUnknownFrameworks: (ids: string[]) => `frameworks: desconocidos (${ids.join(", ")})`,
   tplExampleName: "Mi arquitectura",
@@ -298,10 +299,44 @@ export const es = {
   // cli
   unknownCommand: (cmd: string) => `Comando desconocido "${cmd}". ¿Querías decir: cabinet new ${cmd}?`,
   helpHint: "Ayuda: cabinet --help",
+  // cabinet add
+  addUsage: "Uso: cabinet add <elemento> <nombre> [--app web|api] [--dry-run]",
+  addNoProject: (file: string) =>
+    `No se encontró ${file} en esta carpeta ni en las superiores. Ejecuta cabinet add dentro de un proyecto generado con cabinet.`,
+  addNoElements: (arch: string) => `La arquitectura ${arch} no tiene elementos para añadir con cabinet add.`,
+  addAppNotMonorepo: "--app solo se usa en un monorepo (elige apps/web o apps/api).",
+  addUnknownElement: (id: string, available: string[]) =>
+    `Elemento desconocido "${id}". Disponibles en este proyecto: ${list(available)}.`,
+  addAmbiguous: (id: string, apps: string[]) =>
+    `"${id}" existe en varias apps (${list(apps)}): indica cuál con --app ${apps.join("|")}.`,
+  addMissingElement: (available: string[]) =>
+    `Indica qué añadir: cabinet add <elemento> <nombre>. Disponibles en este proyecto: ${list(available)}.`,
+  addMissingName: (id: string) => `Indica el nombre: cabinet add ${id} <nombre>.`,
+  addAskElement: "¿Qué quieres añadir?",
+  addAskName: (id: string) => `Nombre del elemento (${id})`,
+  addNameFormat: "usa minúsculas, números y guiones, empezando por letra (kebab-case, p. ej. user-profile).",
+  addNameSegments: (n: number) =>
+    `indica ${n} partes separadas por "/" en kebab-case (p. ej. users/delete-user).`,
+  addExists: (path: string) => `"${path}" ya existe: no se ha modificado nada.`,
+  addCreated: (id: string, name: string, path: string) => `✔ Añadido ${id} "${name}" en ${path}`,
+  addNestWillRegister: (cls: string, file: string) => `Se registrará ${cls} en ${file}.`,
+  addNestRegistered: (cls: string, file: string) => `${cls} registrado en ${file}.`,
+  addNestManual: (cls: string, file: string, importLine: string) =>
+    `No se pudo registrar ${cls} en ${file} automáticamente. Añádelo a mano:\n  ${importLine}\n  @Module({ imports: [${cls}] })`,
+  addNext: (commands: string[]) => `Siguiente paso:\n  ${commands.join("\n  ")}`,
+  archDocAddName: "<nombre>",
+  archDocAddNameNested: "<área>/<nombre>",
+  archDocAddCommand: "Comando",
+  archDocAddWhat: "Qué añade",
+  archDocAddTitle: "Añadir elementos",
+  archDocAdd: "Para añadir nuevos elementos con la estructura de esta arquitectura, ejecuta desde el proyecto:",
+
   help: (b: (s: string) => string) => `
 ${b("Uso")}
   cabinet                         Asistente interactivo
   cabinet new [nombre] [opciones] Crea un proyecto (pregunta lo que falte)
+  cabinet add [elemento] [nombre] Añade una feature, módulo, contexto… al proyecto actual
+                                  con la estructura de su arquitectura (lee su cabinet.json)
   cabinet list [frameworks|archs] Muestra frameworks y arquitecturas compatibles
   cabinet templates [list|path|init <id>|validate <archivo>]
                                   Gestiona plantillas de arquitectura personalizadas
@@ -333,6 +368,11 @@ ${b("Opciones de new")}
       --dry-run              Muestra la estructura sin escribir nada
   -y, --yes                  Sin preguntas: falla si falta alguna opción obligatoria
 
+${b("Opciones de add")}
+      --app <web|api>        Monorepo: app donde se añade (por defecto, la de la carpeta actual)
+      --dry-run              Muestra lo que se añadiría sin escribir nada
+  -y, --yes                  Sin preguntas: falla si falta el elemento o el nombre
+
 ${b("Idioma")}
   Español si el sistema usa cualquier variante de español; inglés en otro caso.
   Para fijarlo: cabinet config set lang es  (o la variable CABINET_LANG=es|en, que tiene prioridad)
@@ -341,6 +381,8 @@ ${b("Ejemplos")}
   cabinet new api --framework node --arch hexagonal --git
   cabinet new shop -f monorepo -a monorepo-basic --web-framework react --web-arch fsd \\
       --api-framework nestjs --api-arch nest-modular --pm pnpm
+  cabinet add feature payments
+  cabinet add module billing --app api
   cabinet list --type backend
 `,
 };

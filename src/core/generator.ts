@@ -73,6 +73,15 @@ function architectureDoc(arch: Architecture, fw: Framework, layers: [string, str
   ].join("\n");
 }
 
+/** Sección "Añadir elementos": qué se puede añadir después con `cabinet add`. */
+function addDocSection(arch: Architecture): string[] {
+  const rows = (arch.elements ?? []).map((e) => {
+    const name = e.segments && e.segments > 1 ? t.archDocAddNameNested : t.archDocAddName;
+    return `| \`cabinet add ${e.id} ${name}\` | ${tr(e.description).replace(/\|/g, "\\|")} |`;
+  });
+  return [`## ${t.archDocAddTitle}`, "", t.archDocAdd, "", `| ${t.archDocAddCommand} | ${t.archDocAddWhat} |`, "| --- | --- |", ...rows, ""];
+}
+
 /** Cómo importar entre capas: con el alias del framework o, si no lo hay, con rutas relativas. */
 function importsSection(fw: Framework, layers: [string, string][], ctx: Context): string[] {
   let body: string;
@@ -119,6 +128,7 @@ function appPlan(registry: Registry, sel: AppSelection, baseCtx: Context, featur
   for (const f of arch.files ?? [])
     files.set(resolveLayerPath(f.path, fw.srcDir), render(f.content, { projectName: ctx.projectName, packageName: ctx.packageName, pm: ctx.pm }));
   let doc = architectureDoc(arch, fw, layers, ctx);
+  if (arch.elements?.length) doc = `${doc.trimEnd()}\n\n${addDocSection(arch).join("\n")}`;
 
   if (withExamples) {
     for (const f of exampleFiles(arch, fw, ctx)) files.set(resolveLayerPath(f.path, fw.srcDir), f.content);
