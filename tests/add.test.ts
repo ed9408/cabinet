@@ -11,6 +11,8 @@ import {
   projectTargets,
   registerNestModule,
   resolveElement,
+  sortImports,
+  unindentScript,
   validateElementName,
   writeAddPlan,
 } from "../src/core/add";
@@ -40,9 +42,9 @@ async function add(root: string, element: string, name: string, opts: { app?: st
 describe("catálogo de elementos", () => {
   const withElements = builtinArchitectures.filter((a) => a.elements?.length);
 
-  test("las arquitecturas por slices tienen elementos", () => {
+  test("todas las arquitecturas internas tienen elementos", () => {
     expect(withElements.map((a) => a.id).sort()).toEqual(
-      ["ddd", "feature-based", "fsd", "monorepo-basic", "monorepo-packages", "next-feature-based", "nest-modular", "nuxt-feature-based", "nuxt-layers", "vertical-slice"].sort(),
+      ["atomic", "clean", "clean-frontend", "ddd", "feature-based", "fsd", "hexagonal", "layered", "next-clean", "monorepo-basic", "monorepo-packages", "next-feature-based", "nest-modular", "nuxt-feature-based", "nuxt-layers", "vertical-slice"].sort(),
     );
   });
 
@@ -58,11 +60,14 @@ describe("catálogo de elementos", () => {
             "/x",
           );
           const where = `${arch.id}/${fw.id}/${element.id}`;
-          expect(plan.path, where).toContain(name);
+          if (element.path) expect(plan.path, where).toMatch(/user-profile|UserProfile|delete-user/);
+          expect(plan.files.length, where).toBeGreaterThan(0);
           for (const f of plan.files) {
-            expect(f.path.startsWith(plan.path), `${where}: ${f.path}`).toBe(true);
+            expect(f.path.startsWith(plan.path ?? fw.srcDir), `${where}: ${f.path}`).toBe(true);
+            expect(f.path, where).toMatch(/user-profile|UserProfile|delete-user/);
             expect(f.content, `${where}: ${f.path}`).not.toContain("{{");
-            expect(f.content, `${where}: ${f.path}`).not.toContain('"@/'); // imports adaptados al framework
+            // Imports adaptados al framework: sin alias, rutas relativas.
+            if (!fw.pathAlias) expect(f.content, `${where}: ${f.path}`).not.toContain('"@/');
           }
           expect(new Set(element.dirs?.map((d) => d.path)).size).toBe(element.dirs?.length ?? 0);
         }
@@ -83,10 +88,49 @@ describe("nombres", () => {
     expect(validateElementName("users/../x", slice)).toBeDefined();
   });
 
+  test("en Vue, los componentes necesitan dos palabras; los nombres no tapan globales", () => {
+    const atom = builtinArchitectures.find((a) => a.id === "atomic")!.elements!.find((e) => e.id === "atom")!;
+    expect(validateElementName("button", atom, "vue")).toContain("base-button");
+    expect(validateElementName("base-button", atom, "vue")).toBeUndefined();
+    expect(validateElementName("button", atom, "react")).toBeUndefined();
+    const resource = builtinArchitectures.find((a) => a.id === "clean")!.elements![0]!;
+    for (const global of ["map", "date", "promise", "event"])
+      expect(validateElementName(global, resource), global).toContain("global");
+    expect(validateElementName("payment", resource)).toBeUndefined();
+    // Las features solo usan el nombre en rutas y textos: "date" es válido.
+    expect(validateElementName("date", feature)).toBeUndefined();
+  });
+
   test("variables derivadas del nombre", () => {
     expect(nameVars("user-profiles", "shop")).toEqual({ name: "user-profiles", Name: "UserProfiles", nameCamel: "userProfiles", projectName: "shop" });
     expect(nameVars("users/delete-user", "shop")).toMatchObject({ name: "users/delete-user", Name: "DeleteUser" });
   });
+});
+
+describe("orden de imports", () => {
+  test("como Biome: paquetes, alias y rutas relativas (las más lejanas antes)", () => {
+    const src = [
+      "// comentario",
+      'import type { A } from "../ports/in/a";',
+      'import type { B } from "../../domain/model/b";',
+      'import { x } from "@/lib/x";',
+      'import { Module } from "@nestjs/common";',
+      "",
+      "export {};",
+    ].join("\n");
+    expect(sortImports(src).split("\n").slice(1, 5)).toEqual([
+      'import { Module } from "@nestjs/common";',
+      'import { x } from "@/lib/x";',
+      'import type { B } from "../../domain/model/b";',
+      'import type { A } from "../ports/in/a";',
+    ]);
+  });
+});
+
+test("con Biome, el <script> de .svelte y .vue va sin sangría", () => {
+  expect(unindentScript('<script lang="ts">\n  let a = 1;\n\n  let b = 2;\n</script>\n\n<div>\n  {a}\n</div>\n')).toBe(
+    '<script lang="ts">\nlet a = 1;\n\nlet b = 2;\n</script>\n\n<div>\n  {a}\n</div>\n',
+  );
 });
 
 describe("registro en AppModule (NestJS)", () => {
@@ -198,13 +242,47 @@ describe("cabinet add en proyectos generados", () => {
     await expect(add(root, "feature", "x", { app: "web" })).rejects.toThrow("monorepo");
   });
 
+  test("recurso en Clean: un archivo por capa, conectado respetando las capas", async () => {
+    const root = await project({ framework: "node", arch: "clean" });
+    const { plan } = await add(root, "resource", "payment");
+    expect(plan.path).toBeUndefined();
+    expect(plan.files.map((f) => f.path).sort()).toEqual([
+      "src/application/use-cases/get-payment.ts",
+      "src/domain/entities/payment.ts",
+      "src/domain/repositories/payment-repository.ts",
+      "src/infrastructure/repositories/in-memory-payment-repository.ts",
+      "src/interfaces/http/controllers/payment.controller.ts",
+    ]);
+    // Node sin framework: rutas relativas con extensión .ts.
+    const useCase = readFileSync(join(root, "src/application/use-cases/get-payment.ts"), "utf8");
+    expect(useCase).toContain('import type { Payment } from "../../domain/entities/payment.ts";');
+    expect(useCase).toContain("export class GetPayment {");
+    await expect(add(root, "resource", "payment")).rejects.toThrow("ya existe");
+  });
+
+  test("Atomic: un componente en el formato de cada framework", async () => {
+    for (const [framework, file, index] of [
+      ["react", "Button.tsx", 'export { Button } from "./Button";'],
+      ["svelte", "Button.svelte", 'export { default as Button } from "./Button.svelte";'],
+    ] as const) {
+      const root = await project({ framework, arch: "atomic" });
+      const { plan } = await add(root, "atom", "button");
+      expect(plan.path).toBe("src/components/atoms/Button");
+      expect(plan.files.map((f) => f.path).sort()).toEqual([`src/components/atoms/Button/${file}`, "src/components/atoms/Button/index.ts"]);
+      expect(readFileSync(join(root, "src/components/atoms/Button/index.ts"), "utf8").trim()).toBe(index);
+    }
+    const vue = await project({ framework: "vue", arch: "atomic" });
+    await expect(add(vue, "atom", "button")).rejects.toThrow("base-button");
+    expect((await add(vue, "molecule", "search-box")).plan.files.map((f) => f.path)).toContain("src/components/molecules/SearchBox/SearchBox.vue");
+  });
+
   test("ARCHITECTURE.md explica qué se puede añadir", async () => {
     const root = await project({ framework: "react", arch: "fsd" });
     const doc = readFileSync(join(root, "ARCHITECTURE.md"), "utf8");
     expect(doc).toContain("## Añadir elementos");
     expect(doc).toContain("`cabinet add feature <nombre>`");
     const layered = readFileSync(join(await project({ framework: "hono", arch: "layered" }), "ARCHITECTURE.md"), "utf8");
-    expect(layered).not.toContain("## Añadir elementos");
+    expect(layered).toContain("`cabinet add resource <nombre>`");
   });
 });
 

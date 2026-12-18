@@ -120,14 +120,24 @@ export interface ElementSpec {
   /** Id del elemento en la línea de comandos (p. ej. "feature"). */
   id: string;
   description: Text;
-  /** Carpeta del elemento, con `{{name}}` (p. ej. "features/{{name}}"). */
-  path: string;
+  /**
+   * Carpeta del elemento, con `{{name}}` (p. ej. "features/{{name}}"); recibe un README. Sin ella, el
+   * elemento reparte sus archivos entre las capas (un recurso en Clean) y sus rutas son las de `tree`.
+   */
+  path?: string;
+  /** Si la carpeta del elemento lleva README (por defecto, sí). */
+  readme?: boolean;
   /** Partes del nombre separadas por "/" (vertical slice: "users/delete-user"). Por defecto, 1. */
   segments?: number;
+  /** Frameworks en los que el nombre necesita al menos dos palabras (componentes de Vue). */
+  multiWord?: string[];
   /** Subcarpetas (relativas a `path`), cada una con un README que explica su responsabilidad. */
   dirs?: DirNode[];
-  /** Archivos (relativos a `path`). Los imports "@/ruta" se adaptan al framework, como en los ejemplos. */
-  files?: { path: string; content: Text }[];
+  /**
+   * Archivos (relativos a `path`). Los imports "@/ruta" se adaptan al framework, como en los ejemplos.
+   * Con `frameworks`, el archivo solo se genera en esos frameworks (un componente .tsx, .vue o .svelte).
+   */
+  files?: { path: string; content: Text; frameworks?: string[] }[];
   /** NestJS: registrar el módulo `{{Name}}Module` (archivo `{{name}}.module.ts` de `path`) en AppModule. */
   nestModule?: boolean;
 }

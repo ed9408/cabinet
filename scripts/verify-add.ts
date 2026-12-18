@@ -1,8 +1,8 @@
 /**
  * Verificación de `cabinet add`: genera proyectos reales (con Biome y con ESLint + Prettier), instala,
  * añade elementos y comprueba que el proyecto sigue pasando lint (sin formatear antes: lo añadido debe
- * venir ya formateado), test, build y check:architecture. Además, en FSD, un import prohibido entre dos
- * features añadidas debe hacer fallar check:architecture. Tarda varios minutos.
+ * venir ya formateado), test, build y check:architecture. Además, en FSD y en Clean, un import prohibido en lo
+ * añadido debe hacer fallar check:architecture. Tarda varios minutos.
  *
  *   bun run scripts/verify-add.ts
  *   ONLY=react,nest bun run scripts/verify-add.ts     # solo esas variantes
@@ -13,6 +13,7 @@ import { join } from "node:path";
 
 const ROOT = mkdtempSync(join(tmpdir(), "cabinet-add-"));
 const CLI = join(import.meta.dir, "../src/cli.ts");
+const hasNode = Bun.spawnSync(["node", "-e", "process.exit(process.versions.bun ? 1 : 0)"]).exitCode === 0;
 const env = { ...process.env, CABINET_HOME: join(ROOT, ".home"), CABINET_LANG: "es", CABINET_NO_UPDATE_CHECK: "1" };
 
 async function run(cmd: string[], cwd: string, timeoutMs = 400_000) {
@@ -34,6 +35,16 @@ const VARIANTS: [string, string[], string[][]][] = [
   ["next", ["-f", "nextjs", "-a", "next-feature-based"], [["feature", "payments"]]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-feature-based"], [["feature", "payments"]]],
   ["nuxt-layers", ["-f", "nuxt", "-a", "nuxt-layers"], [["layer", "billing"]]],
+  ["layered-hono", ["-f", "hono", "-a", "layered", "--pm", "npm"], [["resource", "payment"], ["resource", "user-profile"]]],
+  ["clean-node", ["-f", "node", "-a", "clean", "--pm", "npm"], [["resource", "payment"]]],
+  ["clean-nest", ["-f", "nestjs", "-a", "clean", "--pm", "bun"], [["resource", "payment"]]],
+  ["hexagonal-express", ["-f", "express", "-a", "hexagonal", "--pm", "npm"], [["resource", "payment"]]],
+  ["hexagonal-node", ["-f", "node", "-a", "hexagonal", "--pm", "npm"], [["resource", "payment"]]],
+  ["react-clean", ["-f", "react", "-a", "clean-frontend"], [["resource", "payment"]]],
+  ["next-clean", ["-f", "nextjs", "-a", "next-clean"], [["resource", "payment"]]],
+  ["atomic-react", ["-f", "react", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
+  ["atomic-vue", ["-f", "vue", "-a", "atomic"], [["atom", "base-button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
+  ["atomic-svelte", ["-f", "svelte", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
   [
     "monorepo",
     ["-f", "monorepo", "-a", "monorepo-packages", "--web-framework", "react", "--web-arch", "fsd", "--api-framework", "nestjs", "--api-arch", "nest-modular", "--pm", "bun"],
@@ -70,12 +81,21 @@ for (const [variant, args, elements] of VARIANTS.filter(([v]) => !only || only.i
       for (const [element, name, ...flags] of elements)
         await step(`add ${element}`, ["bun", CLI, "add", element!, name!, ...flags, "-y"], dir);
       await step("lint", ["bun", "run", "lint"], dir);
-      await step("test", ["bun", "run", "test"], dir);
+      if (variant.endsWith("-node") && !hasNode) steps.push("test:omitido (sin Node)");
+      else await step("test", ["bun", "run", "test"], dir);
       await step("build", ["bun", "run", "build"], dir);
       await step("rules", ["bun", "run", "check:architecture"], dir);
       if (variant === "react") {
         // Las reglas cubren lo añadido: una feature no puede importar otra.
         appendFileSync(join(dir, "src/features/orders/index.ts"), 'export * from "@/features/payments";\n');
+        await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
+      }
+      if (variant === "clean-nest") {
+        // El dominio del recurso añadido no puede depender de la infraestructura.
+        appendFileSync(
+          join(dir, "src/domain/entities/payment.ts"),
+          'export { InMemoryPaymentRepository } from "../../infrastructure/repositories/in-memory-payment-repository";\n',
+        );
         await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
       }
     }

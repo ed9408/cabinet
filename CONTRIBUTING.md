@@ -164,12 +164,17 @@ y venir ya formateado como lo dejan Biome y Prettier (ancho 100), para que `lint
 En NestJS, `registerNestModule()` añade el módulo a `AppModule` editando el texto; si no reconoce el
 archivo, crea el módulo igualmente y explica cómo registrarlo a mano.
 
+Los imports entre archivos se escriben como `@/ruta` y se adaptan al framework; al convertirse en
+rutas relativas (Node sin framework, NestJS) se reordenan como lo haría Biome (`sortImports()`). Los
+recursos de las arquitecturas por capas siguen las reglas de los ejemplos: `import type` para los
+tipos y nada de parámetros-propiedad, porque Node ejecuta el TypeScript sin compilar.
+
 `tests/add.test.ts` recorre cada elemento en cada framework compatible. La verificación completa
-genera 20 proyectos, añade elementos y ejecuta lint (sin formatear antes), test, build y reglas; en
-FSD comprueba además que una feature añadida que importa otra hace fallar `check:architecture`:
+genera 40 proyectos, añade elementos y ejecuta lint (sin formatear antes), test, build y reglas; en
+FSD y en Clean comprueba además que un import prohibido en lo añadido hace fallar `check:architecture`:
 
 ```bash
-bun run scripts/verify-add.ts                 # 20 proyectos (varios minutos)
+bun run scripts/verify-add.ts                 # 40 proyectos (unos 20 minutos)
 ONLY=react,nest bun run scripts/verify-add.ts
 ```
 

@@ -70,7 +70,7 @@ export async function addCommand(registry: Registry, args: string[], flags: AddF
   if (!name) {
     if (!interactive) throw new CabinetError(t.addMissingName(choice.element.id));
     name = await askText(t.addAskName(choice.element.id), choice.element.segments === 2 ? "users/delete-user" : "payments", (v) =>
-      validateElementName(v, choice.element),
+      validateElementName(v, choice.element, choice.target.fw.id),
     );
   }
 
@@ -79,12 +79,12 @@ export async function addCommand(registry: Registry, args: string[], flags: AddF
   if (flags["dry-run"]) {
     console.log(tree);
     if (plan.nest) console.log(pc.dim(t.addNestWillRegister(plan.nest.className, plan.nest.file)));
-    console.log(pc.dim(`\n${t.dryRunSummary(plan.files.length, plan.dirs.length)}`));
+    console.log(pc.dim(`\n${t.addDryRunSummary(plan.files.length)}`));
     return;
   }
 
   const result = await writeAddPlan(plan, project.root);
-  const lines = [t.addCreated(choice.element.id, name, plan.path), tree];
+  const lines = [plan.path ? t.addCreated(choice.element.id, name, plan.path) : t.addCreatedIn(choice.element.id, name), tree];
   if (plan.nest)
     lines.push(
       result.nestRegistered

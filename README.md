@@ -317,13 +317,25 @@ También se avisa de las dependencias circulares.
 ## Añadir elementos a un proyecto
 
 Dentro de un proyecto generado con cabinet, `cabinet add` crea un elemento nuevo con la estructura
-de su arquitectura: las carpetas, con un `README.md` en cada una, y su API pública (`index.ts`). Lee
-la arquitectura del `cabinet.json` del proyecto, que busca en la carpeta actual y en las superiores.
+de su arquitectura. Lee la arquitectura del `cabinet.json` del proyecto, que busca en la carpeta
+actual y en las superiores.
+
+- En las arquitecturas por slices (FSD, feature-based, DDD…), crea las carpetas del slice, con un
+  `README.md` en cada una, y su API pública (`index.ts`).
+- En las arquitecturas por capas (Capas/MVC, Clean, Hexagonal), `resource` crea un archivo por capa
+  con un esqueleto tipado, sin lógica de negocio: entidad, contrato del repositorio, caso de uso o
+  servicio, repositorio en memoria y controlador, ya conectados entre sí respetando las capas. Las
+  rutas HTTP y la composición (`config/` o `di/`) se conectan a mano; el comentario de cada archivo
+  explica cómo.
+- En Atomic Design, crea un componente en el formato del framework (`.tsx`, `.vue` o `.svelte`) con
+  su `index.ts`.
 
 ```bash
 cabinet add feature payments          # FSD: src/features/payments/{ui,model,api} + index.ts
 cabinet add module billing            # NestJS: módulo, controlador y servicio, registrado en AppModule
 cabinet add slice orders/create-order # Vertical slice: src/features/orders/create-order
+cabinet add resource payment          # Clean: entidad, repositorio, caso de uso, controlador…
+cabinet add atom button               # Atomic (React): src/components/atoms/Button/Button.tsx
 cabinet add                           # asistente: elige qué añadir y el nombre
 cabinet add feature payments --dry-run
 ```
@@ -335,15 +347,16 @@ cabinet add feature payments --dry-run
 | Domain-Driven Design | `context` (con sus capas de dominio, aplicación, infraestructura y presentación) |
 | Vertical Slice | `slice` (nombre `<área>/<slice>`) |
 | Monolito modular (NestJS) | `module` |
+| Capas/MVC, Clean, Hexagonal, Clean (frontend), Clean (Next.js) | `resource` |
+| Atomic Design | `atom`, `molecule`, `organism`, `template` (en Vue, con nombre de dos palabras: `base-button`) |
 | Nuxt Layers | `layer` (con su `nuxt.config.ts`) |
 | Monorepo | `package` (en `packages/`, con su `package.json`) |
 
-- El nombre va en kebab-case (`user-profile`); en NestJS, las clases se nombran a partir de él (`UserProfileModule`).
+- El nombre va en kebab-case (`user-profile`); las clases, interfaces y componentes se nombran a partir de él (`UserProfile`, `UserProfileModule`). No puede coincidir con un global de JavaScript (`map`, `date`…).
 - Si el elemento ya existe, no se modifica nada.
 - En un monorepo, cabinet añade el elemento en la app que lo tenga; si lo tienen las dos, usa la de la carpeta actual o la que indiques con `--app web|api`.
 - Lo añadido cumple las [reglas de dependencias](#reglas-de-dependencias), que también se aplican a él: `check:architecture` detectará, por ejemplo, que una feature nueva importe otra.
 - El `ARCHITECTURE.md` de cada proyecto lista los elementos disponibles. Las [plantillas personalizadas](#plantillas-personalizadas) pueden definir los suyos.
-- Arquitecturas por capas horizontales (Capas/MVC, Clean, Hexagonal, Atomic): llegarán en una próxima versión.
 
 ## Reproducir un proyecto
 
@@ -435,7 +448,7 @@ cabinet templates path                          # muestra la carpeta de plantill
 | `frameworks` | No | Limita la plantilla a estos frameworks. Sin él, aplica a todos los de `appliesTo`. |
 | `tree` | Sí | Carpetas (capas) con su descripción; cada una recibe un `README.md`. |
 | `files` | No | Archivos extra. En `content` puedes usar `{{projectName}}` y `{{packageName}}`. |
-| `elements` | No | Elementos para [`cabinet add`](#añadir-elementos-a-un-proyecto): `{ "id", "description", "path", "dirs"?, "files"?, "segments"? }`. `path` debe incluir `{{name}}` (p. ej. `"modules/{{name}}"`); `dirs` son subcarpetas con su descripción y `files`, archivos con contenido. En rutas y contenidos puedes usar `{{name}}`, `{{Name}}`, `{{nameCamel}}` y `{{projectName}}`. `segments: 2` pide nombres `<área>/<nombre>`. |
+| `elements` | No | Elementos para [`cabinet add`](#añadir-elementos-a-un-proyecto): `{ "id", "description", "path", "dirs"?, "files"?, "segments"? }`. `path` debe incluir `{{name}}` (p. ej. `"modules/{{name}}"`); `dirs` son subcarpetas con su descripción y `files`, archivos con contenido. En rutas y contenidos puedes usar `{{name}}`, `{{Name}}`, `{{nameCamel}}` y `{{projectName}}`. `segments: 2` pide nombres `<área>/<nombre>`. Sin `path`, los archivos se reparten por las capas (como `resource`); con `"frameworks": [...]` en un archivo, solo se genera en esos frameworks. |
 | `rules` | No | [Reglas de dependencias](#reglas-de-dependencias): `{ "name", "description", "from", "to", "toNot"? }`. `from`/`to` son expresiones regulares relativas a la carpeta de código (`~/` = raíz); en `to`, `$1`… son los grupos de `from`. |
 
 - Las rutas son relativas a la carpeta de código del framework (`src`, o `app` en Nuxt). Si empiezan por `~/`, son relativas a la raíz del proyecto. No se permiten rutas absolutas ni `..`.

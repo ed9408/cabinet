@@ -317,6 +317,11 @@ export const es = {
   addNameFormat: "usa minúsculas, números y guiones, empezando por letra (kebab-case, p. ej. user-profile).",
   addNameSegments: (n: number) =>
     `indica ${n} partes separadas por "/" en kebab-case (p. ej. users/delete-user).`,
+  addNameMultiWord: (name: string) =>
+    `en Vue los componentes llevan al menos dos palabras (guía de estilo de Vue, regla vue/multi-word-component-names): p. ej. base-${name}.`,
+  addNameGlobal: (name: string) => `"${name}" coincide con un global de JavaScript; usa otro nombre (p. ej. app-${name.toLowerCase()}).`,
+  addCreatedIn: (id: string, name: string) => `✔ Añadido ${id} "${name}"`,
+  addDryRunSummary: (files: number) => `${files} archivos (simulación: no se escribió nada).`,
   addExists: (path: string) => `"${path}" ya existe: no se ha modificado nada.`,
   addCreated: (id: string, name: string, path: string) => `✔ Añadido ${id} "${name}" en ${path}`,
   addNestWillRegister: (cls: string, file: string) => `Se registrará ${cls} en ${file}.`,

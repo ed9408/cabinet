@@ -286,6 +286,11 @@ export const en: typeof es = {
   addAskName: (id) => `Element name (${id})`,
   addNameFormat: "use lowercase letters, numbers and hyphens, starting with a letter (kebab-case, e.g. user-profile).",
   addNameSegments: (n) => `give ${n} kebab-case parts separated by "/" (e.g. users/delete-user).`,
+  addNameMultiWord: (name) =>
+    `Vue components need at least two words (Vue style guide, vue/multi-word-component-names rule): e.g. base-${name}.`,
+  addNameGlobal: (name) => `"${name}" matches a JavaScript global; use another name (e.g. app-${name.toLowerCase()}).`,
+  addCreatedIn: (id, name) => `✔ Added ${id} "${name}"`,
+  addDryRunSummary: (files) => `${files} files (dry run: nothing was written).`,
   addExists: (path) => `"${path}" already exists: nothing was changed.`,
   addCreated: (id, name, path) => `✔ Added ${id} "${name}" in ${path}`,
   addNestWillRegister: (cls, file) => `${cls} will be registered in ${file}.`,

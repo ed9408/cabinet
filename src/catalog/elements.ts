@@ -75,6 +75,347 @@ const workspacePackage: ElementSpec = {
   ],
 };
 
+// ── Recursos de las arquitecturas por capas (esqueleto tipado, sin lógica ni rutas HTTP) ──────
+
+/** Archivo con un comentario inicial traducido y el mismo código en los dos idiomas. */
+const code = (path: string, es: string, en: string, body: string) => {
+  const src = dedent(body);
+  return { path, content: { es: `// ${es}\n${src}`, en: `// ${en}\n${src}` } };
+};
+/** Archivo solo de código (sin comentario). */
+const plain = (path: string, body: string) => ({ path, content: dedent(body) });
+
+const entity = (path: string) =>
+  plain(path, `
+    export interface {{Name}} {
+      id: string;
+    }
+  `);
+
+/** Contrato del repositorio (en el dominio, o puerto de salida en Hexagonal). */
+const repositoryContract = (path: string, entityImport: string, withSave = true) =>
+  plain(path, `
+    import type { {{Name}} } from "${entityImport}";
+
+    export interface {{Name}}Repository {
+      findById(id: string): Promise<{{Name}} | undefined>;${withSave ? `
+      save(item: {{Name}}): Promise<void>;` : ""}
+    }
+  `);
+
+/** Implementación en memoria del repositorio (sustitúyela por la base de datos). */
+const inMemoryRepository = (path: string, entityImport: string, contractImport: string) =>
+  code(
+    path,
+    "Implementación en memoria: sustitúyela por la de tu base de datos.",
+    "In-memory implementation: replace it with your database's.",
+    `
+    import type { {{Name}} } from "${entityImport}";
+    import type { {{Name}}Repository } from "${contractImport}";
+
+    export class InMemory{{Name}}Repository implements {{Name}}Repository {
+      private readonly items = new Map<string, {{Name}}>();
+
+      async findById(id: string): Promise<{{Name}} | undefined> {
+        return this.items.get(id);
+      }
+
+      async save(item: {{Name}}): Promise<void> {
+        this.items.set(item.id, item);
+      }
+    }
+  `,
+  );
+
+/** Caso de uso "obtener por id", que recibe el repositorio por constructor. */
+const getUseCase = (path: string, entityImport: string, contractImport: string, es: string, en: string) =>
+  code(
+    path,
+    es,
+    en,
+    `
+    import type { {{Name}} } from "${entityImport}";
+    import type { {{Name}}Repository } from "${contractImport}";
+
+    export class Get{{Name}} {
+      private readonly repository: {{Name}}Repository;
+
+      constructor(repository: {{Name}}Repository) {
+        this.repository = repository;
+      }
+
+      execute(id: string): Promise<{{Name}} | undefined> {
+        return this.repository.findById(id);
+      }
+    }
+  `,
+  );
+
+const resource = (description: Text, files: ElementSpec["files"]): ElementSpec => ({ id: "resource", description, files });
+
+const layeredResource = resource(
+  {
+    es: "Recurso repartido por las capas: modelo, repositorio en memoria, servicio y controlador.",
+    en: "Resource spread across the layers: model, in-memory repository, service and controller.",
+  },
+  [
+    entity("models/{{name}}.ts"),
+    code(
+      "repositories/{{name}}.repository.ts",
+      "Repositorio en memoria: sustitúyelo por el acceso a tu base de datos.",
+      "In-memory repository: replace it with access to your database.",
+      `
+      import type { {{Name}} } from "@/models/{{name}}";
+
+      const items = new Map<string, {{Name}}>();
+
+      export const {{nameCamel}}Repository = {
+        async findById(id: string): Promise<{{Name}} | undefined> {
+          return items.get(id);
+        },
+        async save(item: {{Name}}): Promise<void> {
+          items.set(item.id, item);
+        },
+      };
+    `,
+    ),
+    plain("services/{{name}}.service.ts", `
+      import type { {{Name}} } from "@/models/{{name}}";
+      import { {{nameCamel}}Repository } from "@/repositories/{{name}}.repository";
+
+      export async function get{{Name}}(id: string): Promise<{{Name}} | undefined> {
+        return {{nameCamel}}Repository.findById(id);
+      }
+    `),
+    code(
+      "controllers/{{name}}.controller.ts",
+      "Conecta estos handlers con las rutas de tu framework (en routes/).",
+      "Wire these handlers to your framework's routes (in routes/).",
+      `
+      import { get{{Name}} } from "@/services/{{name}}.service";
+
+      export const {{nameCamel}}Controller = {
+        async getById(id: string) {
+          return (await get{{Name}}(id)) ?? null;
+        },
+      };
+    `,
+    ),
+  ],
+);
+
+const cleanResource = resource(
+  {
+    es: "Recurso repartido por las capas: entidad, contrato del repositorio, caso de uso, repositorio en memoria y controlador.",
+    en: "Resource spread across the layers: entity, repository contract, use case, in-memory repository and controller.",
+  },
+  [
+    entity("domain/entities/{{name}}.ts"),
+    repositoryContract("domain/repositories/{{name}}-repository.ts", "@/domain/entities/{{name}}"),
+    getUseCase(
+      "application/use-cases/get-{{name}}.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+      "Caso de uso: depende del contrato del dominio, nunca de la infraestructura.",
+      "Use case: depends on the domain contract, never on the infrastructure.",
+    ),
+    inMemoryRepository(
+      "infrastructure/repositories/in-memory-{{name}}-repository.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+    ),
+    code(
+      "interfaces/http/controllers/{{name}}.controller.ts",
+      "Créalo en config/ (composition root) con new {{Name}}Controller(new Get{{Name}}(new InMemory{{Name}}Repository())) y conecta getById a tus rutas.",
+      "Create it in config/ (composition root) with new {{Name}}Controller(new Get{{Name}}(new InMemory{{Name}}Repository())) and wire getById to your routes.",
+      `
+      import type { Get{{Name}} } from "@/application/use-cases/get-{{name}}";
+
+      export class {{Name}}Controller {
+        private readonly get{{Name}}: Get{{Name}};
+
+        constructor(get{{Name}}: Get{{Name}}) {
+          this.get{{Name}} = get{{Name}};
+        }
+
+        async getById(id: string) {
+          return (await this.get{{Name}}.execute(id)) ?? null;
+        }
+      }
+    `,
+    ),
+  ],
+);
+
+const hexagonalResource = resource(
+  {
+    es: "Recurso repartido por el hexágono: modelo, puertos de entrada y salida, servicio, adaptador de persistencia en memoria y adaptador HTTP.",
+    en: "Resource spread across the hexagon: model, inbound and outbound ports, service, in-memory persistence adapter and HTTP adapter.",
+  },
+  [
+    entity("domain/model/{{name}}.ts"),
+    plain("application/ports/in/get-{{name}}-use-case.ts", `
+      import type { {{Name}} } from "@/domain/model/{{name}}";
+
+      export interface Get{{Name}}UseCase {
+        get{{Name}}(id: string): Promise<{{Name}} | undefined>;
+      }
+    `),
+    repositoryContract("application/ports/out/{{name}}-repository.ts", "@/domain/model/{{name}}"),
+    code(
+      "application/services/{{name}}-service.ts",
+      "Implementa los puertos de entrada usando solo puertos de salida.",
+      "Implements the inbound ports using only outbound ports.",
+      `
+      import type { Get{{Name}}UseCase } from "@/application/ports/in/get-{{name}}-use-case";
+      import type { {{Name}}Repository } from "@/application/ports/out/{{name}}-repository";
+      import type { {{Name}} } from "@/domain/model/{{name}}";
+
+      export class {{Name}}Service implements Get{{Name}}UseCase {
+        private readonly repository: {{Name}}Repository;
+
+        constructor(repository: {{Name}}Repository) {
+          this.repository = repository;
+        }
+
+        get{{Name}}(id: string): Promise<{{Name}} | undefined> {
+          return this.repository.findById(id);
+        }
+      }
+    `,
+    ),
+    inMemoryRepository(
+      "adapters/out/persistence/in-memory-{{name}}-repository.ts",
+      "@/domain/model/{{name}}",
+      "@/application/ports/out/{{name}}-repository",
+    ),
+    code(
+      "adapters/in/http/{{name}}.http.ts",
+      "Adaptador de entrada: créalo en config/ con new {{Name}}HttpAdapter(new {{Name}}Service(new InMemory{{Name}}Repository())) y conecta getById a tus rutas.",
+      "Inbound adapter: create it in config/ with new {{Name}}HttpAdapter(new {{Name}}Service(new InMemory{{Name}}Repository())) and wire getById to your routes.",
+      `
+      import type { Get{{Name}}UseCase } from "@/application/ports/in/get-{{name}}-use-case";
+
+      export class {{Name}}HttpAdapter {
+        private readonly useCase: Get{{Name}}UseCase;
+
+        constructor(useCase: Get{{Name}}UseCase) {
+          this.useCase = useCase;
+        }
+
+        async getById(id: string) {
+          return (await this.useCase.get{{Name}}(id)) ?? null;
+        }
+      }
+    `,
+    ),
+  ],
+);
+
+const cleanFrontendResource = resource(
+  {
+    es: "Recurso repartido por las capas: entidad, contrato del repositorio, caso de uso y repositorio HTTP.",
+    en: "Resource spread across the layers: entity, repository contract, use case and HTTP repository.",
+  },
+  [
+    entity("domain/entities/{{name}}.ts"),
+    repositoryContract("domain/repositories/{{name}}-repository.ts", "@/domain/entities/{{name}}", false),
+    getUseCase(
+      "application/use-cases/get-{{name}}.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+      "Caso de uso: créalo en di/ con new Get{{Name}}(new Http{{Name}}Repository()) y úsalo desde presentation/.",
+      "Use case: create it in di/ with new Get{{Name}}(new Http{{Name}}Repository()) and use it from presentation/.",
+    ),
+    code(
+      "infrastructure/api/http-{{name}}-repository.ts",
+      "Ajusta la URL a tu API.",
+      "Adjust the URL to your API.",
+      `
+      import type { {{Name}} } from "@/domain/entities/{{name}}";
+      import type { {{Name}}Repository } from "@/domain/repositories/{{name}}-repository";
+
+      export class Http{{Name}}Repository implements {{Name}}Repository {
+        async findById(id: string): Promise<{{Name}} | undefined> {
+          const response = await fetch(\`/api/{{name}}/\${encodeURIComponent(id)}\`);
+          return response.ok ? ((await response.json()) as {{Name}}) : undefined;
+        }
+      }
+    `,
+    ),
+  ],
+);
+
+const nextCleanResource = resource(
+  {
+    es: "Recurso repartido por las capas: entidad, contrato del repositorio, caso de uso y repositorio en memoria.",
+    en: "Resource spread across the layers: entity, repository contract, use case and in-memory repository.",
+  },
+  [
+    entity("domain/entities/{{name}}.ts"),
+    repositoryContract("domain/repositories/{{name}}-repository.ts", "@/domain/entities/{{name}}"),
+    getUseCase(
+      "application/use-cases/get-{{name}}.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+      "Caso de uso: créalo en di/ con new Get{{Name}}(new InMemory{{Name}}Repository()) y úsalo desde app/.",
+      "Use case: create it in di/ with new Get{{Name}}(new InMemory{{Name}}Repository()) and use it from app/.",
+    ),
+    inMemoryRepository(
+      "infrastructure/repositories/in-memory-{{name}}-repository.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+    ),
+  ],
+);
+
+// ── Atomic Design: un componente del framework por nivel ──────────────────────
+
+const component = (level: string, es: string, en: string): ElementSpec => ({
+  id: level,
+  description: { es, en },
+  path: `components/${level}s/{{Name}}`,
+  readme: false,
+  multiWord: ["vue"],
+  files: [
+    plain("{{Name}}.tsx", `
+      import type { ReactNode } from "react";
+
+      interface {{Name}}Props {
+        children?: ReactNode;
+      }
+
+      export function {{Name}}({ children }: {{Name}}Props) {
+        return <div className="{{name}}">{children}</div>;
+      }
+    `),
+    plain("{{Name}}.vue", `
+      <template>
+        <div class="{{name}}">
+          <slot />
+        </div>
+      </template>
+    `),
+    plain("{{Name}}.svelte", `
+      <script lang="ts">
+        import type { Snippet } from "svelte";
+
+        let { children }: { children?: Snippet } = $props();
+      </script>
+
+      <div class="{{name}}">
+        {@render children?.()}
+      </div>
+    `),
+    { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react"] },
+    { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.vue";\n', frameworks: ["vue"] },
+    { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.svelte";\n', frameworks: ["svelte"] },
+  ].map((f) => {
+    const ext = f.path.match(/\.(tsx|vue|svelte)$/)?.[1];
+    return ext ? { ...f, frameworks: [{ tsx: "react", vue: "vue", svelte: "svelte" }[ext]!] } : f;
+  }),
+});
+
 export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
   // ── Frontend ──────────────────────────────────────────────────────────────
   fsd: [
@@ -110,6 +451,13 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
       files: [sliceApi],
     },
   ],
+  atomic: [
+    component("atom", "Átomo: componente mínimo (botón, input, icono).", "Atom: smallest component (button, input, icon)."),
+    component("molecule", "Molécula: combinación simple de átomos.", "Molecule: simple combination of atoms."),
+    component("organism", "Organismo: sección compleja de moléculas y átomos.", "Organism: complex section of molecules and atoms."),
+    component("template", "Plantilla: esqueleto de página sin datos reales.", "Template: page skeleton without real data."),
+  ],
+  "clean-frontend": [cleanFrontendResource],
   "feature-based": [
     feature({ es: "Funcionalidad de negocio en `features/`.", en: "Business feature in `features/`." }, [
       components,
@@ -120,6 +468,9 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
   ],
 
   // ── Backend ───────────────────────────────────────────────────────────────
+  layered: [layeredResource],
+  clean: [cleanResource],
+  hexagonal: [hexagonalResource],
   ddd: [
     {
       id: "context",
@@ -193,11 +544,11 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
 
           @Controller("{{name}}")
           export class {{Name}}Controller {
-            constructor(private readonly {{nameCamel}}: {{Name}}Service) {}
+            constructor(private readonly {{nameCamel}}Service: {{Name}}Service) {}
 
             @Get()
             findAll() {
-              return this.{{nameCamel}}.findAll();
+              return this.{{nameCamel}}Service.findAll();
             }
           }
         `),
@@ -221,6 +572,7 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
       dir("queries", "Lecturas de datos de la feature (usadas desde Server Components).", "Data reads of the feature (used from Server Components)."),
     ]),
   ],
+  "next-clean": [nextCleanResource],
   "nuxt-feature-based": [
     feature({ es: "Funcionalidad de negocio en `app/features/`.", en: "Business feature in `app/features/`." }, [
       components,

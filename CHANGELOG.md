@@ -12,6 +12,12 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   estructura de su arquitectura (carpetas con README y API pública). En NestJS crea el módulo, el
   controlador y el servicio, y lo registra en `AppModule`. Lee la arquitectura de `cabinet.json`; en
   un monorepo elige la app (`--app web|api`). Con asistente, `--dry-run` y autocompletado.
+- `cabinet add resource <nombre>` en las arquitecturas por capas (Capas/MVC, Clean, Hexagonal,
+  Clean frontend y Clean de Next.js): un archivo por capa con un esqueleto tipado (entidad, contrato
+  del repositorio, caso de uso o servicio, repositorio en memoria y controlador), ya conectado
+  respetando las capas.
+- `cabinet add atom|molecule|organism|template <nombre>` en Atomic Design: un componente de React,
+  Vue o Svelte con su `index.ts`.
 - El `ARCHITECTURE.md` generado lista los elementos que se pueden añadir.
 - Las plantillas personalizadas pueden definir sus propios elementos (`elements`).
 
