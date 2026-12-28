@@ -33,6 +33,8 @@ export const en: typeof es = {
     `[ARCHITECTURE.md](./ARCHITECTURE.md) and each layer has its own README.`,
   readmeUsage: "Usage",
   serverListening: "Server running at",
+  sveltekitAdapterHint: "adapter-auto detects the deployment platform; switch to adapter-node, adapter-static… if you deploy elsewhere (https://svelte.dev/docs/kit/adapters)",
+  sveltekitLibIndex: "Shared app code. Import it with the #lib alias (e.g. \"#lib/domain/user.js\").",
   sharedComment: "Types and utilities shared between apps/web and apps/api.",
   httpsHint: "For HTTPS",
   wrapperTypeDoc:

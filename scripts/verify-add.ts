@@ -1,7 +1,7 @@
 /**
  * Verificación de `cabinet add`: genera proyectos reales (con Biome y con ESLint + Prettier), instala,
  * añade elementos y comprueba que el proyecto sigue pasando lint (sin formatear antes: lo añadido debe
- * venir ya formateado), test, build y check:architecture. Además, en FSD y en Clean, un import prohibido en lo
+ * venir ya formateado), test, build y check:architecture. Además, en FSD, Clean y SvelteKit, un import prohibido en lo
  * añadido debe hacer fallar check:architecture. Tarda varios minutos.
  *
  *   bun run scripts/verify-add.ts
@@ -37,6 +37,8 @@ const VARIANTS: [string, string[], string[][]][] = [
   ["nest", ["-f", "nestjs", "-a", "nest-modular", "--pm", "bun"], [["module", "billing"], ["module", "user-profiles"]]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"], [["feature", "payments"]]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-feature-based"], [["feature", "payments"]]],
+  ["sveltekit", ["-f", "sveltekit", "-a", "sveltekit-feature-based"], [["feature", "payments"], ["feature", "orders"]]],
+  ["sveltekit-clean", ["-f", "sveltekit", "-a", "sveltekit-clean"], [["resource", "payment"]]],
   ["nuxt-layers", ["-f", "nuxt", "-a", "nuxt-layers"], [["layer", "billing"]]],
   ["layered-hono", ["-f", "hono", "-a", "layered", "--pm", "npm"], [["resource", "payment"], ["resource", "user-profile"]]],
   ["clean-node", ["-f", "node", "-a", "clean", "--pm", "npm"], [["resource", "payment"]]],
@@ -95,6 +97,11 @@ for (const [variant, args, elements] of VARIANTS.filter(([v]) => !only || only.i
       if (variant === "react") {
         // Las reglas cubren lo añadido: una feature no puede importar otra.
         appendFileSync(join(dir, "src/features/orders/index.ts"), 'export * from "@/features/payments";\n');
+        await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
+      }
+      if (variant === "sveltekit") {
+        // Con el alias #lib/…js de SvelteKit 3, dependency-cruiser también ve las dependencias.
+        appendFileSync(join(dir, "src/lib/features/orders/index.ts"), 'export * from "#lib/features/payments/index.js";\n');
         await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
       }
       if (variant === "clean-nest") {

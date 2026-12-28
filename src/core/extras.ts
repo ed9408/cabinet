@@ -17,7 +17,9 @@ type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "next" | "nuxt"
 const flavor = (fw: Framework): Flavor =>
   fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla"
     ? fw.id
-    : fw.id === "nextjs"
+    : fw.id === "sveltekit"
+      ? "svelte"
+      : fw.id === "nextjs"
       ? "next"
       : fw.id === "nuxt"
         ? "nuxt"
@@ -26,7 +28,9 @@ const flavor = (fw: Framework): Flavor =>
           ? "vanilla"
           : "node";
 
-const IGNORED = ["dist", ".next", ".nuxt", ".output", "coverage", "next-env.d.ts"];
+const IGNORED = ["dist", ".next", ".nuxt", ".output", ".svelte-kit", "coverage", "next-env.d.ts"];
+/** Carpetas generadas que solo existen en un framework: SvelteKit escribe en build/ con adapter-node o adapter-static. */
+const ignored = (fw: Framework) => [...IGNORED, ...(fw.id === "sveltekit" ? ["build"] : [])];
 
 // ── Linter y formateador ────────────────────────────────────────────────────
 
@@ -38,7 +42,7 @@ function biome(fw: Framework): Addition {
         path: "biome.json",
         content: json({
           $schema: "https://biomejs.dev/schemas/2.6.11/schema.json",
-          files: { includes: ["**", ...IGNORED.map((d) => `!**/${d}`)] },
+          files: { includes: ["**", ...ignored(fw).map((d) => `!**/${d}`)] },
           formatter: { indentStyle: "space", lineWidth: 100 },
           linter: { rules: { recommended: true } },
           assist: { actions: { source: { organizeImports: "on" } } },
@@ -66,8 +70,8 @@ function biome(fw: Framework): Addition {
   };
 }
 
-function eslintConfig(kind: Flavor): string {
-  const ignores = `globalIgnores(${JSON.stringify(IGNORED)})`;
+function eslintConfig(kind: Flavor, skip: string[]): string {
+  const ignores = `globalIgnores(${JSON.stringify(skip)})`;
   if (kind === "next")
     return dedent(`
       import { defineConfig, globalIgnores } from "eslint/config";
@@ -83,7 +87,7 @@ function eslintConfig(kind: Flavor): string {
       import prettier from "eslint-config-prettier/flat";
 
       export default createConfigForNuxt({ features: { typescript: true } }).append(
-        { ignores: ${JSON.stringify(IGNORED)} },
+        { ignores: ${JSON.stringify(skip)} },
         prettier,
       );
     `);
@@ -150,7 +154,7 @@ function eslintPrettier(fw: Framework): Addition {
   };
   return {
     files: [
-      { path: "eslint.config.mjs", content: eslintConfig(kind) },
+      { path: "eslint.config.mjs", content: eslintConfig(kind, ignored(fw)) },
       {
         path: ".prettierrc.json",
         content: json({
@@ -161,7 +165,7 @@ function eslintPrettier(fw: Framework): Addition {
           }),
         }),
       },
-      { path: ".prettierignore", content: [...IGNORED, "bun.lock", "pnpm-lock.yaml", "package-lock.json"].join("\n") + "\n" },
+      { path: ".prettierignore", content: [...ignored(fw), "bun.lock", "pnpm-lock.yaml", "package-lock.json"].join("\n") + "\n" },
     ],
     scripts: { lint: "eslint . && prettier --check .", format: "prettier --write ." },
     devDependencies,
@@ -341,7 +345,7 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
     case "vitest": {
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
       // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
-      const viteProject = ["react", "vue", "svelte", "solid", "vanilla"].includes(fw.id);
+      const viteProject = ["react", "vue", "svelte", "solid", "vanilla", "sveltekit"].includes(fw.id);
       if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
         files.push({
           path: "vitest.config.ts",

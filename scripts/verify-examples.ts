@@ -70,6 +70,11 @@ if (!process.env.ONLY) await project("next-fb", ["-f", "nextjs", "-a", "next-fea
 if (!process.env.ONLY) await project("next-clean", ["-f", "nextjs", "-a", "next-clean"], { serve: nextServe });
 if (!process.env.ONLY) await project("nuxt-fb", ["-f", "nuxt", "-a", "nuxt-feature-based"], { serve: nuxtServe });
 if (!process.env.ONLY) await project("nuxt-layers", ["-f", "nuxt", "-a", "nuxt-layers"], { serve: nuxtServe });
+// SvelteKit con adapter-auto: vite preview sirve el build (páginas y endpoints +server.ts).
+const svelteKitServe = (dir: string, p: number) => serve(dir, ["bun", "x", "vite", "preview", "--port", String(p), "--strictPort"], p, "/api/users");
+const fullstack = (id: string) => !process.env.ONLY || ONLY.includes(id);
+if (fullstack("sveltekit")) await project("sveltekit-fb", ["-f", "sveltekit", "-a", "sveltekit-feature-based"], { serve: svelteKitServe });
+if (fullstack("sveltekit")) await project("sveltekit-clean", ["-f", "sveltekit", "-a", "sveltekit-clean"], { serve: svelteKitServe });
 const bad = results.filter((r) => !(r.gen && r.build && r.rules && (!r.http || r.http.startsWith("OK"))));
 console.log(`\nRESUMEN: ${results.length - bad.length}/${results.length} correctos${bad.length ? " · fallan: " + bad.map((r) => r.id).join(", ") : ""}`);
 console.log(`Proyectos en ${ROOT}`);

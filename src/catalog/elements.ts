@@ -369,6 +369,29 @@ const nextCleanResource = resource(
   ],
 );
 
+const sveltekitCleanResource = resource(
+  {
+    es: "Recurso repartido por las capas: entidad, contrato del repositorio, caso de uso y repositorio en memoria (en `server/`).",
+    en: "Resource spread across the layers: entity, repository contract, use case and in-memory repository (in `server/`).",
+  },
+  [
+    entity("domain/entities/{{name}}.ts"),
+    repositoryContract("domain/repositories/{{name}}-repository.ts", "@/domain/entities/{{name}}"),
+    getUseCase(
+      "application/use-cases/get-{{name}}.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+      "Caso de uso: créalo en server/di/ con new Get{{Name}}(new InMemory{{Name}}Repository()) y úsalo desde src/routes.",
+      "Use case: create it in server/di/ with new Get{{Name}}(new InMemory{{Name}}Repository()) and use it from src/routes.",
+    ),
+    inMemoryRepository(
+      "server/infrastructure/repositories/in-memory-{{name}}-repository.ts",
+      "@/domain/entities/{{name}}",
+      "@/domain/repositories/{{name}}-repository",
+    ),
+  ],
+);
+
 // ── Atomic Design: un componente del framework por nivel ──────────────────────
 
 const component = (level: string, es: string, en: string): ElementSpec => ({
@@ -602,6 +625,17 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
     ]),
   ],
   "next-clean": [nextCleanResource],
+  "sveltekit-feature-based": [
+    feature({ es: "Funcionalidad de negocio en `src/lib/features/`.", en: "Business feature in `src/lib/features/`." }, [
+      components,
+      dir(
+        "server",
+        "Código de servidor de la feature (cargas, acciones). SvelteKit impide importarlo desde el navegador.",
+        "Server code of the feature (loads, actions). SvelteKit prevents importing it in the browser.",
+      ),
+    ]),
+  ],
+  "sveltekit-clean": [sveltekitCleanResource],
   "nuxt-feature-based": [
     feature({ es: "Funcionalidad de negocio en `app/features/`.", en: "Business feature in `app/features/`." }, [
       components,

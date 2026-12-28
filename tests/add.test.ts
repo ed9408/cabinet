@@ -44,7 +44,7 @@ describe("catálogo de elementos", () => {
 
   test("todas las arquitecturas internas tienen elementos", () => {
     expect(withElements.map((a) => a.id).sort()).toEqual(
-      ["atomic", "clean", "clean-frontend", "ddd", "feature-based", "fsd", "hexagonal", "layered", "next-clean", "monorepo-basic", "monorepo-packages", "next-feature-based", "nest-modular", "nuxt-feature-based", "nuxt-layers", "vertical-slice"].sort(),
+      ["atomic", "clean", "clean-frontend", "ddd", "feature-based", "fsd", "hexagonal", "layered", "next-clean", "monorepo-basic", "monorepo-packages", "next-feature-based", "nest-modular", "nuxt-feature-based", "nuxt-layers", "sveltekit-clean", "sveltekit-feature-based", "vertical-slice"].sort(),
     );
   });
 

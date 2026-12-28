@@ -35,6 +35,8 @@ export const es = {
     `[ARCHITECTURE.md](./ARCHITECTURE.md) y cada capa tiene su propio README.`,
   readmeUsage: "Uso",
   serverListening: "Servidor en",
+  sveltekitAdapterHint: "adapter-auto detecta la plataforma de despliegue; cámbialo por adapter-node, adapter-static… si despliegas en otra (https://svelte.dev/docs/kit/adapters)",
+  sveltekitLibIndex: "Código compartido de la app. Se importa con el alias #lib (p. ej. \"#lib/domain/user.js\").",
   sharedComment: "Tipos y utilidades compartidos entre apps/web y apps/api.",
   httpsHint: "Para HTTPS",
   wrapperTypeDoc:

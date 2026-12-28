@@ -159,6 +159,112 @@ const workspaceScript = (ctx: Context, script: string) =>
     pnpm: `pnpm -r --parallel ${script}`,
   })[ctx.pm];
 
+/**
+ * SvelteKit 3: la configuración va en vite.config.ts y `$lib` ya no existe; se usa el import de subruta
+ * `#lib` de package.json, que TypeScript solo resuelve con la extensión `.js` (`#lib/domain/user.js`).
+ */
+export const sveltekit: Framework = {
+  id: "sveltekit",
+  name: "SvelteKit",
+  description: {
+    es: "Svelte full stack con rutas por archivos, carga de datos en servidor y endpoints (+server.ts)",
+    en: "Full-stack Svelte with file-based routes, server-side data loading and endpoints (+server.ts)",
+  },
+  type: "fullstack",
+  srcDir: "src/lib",
+  pathAlias: "#lib/",
+  aliasExtension: () => ".js",
+  files: (ctx) => [
+    {
+      path: "package.json",
+      content: json({
+        name: ctx.packageName,
+        private: true,
+        version: "0.0.0",
+        type: "module",
+        imports: { "#lib": "./src/lib/index.js", "#lib/*": "./src/lib/*" },
+        scripts: {
+          dev: "vite dev",
+          build: "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json && vite build",
+          preview: "vite preview",
+          prepare: "svelte-kit sync || echo ''",
+          check: "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+        },
+        devDependencies: {
+          "@sveltejs/adapter-auto": "^10.0.0",
+          "@sveltejs/kit": "^3.7.0",
+          "@sveltejs/vite-plugin-svelte": "^7.0.0",
+          svelte: "^5.0.0",
+          "svelte-check": "^4.0.0",
+          typescript: TS,
+          vite: "^8.0.0",
+        },
+      }),
+    },
+    {
+      path: "tsconfig.json",
+      content: json({ extends: "$app/tsconfig", compilerOptions: { strict: true }, include: ["src", "vite.config.ts"] }),
+    },
+    {
+      path: "vite.config.ts",
+      content: dedent(`
+        import adapter from "@sveltejs/adapter-auto";
+        import { sveltekit } from "@sveltejs/kit/vite";
+        import { defineConfig } from "vite";
+
+        export default defineConfig({
+          plugins: [
+            sveltekit({
+              // ${t.sveltekitAdapterHint}
+              adapter: adapter(),
+            }),
+          ],
+        });
+      `),
+    },
+    {
+      path: "src/app.html",
+      content: dedent(`
+        <!doctype html>
+        <html lang="${lang}">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+            %sveltekit.head%
+          </head>
+          <body data-sveltekit-preload-data="hover">
+            <div style="display: contents">%sveltekit.body%</div>
+          </body>
+        </html>
+      `),
+    },
+    {
+      path: "src/app.d.ts",
+      content: dedent(`
+        // https://svelte.dev/docs/kit/types#app.d.ts
+        declare global {
+          namespace App {
+            // interface Error {}
+            // interface Locals {}
+            // interface PageData {}
+          }
+        }
+
+        export {};
+      `),
+    },
+    { path: "src/lib/index.ts", content: `// ${t.sveltekitLibIndex}\nexport {};\n` },
+    {
+      path: "src/routes/+page.svelte",
+      content: dedent(`
+        <h1>${ctx.packageName}</h1>
+      `),
+    },
+    gitignore([".svelte-kit", "build"]),
+    readme(ctx, "SvelteKit", ["dev", "build", "preview"]),
+  ],
+};
+
 export const monorepo: Framework = {
   id: "monorepo",
   name: "Monorepo (workspaces)",
@@ -207,4 +313,4 @@ export const monorepo: Framework = {
   ],
 };
 
-export const fullstackFrameworks = [nextjs, nuxt, monorepo];
+export const fullstackFrameworks = [nextjs, nuxt, sveltekit, monorepo];

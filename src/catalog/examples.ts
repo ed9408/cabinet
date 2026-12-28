@@ -960,6 +960,152 @@ const nextClean: ExampleSpec = {
   ],
 };
 
+/** Endpoints de SvelteKit (+server.ts) en /api/users sobre una fachada con getUser y createUser. */
+const svelteKitRoutes = (importFrom: string) => [
+  f("~/src/routes/api/users/[id]/+server.ts", `
+    import { json } from "@sveltejs/kit";
+    import { getUser } from "${importFrom}";
+
+    export async function GET({ params }: { params: { id: string } }) {
+      const user = await getUser(params.id);
+      return user ? json(user) : json({ error: "not found" }, { status: 404 });
+    }
+  `),
+  f("~/src/routes/api/users/+server.ts", `
+    import { json } from "@sveltejs/kit";
+    import { createUser } from "${importFrom}";
+
+    export async function POST({ request }: { request: Request }) {
+      try {
+        return json(await createUser(await request.json()), { status: 201 });
+      } catch (e) {
+        return json({ error: (e as Error).message }, { status: 400 });
+      }
+    }
+  `),
+];
+
+const sveltekitFeatureBased: ExampleSpec = {
+  test: { kind: "facade", module: "server/services/user-service" },
+  endpoint: "/api/users",
+  description: {
+    es: "La lógica de servidor (`server/services/user-service.ts` sobre `server/db`) la usan los endpoints de `src/routes/api/users` y la feature `auth` (`features/auth/server`), que la expone para las cargas de datos (`+page.server.ts`).",
+    en: "Server logic (`server/services/user-service.ts` on top of `server/db`) is used by the `src/routes/api/users` endpoints and by the `auth` feature (`features/auth/server`), which exposes it to data loading (`+page.server.ts`).",
+  },
+  files: [
+    f("types/user.ts", `
+      export interface User {
+        id: string;
+        name: string;
+        email: string;
+      }
+    `),
+    f("server/db/users.ts", `
+      import type { User } from "@/types/user";
+
+      export const usersTable = new Map<string, User>();
+    `),
+    f("server/services/user-service.ts", `
+      import { usersTable } from "@/server/db/users";
+      import type { User } from "@/types/user";
+
+      export async function getUser(id: string): Promise<User | undefined> {
+        return usersTable.get(id);
+      }
+
+      export async function createUser(input: { name: string; email: string }): Promise<User> {
+        if (!input?.name?.trim()) throw new Error("name is required");
+        if (!${EMAIL_RE}.test(input?.email ?? "")) throw new Error("invalid email");
+        const user = { id: crypto.randomUUID(), name: input.name.trim(), email: input.email };
+        usersTable.set(user.id, user);
+        return user;
+      }
+    `),
+    f("features/auth/server/current-user.ts", `
+      import { getUser } from "@/server/services/user-service";
+
+      export const loadCurrentUser = (id: string) => getUser(id);
+    `),
+    ...svelteKitRoutes("@/server/services/user-service"),
+  ],
+};
+
+const sveltekitClean: ExampleSpec = {
+  test: { kind: "facade", module: "server/di/container" },
+  endpoint: "/api/users",
+  description: {
+    es: "Los endpoints de `src/routes/api/users` (presentación) usan los casos de uso a través de `server/di/container.ts`. Los casos de uso dependen de la interfaz del dominio, que implementa el repositorio en memoria de `server/infrastructure`.",
+    en: "The `src/routes/api/users` endpoints (presentation) use the use cases through `server/di/container.ts`. Use cases depend on the domain interface, implemented by the in-memory repository in `server/infrastructure`.",
+  },
+  files: [
+    f("domain/entities/user.ts", `
+      export interface User {
+        id: string;
+        name: string;
+        email: string;
+      }
+    `),
+    f("domain/repositories/user-repository.ts", `
+      import type { User } from "@/domain/entities/user";
+
+      export interface UserRepository {
+        findById(id: string): Promise<User | undefined>;
+        save(user: User): Promise<void>;
+      }
+    `),
+    f("application/use-cases/user-use-cases.ts", `
+      import type { User } from "@/domain/entities/user";
+      import type { UserRepository } from "@/domain/repositories/user-repository";
+
+      export class UserUseCases {
+        private readonly users: UserRepository;
+
+        constructor(users: UserRepository) {
+          this.users = users;
+        }
+
+        getUser(id: string): Promise<User | undefined> {
+          return this.users.findById(id);
+        }
+
+        async createUser(input: { name: string; email: string }): Promise<User> {
+          if (!input?.name?.trim()) throw new Error("name is required");
+          if (!${EMAIL_RE}.test(input?.email ?? "")) throw new Error("invalid email");
+          const user = { id: crypto.randomUUID(), name: input.name.trim(), email: input.email };
+          await this.users.save(user);
+          return user;
+        }
+      }
+    `),
+    f("server/infrastructure/repositories/in-memory-user-repository.ts", `
+      import type { User } from "@/domain/entities/user";
+      import type { UserRepository } from "@/domain/repositories/user-repository";
+
+      export class InMemoryUserRepository implements UserRepository {
+        private readonly users = new Map<string, User>();
+
+        async findById(id: string): Promise<User | undefined> {
+          return this.users.get(id);
+        }
+
+        async save(user: User): Promise<void> {
+          this.users.set(user.id, user);
+        }
+      }
+    `),
+    f("server/di/container.ts", `
+      import { UserUseCases } from "@/application/use-cases/user-use-cases";
+      import { InMemoryUserRepository } from "@/server/infrastructure/repositories/in-memory-user-repository";
+
+      const useCases = new UserUseCases(new InMemoryUserRepository());
+
+      export const getUser = (id: string) => useCases.getUser(id);
+      export const createUser = (input: { name: string; email: string }) => useCases.createUser(input);
+    `),
+    ...svelteKitRoutes("@/server/di/container"),
+  ],
+};
+
 /** Endpoints de Nitro (Nuxt) sobre un servicio; `service` es el import desde la carpeta de la API. */
 const nuxtApi = (dir: string, service: string) => [
   f(`${dir}/[id].get.ts`, `
@@ -1060,6 +1206,8 @@ export const ARCHITECTURE_EXAMPLES: Record<string, ExampleSpec> = {
   ddd,
   "vertical-slice": verticalSlice,
   "nest-modular": nestModular,
+  "sveltekit-feature-based": sveltekitFeatureBased,
+  "sveltekit-clean": sveltekitClean,
   fsd,
   atomic,
   "feature-based": featureBased,

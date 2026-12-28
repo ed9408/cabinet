@@ -258,6 +258,117 @@ export const nuxtLayers: Architecture = {
   ],
 };
 
+const svelteRoutes = (es: string, en: string) => ({ path: "~/src/routes", description: { es, en } });
+
+export const sveltekitFeatureBased: Architecture = {
+  id: "sveltekit-feature-based",
+  name: "Feature-based (SvelteKit)",
+  description: {
+    es:
+      "`src/routes` solo define rutas, cargas de datos y endpoints, y delega en `src/lib/features`. Cada feature " +
+      "agrupa sus componentes y su código de servidor; lo exclusivo de servidor vive en carpetas `server/`, que " +
+      "SvelteKit impide importar desde el navegador.",
+    en:
+      "`src/routes` only defines routes, data loading and endpoints, and delegates to `src/lib/features`. Each " +
+      "feature groups its components and its server code; server-only code lives in `server/` folders, which " +
+      "SvelteKit prevents from being imported in the browser.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["sveltekit"],
+  tree: [
+    svelteRoutes(
+      "Rutas por archivos: +page.svelte, +layout.svelte, +page.server.ts y +server.ts. Delegan en las features.",
+      "File-based routes: +page.svelte, +layout.svelte, +page.server.ts and +server.ts. They delegate to features.",
+    ),
+    {
+      path: "features",
+      description: { es: "Una carpeta por funcionalidad de negocio.", en: "One folder per business feature." },
+    },
+    {
+      path: "features/auth/components",
+      description: { es: "Componentes de la feature de ejemplo.", en: "Components of the example feature." },
+    },
+    {
+      path: "features/auth/server",
+      description: {
+        es: "Código de servidor de la feature (cargas, acciones). SvelteKit impide importarlo desde el navegador.",
+        en: "Server code of the feature (loads, actions). SvelteKit prevents importing it in the browser.",
+      },
+    },
+    {
+      path: "components/ui",
+      description: { es: "Componentes de UI genéricos y reutilizables.", en: "Generic, reusable UI components." },
+    },
+    {
+      path: "server/db",
+      description: {
+        es: "Cliente de base de datos y esquemas. Solo de servidor.",
+        en: "Database client and schemas. Server only.",
+      },
+    },
+    {
+      path: "server/services",
+      description: {
+        es: "Lógica de negocio de servidor compartida entre features.",
+        en: "Server business logic shared between features.",
+      },
+    },
+    {
+      path: "utils",
+      description: { es: "Utilidades isomórficas (cliente y servidor).", en: "Isomorphic utilities (client and server)." },
+    },
+    { path: "types", description: { es: "Tipos compartidos.", en: "Shared types." } },
+  ],
+};
+
+export const sveltekitClean: Architecture = {
+  id: "sveltekit-clean",
+  name: "Clean Architecture (SvelteKit)",
+  description: {
+    es:
+      "SvelteKit actúa como capa de presentación (`src/routes`). El dominio y los casos de uso son independientes " +
+      "del framework; la infraestructura y la composición viven en `src/lib/server`, que SvelteKit impide importar " +
+      "desde el navegador.",
+    en:
+      "SvelteKit acts as the presentation layer (`src/routes`). The domain and use cases are framework-independent; " +
+      "the infrastructure and the composition live in `src/lib/server`, which SvelteKit prevents from being " +
+      "imported in the browser.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["sveltekit"],
+  tree: [
+    svelteRoutes(
+      "Capa de presentación: rutas, cargas de datos, acciones y endpoints (+server.ts).",
+      "Presentation layer: routes, data loading, actions and endpoints (+server.ts).",
+    ),
+    { path: "presentation/components", description: { es: "Componentes de UI.", en: "UI components." } },
+    {
+      path: "application/use-cases",
+      description: { es: "Casos de uso, independientes de SvelteKit.", en: "Use cases, independent of SvelteKit." },
+    },
+    {
+      path: "domain/entities",
+      description: { es: "Entidades y reglas de negocio puras.", en: "Pure entities and business rules." },
+    },
+    { path: "domain/repositories", description: { es: "Interfaces de repositorio.", en: "Repository interfaces." } },
+    {
+      path: "server/infrastructure/db",
+      description: { es: "Cliente de base de datos y esquemas.", en: "Database client and schemas." },
+    },
+    {
+      path: "server/infrastructure/repositories",
+      description: { es: "Implementaciones de los repositorios.", en: "Repository implementations." },
+    },
+    {
+      path: "server/di",
+      description: {
+        es: "Composition root: crea e inyecta las implementaciones. Solo de servidor.",
+        en: "Composition root: creates and injects the implementations. Server only.",
+      },
+    },
+  ],
+};
+
 export const monorepoBasic: Architecture = {
   id: "monorepo-basic",
   name: { es: "Monorepo básico", en: "Basic monorepo" },
@@ -329,6 +440,8 @@ export const fullstackArchitectures = [
   nextClean,
   nuxtFeatureBased,
   nuxtLayers,
+  sveltekitFeatureBased,
+  sveltekitClean,
   monorepoBasic,
   monorepoPackages,
 ];

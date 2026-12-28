@@ -26,6 +26,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 - **SolidJS** (`--framework solid`): SPA con SolidJS 1.9, Vite y TypeScript, compatible con las
   arquitecturas de frontend, el código de ejemplo, Biome o ESLint (con `eslint-plugin-solid`),
   Vitest y `cabinet add` (en Atomic, componentes de Solid).
+- **SvelteKit** (`--framework sveltekit`): full stack con SvelteKit 3 y dos arquitecturas,
+  `sveltekit-feature-based` y `sveltekit-clean` (con la infraestructura en `src/lib/server`, que
+  SvelteKit protege del navegador). Alias `#lib/` (el sustituto de `$lib` en SvelteKit 3), reglas,
+  código de ejemplo con endpoints `+server.ts` en `/api/users`, linter, tests y `cabinet add`.
 
 ### Corregido
 

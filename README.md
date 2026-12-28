@@ -185,6 +185,7 @@ cabinet list archs --type backend
 | Backend | `bun`, `node` (sin framework) · `hono` · `express` · `fastify` · `elysia` (solo Bun) · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
 | Full stack | `nextjs` | `next-feature-based` · `next-clean` |
 | | `nuxt` | `nuxt-feature-based` · `nuxt-layers` |
+| | `sveltekit` | `sveltekit-feature-based` · `sveltekit-clean` |
 | | `monorepo` | `monorepo-basic` · `monorepo-packages`, más una arquitectura frontend para `apps/web` y una backend para `apps/api` |
 
 `cabinet list` muestra siempre el catálogo actualizado, incluidas tus plantillas.
@@ -247,6 +248,7 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 | React, Vue, Svelte, Solid, sin framework (Vite), Next.js, Nuxt | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
 | Bun, Elysia, y Hono / Express / Fastify con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
 | Hono / Express / Fastify con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
+| SvelteKit | `#lib/` hacia `src/lib`, **con extensión `.js`** (`#lib/domain/user.js`). SvelteKit 3 sustituyó `$lib` por este import de subruta de `package.json`, que TypeScript solo resuelve con la extensión |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
 
 ## Código de ejemplo
@@ -293,7 +295,7 @@ Los tests (`--tests`) usan el runner propio de cada ecosistema y van en la carpe
 | --- | --- |
 | Bun, Elysia, y Hono/Express/Fastify con `--pm bun` | `bun test` |
 | Node.js sin framework | `node --test` (sin dependencias) |
-| React, Vue, Svelte, Solid, sin framework (Vite), Next.js, Nuxt, y Hono/Express/Fastify con npm/pnpm | Vitest |
+| React, Vue, Svelte, Solid, sin framework (Vite), Next.js, Nuxt, SvelteKit, y Hono/Express/Fastify con npm/pnpm | Vitest |
 | NestJS | Jest |
 
 Con el [código de ejemplo](#código-de-ejemplo), el test prueba el caso real: crea y recupera un
