@@ -31,12 +31,12 @@ describe("sugerencias", () => {
   });
 
   test("--type filtra frameworks y arquitecturas", () => {
-    expect(values(["new", "app", "-t", "frontend", "-f"])).toEqual(["react", "vue", "svelte", "solid", "vanilla"]);
+    expect(values(["new", "app", "-t", "frontend", "-f"])).toEqual(["react", "vue", "svelte", "solid", "angular", "vanilla"]);
     expect(values(["new", "app", "-t", "fullstack", "-a"])).not.toContain("fsd");
   });
 
   test("monorepo: web y api", () => {
-    expect(values(["new", "m", "--web-framework"])).toEqual(["react", "vue", "svelte", "solid", "vanilla"]);
+    expect(values(["new", "m", "--web-framework"])).toEqual(["react", "vue", "svelte", "solid", "angular", "vanilla"]);
     expect(values(["new", "m", "--api-framework"])).not.toContain("react");
     expect(values(["new", "m", "--api-framework", "nestjs", "--api-arch"])).toContain("nest-modular");
   });

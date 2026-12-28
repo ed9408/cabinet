@@ -2,6 +2,9 @@ import { posix } from "node:path";
 import { t, tr } from "../i18n";
 import type { Architecture, Context, Framework } from "./types";
 
+/** Frontends compilados con Vite, donde los ejemplos leen la URL de la API de `VITE_API_URL`. */
+const VITE_FRONTENDS = ["react", "vue", "svelte", "solid", "vanilla"];
+
 /** Módulo de NestJS que crea el adaptador genérico (las arquitecturas que no traen el suyo). */
 const NEST_ADAPTER_MODULE = "UsersHttpModule";
 
@@ -19,7 +22,10 @@ export function exampleContext(arch: Architecture, fw: Framework): Context["exam
 export function exampleFiles(arch: Architecture, fw: Framework, ctx: Context): { path: string; content: string }[] {
   const spec = arch.examples;
   if (!spec) return [];
-  const files = [...spec.files];
+  // La URL de la API sale de una variable de Vite; sin Vite (Angular, frameworks personalizados) queda fija.
+  const files = VITE_FRONTENDS.includes(fw.id)
+    ? [...spec.files]
+    : spec.files.map((f) => ({ ...f, content: f.content.replaceAll('import.meta.env.VITE_API_URL ?? "/api"', '"/api"') }));
   // nest-modular trae su propio módulo; el resto de backends usan el adaptador de su framework.
   if (spec.http && fw.exampleAdapter && !spec.http.nestModule)
     files.push({ path: `${spec.http.adapter}.ts`, content: fw.exampleAdapter(`@/${spec.http.facade}`, ctx) });

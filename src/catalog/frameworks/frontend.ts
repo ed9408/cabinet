@@ -1,6 +1,6 @@
 import { dedent, json } from "../../core/render";
 import type { Framework } from "../../core/types";
-import { lang } from "../../i18n";
+import { lang, t } from "../../i18n";
 import { bundlerTsconfig, gitignore, readme, viteConfig } from "./shared";
 
 // TypeScript 6 (última versión con API JS): vue-tsc, svelte-check y Next aún dependen de ella.
@@ -173,6 +173,193 @@ export const svelte: Framework = {
 };
 
 /**
+ * Angular 22 (standalone y sin zone.js, como la plantilla oficial). Su compilador exige TypeScript >=6.0 <6.1,
+ * así que se fija `~6.0.0` (el `^6` del resto podría instalar una 6.1).
+ */
+export const angular: Framework = {
+  id: "angular",
+  name: "Angular",
+  description: {
+    es: "SPA con Angular (componentes standalone, signals y sin zone.js) y TypeScript",
+    en: "SPA with Angular (standalone components, signals and zoneless) and TypeScript",
+  },
+  type: "frontend",
+  srcDir: "src/app",
+  pathAlias: "@/",
+  files: (ctx) => [
+    {
+      path: "package.json",
+      content: json({
+        name: ctx.packageName,
+        private: true,
+        version: "0.0.0",
+        scripts: { ng: "ng", dev: "ng serve", build: "ng build", watch: "ng build --watch --configuration development" },
+        dependencies: {
+          "@angular/common": "^22.3.0",
+          "@angular/compiler": "^22.3.0",
+          "@angular/core": "^22.3.0",
+          "@angular/forms": "^22.3.0",
+          "@angular/platform-browser": "^22.3.0",
+          "@angular/router": "^22.3.0",
+          rxjs: "~7.8.0",
+          tslib: "^2.3.0",
+        },
+        devDependencies: {
+          "@angular/build": "^22.3.0",
+          "@angular/cli": "^22.3.0",
+          "@angular/compiler-cli": "^22.3.0",
+          typescript: "~6.0.0",
+        },
+      }),
+    },
+    {
+      path: "angular.json",
+      content: json({
+        $schema: "./node_modules/@angular/cli/lib/config/schema.json",
+        version: 1,
+        cli: { packageManager: ctx.pm, analytics: false },
+        newProjectRoot: "projects",
+        projects: {
+          [ctx.packageName]: {
+            projectType: "application",
+            root: "",
+            sourceRoot: "src",
+            prefix: "app",
+            architect: {
+              build: {
+                builder: "@angular/build:application",
+                options: { browser: "src/main.ts", tsConfig: "tsconfig.app.json", styles: ["src/styles.css"] },
+                configurations: {
+                  production: {
+                    budgets: [
+                      { type: "initial", maximumWarning: "500kB", maximumError: "1MB" },
+                      { type: "anyComponentStyle", maximumWarning: "4kB", maximumError: "8kB" },
+                    ],
+                    outputHashing: "all",
+                  },
+                  development: { optimization: false, extractLicenses: false, sourceMap: true },
+                },
+                defaultConfiguration: "production",
+              },
+              serve: {
+                builder: "@angular/build:dev-server",
+                configurations: {
+                  production: { buildTarget: `${ctx.packageName}:build:production` },
+                  development: { buildTarget: `${ctx.packageName}:build:development` },
+                },
+                defaultConfiguration: "development",
+              },
+            },
+          },
+        },
+      }),
+    },
+    {
+      path: "tsconfig.json",
+      content: json({
+        compileOnSave: false,
+        compilerOptions: {
+          strict: true,
+          noImplicitOverride: true,
+          noPropertyAccessFromIndexSignature: true,
+          noImplicitReturns: true,
+          noFallthroughCasesInSwitch: true,
+          skipLibCheck: true,
+          isolatedModules: true,
+          experimentalDecorators: true,
+          importHelpers: true,
+          target: "ES2022",
+          module: "preserve",
+          // Alias @/ → src/app (el builder de Angular lo resuelve desde aquí).
+          paths: { "@/*": ["./src/app/*"] },
+        },
+        angularCompilerOptions: {
+          enableI18nLegacyMessageIdFormat: false,
+          strictInjectionParameters: true,
+          strictInputAccessModifiers: true,
+          strictTemplates: true,
+        },
+        files: [],
+        references: [{ path: "./tsconfig.app.json" }],
+      }),
+    },
+    {
+      path: "tsconfig.app.json",
+      content: json({ extends: "./tsconfig.json", compilerOptions: { types: [] }, include: ["src/**/*.ts"] }),
+    },
+    {
+      path: "src/index.html",
+      content: dedent(`
+        <!doctype html>
+        <html lang="${lang}">
+          <head>
+            <meta charset="utf-8" />
+            <title>${ctx.packageName}</title>
+            <base href="/" />
+            <meta name="viewport" content="width=device-width, initial-scale=1" />
+          </head>
+          <body>
+            <app-root></app-root>
+          </body>
+        </html>
+      `),
+    },
+    { path: "src/styles.css", content: `/* ${t.angularStyles} */\n` },
+    {
+      path: "src/main.ts",
+      content: dedent(`
+        import { bootstrapApplication } from "@angular/platform-browser";
+        import { App } from "./app/app";
+        import { appConfig } from "./app/app.config";
+
+        bootstrapApplication(App, appConfig).catch((err) => console.error(err));
+      `),
+    },
+    {
+      path: "src/app/app.config.ts",
+      content: dedent(`
+        import { type ApplicationConfig, provideBrowserGlobalErrorListeners } from "@angular/core";
+        import { provideRouter } from "@angular/router";
+        import { routes } from "./app.routes";
+
+        export const appConfig: ApplicationConfig = {
+          providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes)],
+        };
+      `),
+    },
+    {
+      path: "src/app/app.routes.ts",
+      content: dedent(`
+        import type { Routes } from "@angular/router";
+
+        export const routes: Routes = [];
+      `),
+    },
+    {
+      path: "src/app/app.ts",
+      content: dedent(`
+        import { Component } from "@angular/core";
+        import { RouterOutlet } from "@angular/router";
+
+        @Component({
+          selector: "app-root",
+          imports: [RouterOutlet],
+          template: \`
+            <h1>{{ title }}</h1>
+            <router-outlet />
+          \`,
+        })
+        export class App {
+          protected readonly title = "${ctx.packageName}";
+        }
+      `),
+    },
+    gitignore([".angular"]),
+    readme(ctx, "Angular", ["dev", "build"]),
+  ],
+};
+
+/**
  * SolidJS 1.9: Solid 2 ya es `latest` en npm, pero su compilador (vite-plugin-solid 3, babel-preset-solid 2)
  * aún no es estable y el plugin estable solo admite Solid 1 (INC-024).
  */
@@ -242,4 +429,4 @@ export const vanilla: Framework = {
   ],
 };
 
-export const frontendFrameworks = [react, vue, svelte, solid, vanilla];
+export const frontendFrameworks = [react, vue, svelte, solid, angular, vanilla];

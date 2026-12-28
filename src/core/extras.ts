@@ -13,9 +13,9 @@ export interface Addition {
   packageFields?: Record<string, unknown>;
 }
 
-type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "astro" | "next" | "nuxt" | "node";
+type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "astro" | "angular" | "next" | "nuxt" | "node";
 const flavor = (fw: Framework): Flavor =>
-  fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla"
+  fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla" || fw.id === "angular"
     ? fw.id
     : fw.id === "react-router"
       ? "react"
@@ -32,7 +32,7 @@ const flavor = (fw: Framework): Flavor =>
           ? "vanilla"
           : "node";
 
-const IGNORED = ["dist", ".next", ".nuxt", ".output", ".svelte-kit", ".react-router", "coverage", "next-env.d.ts"];
+const IGNORED = ["dist", ".next", ".nuxt", ".output", ".svelte-kit", ".react-router", ".angular", "coverage", "next-env.d.ts"];
 /** Carpetas generadas que solo existen en un framework: build/ es la salida de React Router y de SvelteKit (con adapter-node o adapter-static). */
 const ignored = (fw: Framework) => [...IGNORED, ...(fw.id === "sveltekit" || fw.id === "react-router" ? ["build"] : [])];
 
@@ -100,6 +100,7 @@ function eslintConfig(kind: Flavor, skip: string[]): string {
     'import js from "@eslint/js";',
     'import { defineConfig, globalIgnores } from "eslint/config";',
     'import prettier from "eslint-config-prettier/flat";',
+    kind === "angular" && 'import angular from "angular-eslint";',
     kind === "astro" && 'import astro from "eslint-plugin-astro";',
     kind === "react" && 'import reactHooks from "eslint-plugin-react-hooks";',
     kind === "solid" && 'import solid from "eslint-plugin-solid/configs/typescript";',
@@ -122,6 +123,11 @@ function eslintConfig(kind: Flavor, skip: string[]): string {
       "  },",
     ],
     solid: ['  { files: ["**/*.{ts,tsx}"], ...solid },'],
+    // Angular: reglas de TypeScript (también en las plantillas inline) y de las plantillas .html.
+    angular: [
+      '  { files: ["**/*.ts"], extends: [angular.configs.tsRecommended], processor: angular.processInlineTemplates },',
+      '  { files: ["**/*.html"], extends: [angular.configs.templateRecommended] },',
+    ],
     // Astro: el frontmatter y los endpoints se ejecutan en el servidor (globales de Node además de las del navegador).
     astro: ["  { languageOptions: { globals: { ...globals.node } } },", "  ...astro.configs.recommended,"],
     vanilla: [],
@@ -157,6 +163,7 @@ function eslintPrettier(fw: Framework): Addition {
     ...(kind === "react" && { "eslint-plugin-react-hooks": "^7.0.0" }),
     ...(kind === "solid" && { "eslint-plugin-solid": "^0.20.0" }),
     ...(kind === "astro" && { "eslint-plugin-astro": "^3.2.0", "prettier-plugin-astro": "^1.1.0" }),
+    ...(kind === "angular" && { "angular-eslint": "^22.0.0" }),
     ...(kind === "vue" && { "eslint-plugin-vue": "^10.0.0" }),
     ...(svelte && { "eslint-plugin-svelte": "^3.0.0", "prettier-plugin-svelte": "^4.0.0" }),
   };
@@ -171,6 +178,7 @@ function eslintPrettier(fw: Framework): Addition {
             plugins: ["prettier-plugin-svelte"],
             overrides: [{ files: "*.svelte", options: { parser: "svelte" } }],
           }),
+          ...(kind === "angular" && { overrides: [{ files: "*.html", options: { parser: "angular" } }] }),
           ...(kind === "astro" && {
             plugins: ["prettier-plugin-astro"],
             overrides: [{ files: "*.astro", options: { parser: "astro" } }],

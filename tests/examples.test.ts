@@ -101,3 +101,15 @@ describe("proyectos generados con ejemplos", () => {
     expect(file(p, "ARCHITECTURE.md")).not.toContain("## Código de ejemplo");
   });
 });
+
+describe("URL de la API en los ejemplos de frontend", () => {
+  const httpOf = (framework: string) =>
+    buildPlan(new Registry(builtinFrameworks, builtinArchitectures), { name: "web", framework, arch: "fsd", pm: "bun", examples: true })
+      .files.find((f) => f.path.endsWith("shared/api/http.ts"))!.content;
+
+  test("con Vite se lee de VITE_API_URL; sin Vite (Angular) queda fija", () => {
+    expect(httpOf("react")).toContain("import.meta.env.VITE_API_URL");
+    expect(httpOf("angular")).not.toContain("import.meta.env");
+    expect(httpOf("angular")).toContain('const API_URL = "/api";');
+  });
+});

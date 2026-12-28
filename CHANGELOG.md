@@ -38,6 +38,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   archivos y dos arquitecturas, `react-router-feature-based` y `react-router-clean` (con el código de
   servidor en carpetas `.server/`, que React Router protege del cliente). Alias `~/`, reglas, código de
   ejemplo con rutas de recursos en `/api/users`, linter, tests y `cabinet add`.
+- **Angular** (`--framework angular`): Angular 22 (componentes standalone, signals y sin zone.js),
+  compatible con las arquitecturas de frontend, el alias `@/` hacia `src/app`, el código de ejemplo,
+  Biome o ESLint (con `angular-eslint`), tests con Vitest y `cabinet add` (en Atomic, componentes
+  standalone).
 
 ### Corregido
 

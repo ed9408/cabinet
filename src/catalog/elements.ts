@@ -495,7 +495,22 @@ const component = (level: string, es: string, en: string): ElementSpec => ({
       `),
       frameworks: ["vanilla"],
     },
+    {
+      // Angular: componente standalone con el contenido proyectado (<ng-content />).
+      path: "{{name}}.ts",
+      content: dedent(`
+        import { Component } from "@angular/core";
+
+        @Component({
+          selector: "app-{{name}}",
+          template: \`<div class="{{name}}"><ng-content /></div>\`,
+        })
+        export class {{Name}} {}
+      `),
+      frameworks: ["angular"],
+    },
     { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react", "solid", "vanilla"] },
+    { path: "index.ts", content: 'export { {{Name}} } from "./{{name}}";\n', frameworks: ["angular"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.vue";\n', frameworks: ["vue"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.svelte";\n', frameworks: ["svelte"] },
   ].map((f) => {

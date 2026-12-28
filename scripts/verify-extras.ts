@@ -42,6 +42,8 @@ const VARIANTS: [string, string[]][] = [
   ["svelte", ["-f", "svelte", "-a", "feature-based"]],
   ["solid", ["-f", "solid", "-a", "fsd"]],
   ["solid-clean", ["-f", "solid", "-a", "clean-frontend"]],
+  ["angular", ["-f", "angular", "-a", "fsd"]],
+  ["angular-clean", ["-f", "angular", "-a", "clean-frontend"]],
   ["vanilla", ["-f", "vanilla", "-a", "fsd"]],
   ["vanilla-clean", ["-f", "vanilla", "-a", "clean-frontend"]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"]],

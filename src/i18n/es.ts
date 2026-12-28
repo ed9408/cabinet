@@ -40,6 +40,7 @@ export const es = {
   astroAdapterHint: "Servidor de Node (también funciona con Bun). Las páginas son estáticas salvo las que exportan prerender = false. Otros despliegues: https://docs.astro.build/en/guides/on-demand-rendering/",
   reactRouterSsrHint: "Renderizado en servidor (SSR). Con ssr: false la app es una SPA y no hay loaders ni actions de servidor.",
   reactRouterRoutesHint: "Rutas por archivos en app/routes (convención flat routes): _index.tsx es /, api.users.ts es /api/users.",
+  angularStyles: "Estilos globales de la aplicación.",
   sharedComment: "Tipos y utilidades compartidos entre apps/web y apps/api.",
   httpsHint: "Para HTTPS",
   wrapperTypeDoc:

@@ -57,11 +57,11 @@ personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volum
 
 Decidido (2026-12-28): los nuevos frameworks se publican junto con la v0.5 en una sola versión, para
 no publicar cada mejora por separado. Orden: backend (Fastify ✅, Elysia ✅), SolidJS ✅, full stack (SvelteKit ✅, Astro ✅, React Router ✅) y
-Angular al final. El tipo móvil sigue pendiente.
+Angular ✅ al final. El tipo móvil sigue pendiente.
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
-| 🟡 Nuevos frameworks | Frontend: Angular, ✅ SolidJS. Backend: ✅ Fastify, ✅ Elysia. Full stack: ✅ SvelteKit, ✅ Astro, ✅ React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
+| ✅ Nuevos frameworks | Frontend: ✅ Angular, ✅ SolidJS. Backend: ✅ Fastify, ✅ Elysia. Full stack: ✅ SvelteKit, ✅ Astro, ✅ React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
 | Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
 
 ## v0.7 — Sistema de plugins (en estudio)

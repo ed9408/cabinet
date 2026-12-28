@@ -181,7 +181,7 @@ cabinet list archs --type backend
 
 | Tipo | Framework (`--framework`) | Arquitecturas (`--arch`) |
 | --- | --- | --- |
-| Frontend | `react`, `vue`, `svelte`, `solid` · `vanilla` (sin framework), todos con Vite + TypeScript | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
+| Frontend | `react`, `vue`, `svelte`, `solid` · `vanilla` (sin framework), con Vite + TypeScript · `angular` (CLI de Angular) | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
 | Backend | `bun`, `node` (sin framework) · `hono` · `express` · `fastify` · `elysia` (solo Bun) · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
 | Full stack | `nextjs` | `next-feature-based` · `next-clean` |
 | | `nuxt` | `nuxt-feature-based` · `nuxt-layers` |
@@ -247,7 +247,7 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 
 | Proyecto | Alias |
 | --- | --- |
-| React, Vue, Svelte, Solid, sin framework (Vite), Next.js, Nuxt, Astro | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
+| React, Vue, Svelte, Solid, sin framework (Vite), Angular, Next.js, Nuxt, Astro | `@/` (en Angular, hacia `src/app`) (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
 | Bun, Elysia, y Hono / Express / Fastify con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
 | Hono / Express / Fastify con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | React Router | `~/` hacia `app/` (la convención de su plantilla oficial) |
@@ -298,7 +298,7 @@ Los tests (`--tests`) usan el runner propio de cada ecosistema y van en la carpe
 | --- | --- |
 | Bun, Elysia, y Hono/Express/Fastify con `--pm bun` | `bun test` |
 | Node.js sin framework | `node --test` (sin dependencias) |
-| React, Vue, Svelte, Solid, sin framework (Vite), Next.js, Nuxt, SvelteKit, Astro, React Router, y Hono/Express/Fastify con npm/pnpm | Vitest |
+| React, Vue, Svelte, Solid, sin framework (Vite), Angular, Next.js, Nuxt, SvelteKit, Astro, React Router, y Hono/Express/Fastify con npm/pnpm | Vitest (en Angular, sin `ng test`: Vitest directamente) |
 | NestJS | Jest |
 
 Con el [código de ejemplo](#código-de-ejemplo), el test prueba el caso real: crea y recupera un
@@ -343,7 +343,7 @@ actual y en las superiores.
   rutas HTTP y la composición (`config/` o `di/`) se conectan a mano; el comentario de cada archivo
   explica cómo.
 - En Atomic Design, crea un componente en el formato del framework (`.tsx` en React y Solid, `.vue`,
-  `.svelte`, o una función en `.ts` sin framework) con su `index.ts`.
+  `.svelte`, un componente standalone en Angular, o una función en `.ts` sin framework) con su `index.ts`.
 
 ```bash
 cabinet add feature payments          # FSD: src/features/payments/{ui,model,api} + index.ts
