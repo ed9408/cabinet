@@ -339,6 +339,158 @@ export const astro: Framework = {
   ],
 };
 
+/**
+ * React Router 8 en framework mode: rutas por archivos (@react-router/fs-routes) para que los endpoints y lo
+ * que añade `cabinet add` no tengan que registrarse en app/routes.ts. El código de servidor va en carpetas
+ * `.server/`, que React Router impide importar desde el cliente.
+ */
+export const reactRouter: Framework = {
+  id: "react-router",
+  name: "React Router",
+  description: {
+    es: "React full stack con React Router (framework mode): rutas por archivos, loaders, actions y SSR",
+    en: "Full-stack React with React Router (framework mode): file-based routes, loaders, actions and SSR",
+  },
+  type: "fullstack",
+  srcDir: "app",
+  pathAlias: "~/",
+  files: (ctx) => [
+    {
+      path: "package.json",
+      content: json({
+        name: ctx.packageName,
+        private: true,
+        version: "0.0.0",
+        type: "module",
+        scripts: {
+          dev: "react-router dev",
+          build: "react-router typegen && tsc && react-router build",
+          start: "react-router-serve ./build/server/index.js",
+          typecheck: "react-router typegen && tsc",
+        },
+        dependencies: {
+          "@react-router/node": "^8.5.0",
+          "@react-router/serve": "^8.5.0",
+          isbot: "^5.1.0",
+          react: "^19.2.7",
+          "react-dom": "^19.2.7",
+          "react-router": "^8.5.0",
+        },
+        devDependencies: {
+          "@react-router/dev": "^8.5.0",
+          "@react-router/fs-routes": "^8.5.0",
+          "@types/node": "^24.0.0",
+          "@types/react": "^19.2.0",
+          "@types/react-dom": "^19.2.0",
+          typescript: TS,
+          vite: "^8.0.0",
+        },
+      }),
+    },
+    {
+      path: "react-router.config.ts",
+      content: dedent(`
+        import type { Config } from "@react-router/dev/config";
+
+        // ${t.reactRouterSsrHint}
+        export default { ssr: true } satisfies Config;
+      `),
+    },
+    {
+      path: "vite.config.ts",
+      content: dedent(`
+        import { reactRouter } from "@react-router/dev/vite";
+        import { defineConfig } from "vite";
+
+        export default defineConfig({
+          plugins: [reactRouter()],
+          resolve: { tsconfigPaths: true },
+        });
+      `),
+    },
+    {
+      path: "tsconfig.json",
+      content: json({
+        include: ["**/*", "**/.server/**/*", "**/.client/**/*", ".react-router/types/**/*"],
+        compilerOptions: {
+          lib: ["DOM", "DOM.Iterable", "ES2022"],
+          types: ["node", "vite/client"],
+          target: "ES2022",
+          module: "ES2022",
+          moduleResolution: "bundler",
+          jsx: "react-jsx",
+          rootDirs: [".", "./.react-router/types"],
+          paths: { "~/*": ["./app/*"] },
+          esModuleInterop: true,
+          verbatimModuleSyntax: true,
+          noEmit: true,
+          resolveJsonModule: true,
+          skipLibCheck: true,
+          strict: true,
+        },
+      }),
+    },
+    {
+      path: "app/root.tsx",
+      content: dedent(`
+        import { isRouteErrorResponse, Links, Meta, Outlet, Scripts, ScrollRestoration } from "react-router";
+        import type { Route } from "./+types/root";
+
+        export function Layout({ children }: { children: React.ReactNode }) {
+          return (
+            <html lang="${lang}">
+              <head>
+                <meta charSet="utf-8" />
+                <meta name="viewport" content="width=device-width, initial-scale=1" />
+                <Meta />
+                <Links />
+              </head>
+              <body>
+                {children}
+                <ScrollRestoration />
+                <Scripts />
+              </body>
+            </html>
+          );
+        }
+
+        export default function App() {
+          return <Outlet />;
+        }
+
+        export function ErrorBoundary({ error }: Route.ErrorBoundaryProps) {
+          const message = isRouteErrorResponse(error) ? \`\${error.status} \${error.statusText}\` : "Error";
+          return (
+            <main>
+              <h1>{message}</h1>
+            </main>
+          );
+        }
+      `),
+    },
+    {
+      path: "app/routes.ts",
+      content: dedent(`
+        import type { RouteConfig } from "@react-router/dev/routes";
+        import { flatRoutes } from "@react-router/fs-routes";
+
+        // ${t.reactRouterRoutesHint}
+        export default flatRoutes({ ignoredRouteFiles: ["**/README.md"] }) satisfies RouteConfig;
+      `),
+    },
+    {
+      path: "app/routes/_index.tsx",
+      content: dedent(`
+        export default function Home() {
+          return <h1>${ctx.packageName}</h1>;
+        }
+      `),
+    },
+    gitignore(["build", ".react-router"]),
+    readme(ctx, "React Router", ["dev", "build", "start"]),
+  ],
+};
+
 export const monorepo: Framework = {
   id: "monorepo",
   name: "Monorepo (workspaces)",
@@ -387,4 +539,4 @@ export const monorepo: Framework = {
   ],
 };
 
-export const fullstackFrameworks = [nextjs, nuxt, sveltekit, astro, monorepo];
+export const fullstackFrameworks = [nextjs, nuxt, sveltekit, astro, reactRouter, monorepo];

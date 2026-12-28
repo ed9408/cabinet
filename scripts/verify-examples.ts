@@ -78,6 +78,10 @@ if (fullstack("sveltekit")) await project("sveltekit-fb", ["-f", "sveltekit", "-
 const astroServe = (dir: string, p: number) => serve(dir, ["bun", "dist/server/entry.mjs"], p, "/api/users");
 if (fullstack("astro")) await project("astro-fb", ["-f", "astro", "-a", "astro-feature-based"], { serve: astroServe });
 if (fullstack("astro")) await project("astro-clean", ["-f", "astro", "-a", "astro-clean"], { serve: astroServe });
+// React Router: react-router-serve sirve el build (SSR y rutas de recursos) y lee PORT.
+const reactRouterServe = (dir: string, p: number) => serve(dir, ["bun", "x", "react-router-serve", "./build/server/index.js"], p, "/api/users");
+if (fullstack("react-router")) await project("react-router-fb", ["-f", "react-router", "-a", "react-router-feature-based"], { serve: reactRouterServe });
+if (fullstack("react-router")) await project("react-router-clean", ["-f", "react-router", "-a", "react-router-clean"], { serve: reactRouterServe });
 if (fullstack("sveltekit")) await project("sveltekit-clean", ["-f", "sveltekit", "-a", "sveltekit-clean"], { serve: svelteKitServe });
 const bad = results.filter((r) => !(r.gen && r.build && r.rules && (!r.http || r.http.startsWith("OK"))));
 console.log(`\nRESUMEN: ${results.length - bad.length}/${results.length} correctos${bad.length ? " · fallan: " + bad.map((r) => r.id).join(", ") : ""}`);

@@ -1,7 +1,7 @@
 /**
  * Verificación de `cabinet add`: genera proyectos reales (con Biome y con ESLint + Prettier), instala,
  * añade elementos y comprueba que el proyecto sigue pasando lint (sin formatear antes: lo añadido debe
- * venir ya formateado), test, build y check:architecture. Además, en FSD, Clean, SvelteKit y Astro, un import prohibido en lo
+ * venir ya formateado), test, build y check:architecture. Además, en FSD, Clean, SvelteKit, Astro y React Router, un import prohibido en lo
  * añadido debe hacer fallar check:architecture. Tarda varios minutos.
  *
  *   bun run scripts/verify-add.ts
@@ -37,6 +37,8 @@ const VARIANTS: [string, string[], string[][]][] = [
   ["nest", ["-f", "nestjs", "-a", "nest-modular", "--pm", "bun"], [["module", "billing"], ["module", "user-profiles"]]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"], [["feature", "payments"]]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-feature-based"], [["feature", "payments"]]],
+  ["react-router", ["-f", "react-router", "-a", "react-router-feature-based"], [["feature", "payments"], ["feature", "orders"]]],
+  ["react-router-clean", ["-f", "react-router", "-a", "react-router-clean"], [["resource", "payment"]]],
   ["astro", ["-f", "astro", "-a", "astro-feature-based"], [["feature", "payments"], ["feature", "orders"]]],
   ["astro-clean", ["-f", "astro", "-a", "astro-clean"], [["resource", "payment"]]],
   ["sveltekit", ["-f", "sveltekit", "-a", "sveltekit-feature-based"], [["feature", "payments"], ["feature", "orders"]]],
@@ -99,6 +101,10 @@ for (const [variant, args, elements] of VARIANTS.filter(([v]) => !only || only.i
       if (variant === "react") {
         // Las reglas cubren lo añadido: una feature no puede importar otra.
         appendFileSync(join(dir, "src/features/orders/index.ts"), 'export * from "@/features/payments";\n');
+        await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
+      }
+      if (variant === "react-router") {
+        appendFileSync(join(dir, "app/features/orders/index.ts"), 'export * from "~/features/payments";\n');
         await step("regla-violada", ["bun", "run", "check:architecture"], dir, true);
       }
       if (variant === "astro") {

@@ -1138,6 +1138,43 @@ const astroRoutes = (importFrom: string) => [
 /** Los archivos de un ejemplo de Next sin sus rutas (app/), para reutilizar su dominio en Astro. */
 const withoutNextRoutes = (spec: ExampleSpec) => spec.files.filter((file) => !file.path.startsWith("app/"));
 
+/** Rutas de recursos de React Router en /api/users (convención flat routes). */
+const reactRouterRoutes = (importFrom: string) => [
+  f("routes/api.users.$id.ts", `
+    import { getUser } from "${importFrom}";
+
+    export async function loader({ params }: { params: Record<string, string | undefined> }) {
+      const user = await getUser(params.id ?? "");
+      return user ? Response.json(user) : Response.json({ error: "not found" }, { status: 404 });
+    }
+  `),
+  f("routes/api.users.ts", `
+    import { createUser } from "${importFrom}";
+
+    export async function action({ request }: { request: Request }) {
+      try {
+        return Response.json(await createUser(await request.json()), { status: 201 });
+      } catch (e) {
+        return Response.json({ error: (e as Error).message }, { status: 400 });
+      }
+    }
+  `),
+];
+
+/**
+ * Los archivos de un ejemplo de Next con su código de servidor movido a `.server/` (la convención de React
+ * Router), sin sus rutas: `moves` indica a dónde pasa cada carpeta (p. ej. server → .server).
+ */
+const toDotServer = (spec: ExampleSpec, moves: Record<string, string>) =>
+  withoutNextRoutes(spec).map((file) => {
+    let { path, content } = file;
+    for (const [from, to] of Object.entries(moves)) {
+      if (path.startsWith(`${from}/`)) path = `${to}/${path.slice(from.length + 1)}`;
+      content = content.replaceAll(`"@/${from}/`, `"@/${to}/`);
+    }
+    return { path, content };
+  });
+
 /** Endpoints de Nitro (Nuxt) sobre un servicio; `service` es el import desde la carpeta de la API. */
 const nuxtApi = (dir: string, service: string) => [
   f(`${dir}/[id].get.ts`, `
@@ -1255,6 +1292,35 @@ export const ARCHITECTURE_EXAMPLES: Record<string, ExampleSpec> = {
         export const loadCurrentUser = (id: string) => getUser(id);
       `),
       ...astroRoutes("@/server/services/user-service"),
+    ],
+  },
+  "react-router-feature-based": {
+    test: { kind: "facade", module: ".server/services/user-service" },
+    endpoint: "/api/users",
+    description: {
+      es: "La lógica de servidor (`.server/services/user-service.ts` sobre `.server/db`) la usan las rutas de recursos `routes/api.users.ts` y `routes/api.users.$id.ts`, y la feature `auth` (`features/auth/.server`), que la expone a los loaders.",
+      en: "Server logic (`.server/services/user-service.ts` on top of `.server/db`) is used by the `routes/api.users.ts` and `routes/api.users.$id.ts` resource routes, and by the `auth` feature (`features/auth/.server`), which exposes it to loaders.",
+    },
+    files: [
+      ...toDotServer(nextFeatureBased, { server: ".server" }).filter((file) => !file.path.startsWith("features/")),
+      f("features/auth/.server/current-user.ts", `
+        import { getUser } from "@/.server/services/user-service";
+
+        export const loadCurrentUser = (id: string) => getUser(id);
+      `),
+      ...reactRouterRoutes("@/.server/services/user-service"),
+    ],
+  },
+  "react-router-clean": {
+    ...nextClean,
+    test: { kind: "facade", module: ".server/di/container" },
+    description: {
+      es: "Las rutas de recursos de `routes/` (presentación) usan los casos de uso a través de `.server/di/container.ts`. Los casos de uso dependen de la interfaz del dominio, que implementa el repositorio en memoria de `.server/infrastructure`.",
+      en: "The resource routes in `routes/` (presentation) use the use cases through `.server/di/container.ts`. Use cases depend on the domain interface, implemented by the in-memory repository in `.server/infrastructure`.",
+    },
+    files: [
+      ...toDotServer(nextClean, { infrastructure: ".server/infrastructure", di: ".server/di" }),
+      ...reactRouterRoutes("@/.server/di/container"),
     ],
   },
   "astro-clean": {

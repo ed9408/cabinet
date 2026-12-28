@@ -34,6 +34,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   renderizadas en servidor, y dos arquitecturas, `astro-feature-based` y `astro-clean`, con alias `@/`,
   reglas, código de ejemplo (endpoints en `/api/users`), Biome o ESLint (con `eslint-plugin-astro`),
   tests y `cabinet add`.
+- **React Router** (`--framework react-router`): React Router 8 en framework mode, con rutas por
+  archivos y dos arquitecturas, `react-router-feature-based` y `react-router-clean` (con el código de
+  servidor en carpetas `.server/`, que React Router protege del cliente). Alias `~/`, reglas, código de
+  ejemplo con rutas de recursos en `/api/users`, linter, tests y `cabinet add`.
 
 ### Corregido
 

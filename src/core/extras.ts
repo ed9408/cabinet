@@ -17,6 +17,8 @@ type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "astro" | "next
 const flavor = (fw: Framework): Flavor =>
   fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla"
     ? fw.id
+    : fw.id === "react-router"
+      ? "react"
     : fw.id === "astro"
       ? "astro"
       : fw.id === "sveltekit"
@@ -30,9 +32,9 @@ const flavor = (fw: Framework): Flavor =>
           ? "vanilla"
           : "node";
 
-const IGNORED = ["dist", ".next", ".nuxt", ".output", ".svelte-kit", "coverage", "next-env.d.ts"];
-/** Carpetas generadas que solo existen en un framework: SvelteKit escribe en build/ con adapter-node o adapter-static. */
-const ignored = (fw: Framework) => [...IGNORED, ...(fw.id === "sveltekit" ? ["build"] : [])];
+const IGNORED = ["dist", ".next", ".nuxt", ".output", ".svelte-kit", ".react-router", "coverage", "next-env.d.ts"];
+/** Carpetas generadas que solo existen en un framework: build/ es la salida de React Router y de SvelteKit (con adapter-node o adapter-static). */
+const ignored = (fw: Framework) => [...IGNORED, ...(fw.id === "sveltekit" || fw.id === "react-router" ? ["build"] : [])];
 
 // ── Linter y formateador ────────────────────────────────────────────────────
 
@@ -355,7 +357,7 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
     case "vitest": {
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
       // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
-      const viteProject = ["react", "vue", "svelte", "solid", "vanilla", "sveltekit"].includes(fw.id);
+      const viteProject = ["react", "vue", "svelte", "solid", "vanilla", "sveltekit", "react-router"].includes(fw.id);
       // Astro: su tsconfig incluye todo el proyecto (astro check revisaría un config con node:url sin los tipos
       // de Node); getViteConfig hereda su configuración de Vite, alias incluido.
       if (fw.id === "astro")

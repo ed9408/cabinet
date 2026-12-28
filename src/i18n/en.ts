@@ -36,6 +36,8 @@ export const en: typeof es = {
   sveltekitAdapterHint: "adapter-auto detects the deployment platform; switch to adapter-node, adapter-static… if you deploy elsewhere (https://svelte.dev/docs/kit/adapters)",
   sveltekitLibIndex: "Shared app code. Import it with the #lib alias (e.g. \"#lib/domain/user.js\").",
   astroAdapterHint: "Node server (also works with Bun). Pages are static except those exporting prerender = false. Other deployments: https://docs.astro.build/en/guides/on-demand-rendering/",
+  reactRouterSsrHint: "Server-side rendering (SSR). With ssr: false the app is an SPA, with no server loaders or actions.",
+  reactRouterRoutesHint: "File-based routes in app/routes (flat routes convention): _index.tsx is /, api.users.ts is /api/users.",
   sharedComment: "Types and utilities shared between apps/web and apps/api.",
   httpsHint: "For HTTPS",
   wrapperTypeDoc:

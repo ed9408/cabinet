@@ -133,7 +133,7 @@ los adaptadores HTTP de cada backend, en `exampleAdapter` de `src/catalog/framew
 - El ejemplo debe cumplir las reglas de su arquitectura.
 
 Los tests (`tests/examples.test.ts`) comprueban que cada import apunta a un archivo existente y que
-la sintaxis es válida. La verificación completa genera 76 proyectos: instala, compila, comprueba las
+la sintaxis es válida. La verificación completa genera 78 proyectos: instala, compila, comprueba las
 reglas y prueba la API.
 
 ```bash
@@ -150,7 +150,7 @@ Las configuraciones de los extras están en `src/core/extras.ts`: Biome, ESLint 
 sus plugins cambian a menudo, así que verifícalas con proyectos reales:
 
 ```bash
-bun run scripts/verify-extras.ts              # 52 proyectos: format, lint, test, build y reglas
+bun run scripts/verify-extras.ts              # 56 proyectos: format, lint, test, build y reglas
 ONLY=vue,next bun run scripts/verify-extras.ts
 ```
 
@@ -170,11 +170,11 @@ recursos de las arquitecturas por capas siguen las reglas de los ejemplos: `impo
 tipos y nada de parámetros-propiedad, porque Node ejecuta el TypeScript sin compilar.
 
 `tests/add.test.ts` recorre cada elemento en cada framework compatible. La verificación completa
-genera 62 proyectos, añade elementos y ejecuta lint (sin formatear antes), test, build y reglas; en
-FSD, Clean, SvelteKit y Astro comprueba además que un import prohibido en lo añadido hace fallar `check:architecture`:
+genera 66 proyectos, añade elementos y ejecuta lint (sin formatear antes), test, build y reglas; en
+FSD, Clean, SvelteKit, Astro y React Router comprueba además que un import prohibido en lo añadido hace fallar `check:architecture`:
 
 ```bash
-bun run scripts/verify-add.ts                 # 62 proyectos (unos 30 minutos)
+bun run scripts/verify-add.ts                 # 66 proyectos (unos 35 minutos)
 ONLY=react,nest bun run scripts/verify-add.ts
 ```
 

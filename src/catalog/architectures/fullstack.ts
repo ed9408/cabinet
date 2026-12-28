@@ -482,6 +482,123 @@ export const astroClean: Architecture = {
   ],
 };
 
+const serverOnly = {
+  es: "React Router impide importarlo desde el código de cliente.",
+  en: "React Router prevents importing it from client code.",
+};
+
+export const reactRouterFeatureBased: Architecture = {
+  id: "react-router-feature-based",
+  name: "Feature-based (React Router)",
+  description: {
+    es:
+      "`app/routes` define las rutas (componentes, loaders, actions y rutas de recursos) y delega en `features`. " +
+      "Cada feature agrupa sus componentes y su código de servidor; lo exclusivo de servidor vive en carpetas " +
+      "`.server/`, que React Router impide importar desde el cliente.",
+    en:
+      "`app/routes` defines the routes (components, loaders, actions and resource routes) and delegates to " +
+      "`features`. Each feature groups its components and its server code; server-only code lives in `.server/` " +
+      "folders, which React Router prevents from being imported in client code.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["react-router"],
+  tree: [
+    {
+      path: "routes",
+      description: {
+        es: "Módulos de ruta por archivos (_index.tsx, api.users.ts…): componentes, loaders y actions. Delegan en las features.",
+        en: "File-based route modules (_index.tsx, api.users.ts…): components, loaders and actions. They delegate to features.",
+      },
+    },
+    {
+      path: "features",
+      description: { es: "Una carpeta por funcionalidad de negocio.", en: "One folder per business feature." },
+    },
+    {
+      path: "features/auth/components",
+      description: { es: "Componentes de la feature de ejemplo.", en: "Components of the example feature." },
+    },
+    {
+      path: "features/auth/.server",
+      description: {
+        es: `Código de servidor de la feature (para loaders y actions). ${serverOnly.es}`,
+        en: `Server code of the feature (for loaders and actions). ${serverOnly.en}`,
+      },
+    },
+    {
+      path: "components/ui",
+      description: { es: "Componentes de UI genéricos y reutilizables.", en: "Generic, reusable UI components." },
+    },
+    {
+      path: ".server/db",
+      description: { es: `Cliente de base de datos y esquemas. ${serverOnly.es}`, en: `Database client and schemas. ${serverOnly.en}` },
+    },
+    {
+      path: ".server/services",
+      description: {
+        es: `Lógica de negocio de servidor compartida entre features. ${serverOnly.es}`,
+        en: `Server business logic shared between features. ${serverOnly.en}`,
+      },
+    },
+    {
+      path: "utils",
+      description: { es: "Utilidades isomórficas (cliente y servidor).", en: "Isomorphic utilities (client and server)." },
+    },
+    { path: "types", description: { es: "Tipos compartidos.", en: "Shared types." } },
+  ],
+};
+
+export const reactRouterClean: Architecture = {
+  id: "react-router-clean",
+  name: "Clean Architecture (React Router)",
+  description: {
+    es:
+      "React Router actúa como capa de presentación (`app/routes`). El dominio y los casos de uso son " +
+      "independientes del framework; la infraestructura y la composición viven en `app/.server`, que React " +
+      "Router impide importar desde el cliente.",
+    en:
+      "React Router acts as the presentation layer (`app/routes`). The domain and use cases are " +
+      "framework-independent; the infrastructure and the composition live in `app/.server`, which React " +
+      "Router prevents from being imported in client code.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["react-router"],
+  tree: [
+    {
+      path: "routes",
+      description: {
+        es: "Capa de presentación: módulos de ruta con sus loaders, actions y rutas de recursos.",
+        en: "Presentation layer: route modules with their loaders, actions and resource routes.",
+      },
+    },
+    { path: "presentation/components", description: { es: "Componentes de UI.", en: "UI components." } },
+    {
+      path: "application/use-cases",
+      description: { es: "Casos de uso, independientes de React Router.", en: "Use cases, independent of React Router." },
+    },
+    {
+      path: "domain/entities",
+      description: { es: "Entidades y reglas de negocio puras.", en: "Pure entities and business rules." },
+    },
+    { path: "domain/repositories", description: { es: "Interfaces de repositorio.", en: "Repository interfaces." } },
+    {
+      path: ".server/infrastructure/db",
+      description: { es: "Cliente de base de datos y esquemas.", en: "Database client and schemas." },
+    },
+    {
+      path: ".server/infrastructure/repositories",
+      description: { es: "Implementaciones de los repositorios.", en: "Repository implementations." },
+    },
+    {
+      path: ".server/di",
+      description: {
+        es: `Composition root: crea e inyecta las implementaciones. ${serverOnly.es}`,
+        en: `Composition root: creates and injects the implementations. ${serverOnly.en}`,
+      },
+    },
+  ],
+};
+
 export const monorepoBasic: Architecture = {
   id: "monorepo-basic",
   name: { es: "Monorepo básico", en: "Basic monorepo" },
@@ -557,6 +674,8 @@ export const fullstackArchitectures = [
   sveltekitClean,
   astroFeatureBased,
   astroClean,
+  reactRouterFeatureBased,
+  reactRouterClean,
   monorepoBasic,
   monorepoPackages,
 ];
