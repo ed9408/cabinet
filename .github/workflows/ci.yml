@@ -59,6 +59,17 @@ jobs:
           grep -q alias-ok out.log
           (PORT=3919 npx tsx src/index.ts > dev.log 2>&1 &) && sleep 3
           grep -q alias-ok dev.log
+      - name: Fastify sobre Node.js (--pm npm, con ejemplos)
+        if: runner.os != 'Windows'
+        run: |
+          node dist/npm/cli.js new fastify-demo -f fastify -a hexagonal -y --install --pm npm --with-examples
+          cd fastify-demo
+          npm run build
+          ! grep -rl '"@/' dist
+          (PORT=3920 node dist/index.js > out.log 2>&1 &) && sleep 2
+          curl -fsS localhost:3920/health
+          ID=$(curl -fsS -X POST localhost:3920/users -H 'content-type: application/json' -d '{"name":"Ada","email":"ada@example.com"}' | node -p 'JSON.parse(require("fs").readFileSync(0)).id')
+          curl -fsS localhost:3920/users/$ID | grep -q Ada
       # Los scripts de bash y zsh se prueban en bun test; fish y PowerShell, aquí (solo Linux).
       - name: Autocompletado en fish y PowerShell
         if: runner.os == 'Linux'

@@ -179,7 +179,7 @@ export function testRunner(fw: Framework, ctx: Context): Runner {
   if (fw.id === "bun") return "bun";
   if (fw.id === "node") return "node";
   if (fw.id === "nestjs") return "jest";
-  if ((fw.id === "hono" || fw.id === "express") && ctx.pm === "bun") return "bun";
+  if (["hono", "express", "fastify"].includes(fw.id) && ctx.pm === "bun") return "bun";
   return "vitest";
 }
 

@@ -389,6 +389,65 @@ export const express: Framework = {
   ],
 };
 
+export const fastify: Framework = {
+  id: "fastify",
+  name: "Fastify",
+  description: {
+    es: "API HTTP con Fastify 5 y TypeScript; corre sobre Bun (--pm bun) o Node.js (--pm npm/pnpm)",
+    en: "HTTP API with Fastify 5 and TypeScript; runs on Bun (--pm bun) or Node.js (--pm npm/pnpm)",
+  },
+  type: "backend",
+  srcDir: "src",
+  pathAlias: "@/",
+  aliasExtension: (ctx) => (runtimeOf(ctx) === "node" ? ".js" : ""),
+  exampleAdapter: (facade) =>
+    dedent(`
+      import type { FastifyPluginAsync } from "fastify";
+      import { createUser, getUser } from "${facade}";
+
+      // GET /users/:id · POST /users
+      export const usersHttp: FastifyPluginAsync = async (app) => {
+        app.get<{ Params: { id: string } }>("/:id", async (req, reply) => {
+          const user = await getUser(req.params.id);
+          if (!user) return reply.code(404).send({ error: "not found" });
+          return user;
+        });
+
+        app.post("/", async (req, reply) => {
+          try {
+            return reply.code(201).send(await createUser(req.body as Parameters<typeof createUser>[0]));
+          } catch (e) {
+            return reply.code(400).send({ error: ${ERR} });
+          }
+        });
+      };
+    `),
+  files: (ctx) => [
+    ...serverProject(ctx, { common: { fastify: "^5.0.0" } }),
+    {
+      path: "src/index.ts",
+      content: dedent(`
+        import Fastify from "fastify";
+        ${exampleImport(ctx)}
+        const app = Fastify();
+
+        app.get("/health", async () => ({ status: "ok" }));${ctx.example ? '\n        app.register(usersHttp, { prefix: "/users" });' : ""}
+
+        const port = Number(process.env.PORT ?? 3000);
+        try {
+          await app.listen({ port });
+          console.log(\`${t.serverListening} http://localhost:\${port}\`);
+        } catch (e) {
+          console.error(e);
+          process.exit(1);
+        }
+      `),
+    },
+    gitignore(),
+    readme(ctx, "Fastify", ["dev", "build", "start"]),
+  ],
+};
+
 export const nestjs: Framework = {
   id: "nestjs",
   name: "NestJS",
@@ -532,4 +591,4 @@ export const nestjs: Framework = {
   ],
 };
 
-export const backendFrameworks = [bunServe, nodeHttp, hono, express, nestjs];
+export const backendFrameworks = [bunServe, nodeHttp, hono, express, fastify, nestjs];

@@ -31,6 +31,8 @@ const VARIANTS: [string, string[], string[][]][] = [
   ["svelte", ["-f", "svelte", "-a", "feature-based"], [["feature", "payments"]]],
   ["hono-ddd", ["-f", "hono", "-a", "ddd", "--pm", "bun"], [["context", "billing"]]],
   ["express-slice", ["-f", "express", "-a", "vertical-slice", "--pm", "npm"], [["slice", "orders/create-order"]]],
+  ["fastify-hexagonal", ["-f", "fastify", "-a", "hexagonal", "--pm", "npm"], [["resource", "payment"]]],
+  ["fastify-ddd", ["-f", "fastify", "-a", "ddd", "--pm", "bun"], [["context", "billing"]]],
   ["nest", ["-f", "nestjs", "-a", "nest-modular", "--pm", "bun"], [["module", "billing"], ["module", "user-profiles"]]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"], [["feature", "payments"]]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-feature-based"], [["feature", "payments"]]],

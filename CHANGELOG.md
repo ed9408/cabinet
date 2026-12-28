@@ -18,6 +18,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   tus proyectos (`cabinet templates init <id> --kind framework`), y se combina con las arquitecturas
   de su tipo, las reglas, el linter, los tests y `cabinet add`.
 
+- **Fastify** (`--framework fastify`): API HTTP con Fastify 5 sobre Bun o Node.js según el gestor,
+  compatible con las arquitecturas de backend, el alias `@/`, el código de ejemplo (con su API
+  `/users` como plugin de Fastify), el linter, los tests y `cabinet add`.
+
 ### Corregido
 
 - Las plantillas personalizadas no aceptaban elementos de `cabinet add` sin `path` ni archivos por
