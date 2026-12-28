@@ -624,8 +624,8 @@ const userType = `
 `;
 
 const frontendUsage = {
-  es: "Úsalo desde un componente suscribiéndote al store: en React con `useSyncExternalStore(store.subscribe, store.get)`, en Vue copiando el valor a un `ref` en `subscribe`, en Svelte directamente con `$store`, y sin framework con `store.subscribe` actualizando el DOM. La URL de la API se configura con `VITE_API_URL`.",
-  en: "Use it from a component by subscribing to the store: in React with `useSyncExternalStore(store.subscribe, store.get)`, in Vue by copying the value into a `ref` in `subscribe`, in Svelte directly with `$store`, and without a framework with `store.subscribe` updating the DOM. The API URL is set with `VITE_API_URL`.",
+  es: "Úsalo desde un componente suscribiéndote al store: en React con `useSyncExternalStore(store.subscribe, store.get)`, en Vue copiando el valor a un `ref` en `subscribe`, en Svelte directamente con `$store`, en Solid con un signal que se actualiza en `subscribe`, y sin framework con `store.subscribe` actualizando el DOM. La URL de la API se configura con `VITE_API_URL`.",
+  en: "Use it from a component by subscribing to the store: in React with `useSyncExternalStore(store.subscribe, store.get)`, in Vue by copying the value into a `ref` in `subscribe`, in Svelte directly with `$store`, in Solid with a signal updated in `subscribe`, and without a framework with `store.subscribe` updating the DOM. The API URL is set with `VITE_API_URL`.",
 };
 
 const fsd: ExampleSpec = {

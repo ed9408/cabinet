@@ -23,6 +23,9 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   `/users` como plugin de Fastify), el linter, los tests y `cabinet add`.
 - **Elysia** (`--framework elysia`): API HTTP con Elysia sobre Bun, compatible con las arquitecturas
   de backend, el alias `@/`, el código de ejemplo, el linter, `bun test` y `cabinet add`.
+- **SolidJS** (`--framework solid`): SPA con SolidJS 1.9, Vite y TypeScript, compatible con las
+  arquitecturas de frontend, el código de ejemplo, Biome o ESLint (con `eslint-plugin-solid`),
+  Vitest y `cabinet add` (en Atomic, componentes de Solid).
 
 ### Corregido
 

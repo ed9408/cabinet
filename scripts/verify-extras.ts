@@ -40,6 +40,8 @@ const VARIANTS: [string, string[]][] = [
   ["react-clean", ["-f", "react", "-a", "clean-frontend"]],
   ["vue", ["-f", "vue", "-a", "atomic"]],
   ["svelte", ["-f", "svelte", "-a", "feature-based"]],
+  ["solid", ["-f", "solid", "-a", "fsd"]],
+  ["solid-clean", ["-f", "solid", "-a", "clean-frontend"]],
   ["vanilla", ["-f", "vanilla", "-a", "fsd"]],
   ["vanilla-clean", ["-f", "vanilla", "-a", "clean-frontend"]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"]],

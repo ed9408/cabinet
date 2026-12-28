@@ -56,12 +56,12 @@ personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volum
 ## v0.6 — Más frameworks
 
 Decidido (2026-12-28): los nuevos frameworks se publican junto con la v0.5 en una sola versión, para
-no publicar cada mejora por separado. Orden: backend (Fastify ✅, Elysia ✅), SolidJS, full stack y
+no publicar cada mejora por separado. Orden: backend (Fastify ✅, Elysia ✅), SolidJS ✅, full stack y
 Angular al final. El tipo móvil sigue pendiente.
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
-| 🟡 Nuevos frameworks | Frontend: Angular, SolidJS. Backend: ✅ Fastify, ✅ Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
+| 🟡 Nuevos frameworks | Frontend: Angular, ✅ SolidJS. Backend: ✅ Fastify, ✅ Elysia. Full stack: SvelteKit, Astro, React Router (framework mode). Cada uno con archivos base, alias, reglas, ejemplos, linter, tests y `cabinet add`, verificado con proyectos reales. | M |
 | Tipo de proyecto móvil | React Native / Expo con arquitecturas compatibles. | L |
 
 ## v0.7 — Sistema de plugins (en estudio)
@@ -102,6 +102,7 @@ formato de instrucciones de cada agente en el momento de implementarlo, porque c
 
 | Propuesta | Por qué | Esfuerzo |
 | --- | --- | --- |
+| Pasar a Solid 2 cuando su compilador sea estable | Los proyectos de SolidJS usan Solid 1.9: Solid 2 ya es `latest` en npm, pero `vite-plugin-solid` 3 y `babel-preset-solid` 2 siguen en pruebas, y el plugin estable solo admite Solid 1 (INC-024). Cuando salgan estables: actualizar las versiones, revisar el componente de Atomic y verificar con `verify-extras` y `verify-add`. | S |
 | Pasar a TypeScript `^7.1.0` cuando se publique la 7.1 estable | Los proyectos generados usan `^6`: la 7.0 (la que instala hoy `^7`) no es compatible con dependency-cruiser ni con svelte-check, y vue-tsc, Next y el CLI de NestJS aún usan la API de TypeScript que la 7.0 no tiene (INC-003). Con la 7.1 estable: comprobarlo con proyectos reales de cada framework (`build` y `check:architecture`) y, si todo funciona, pasar a `^7.1.0` (no `^7`, que podría instalar la 7.0). | S |
 
 ## Distribución

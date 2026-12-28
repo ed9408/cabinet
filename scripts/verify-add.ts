@@ -48,6 +48,8 @@ const VARIANTS: [string, string[], string[][]][] = [
   ["atomic-react", ["-f", "react", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
   ["atomic-vue", ["-f", "vue", "-a", "atomic"], [["atom", "base-button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
   ["atomic-svelte", ["-f", "svelte", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
+  ["solid", ["-f", "solid", "-a", "feature-based"], [["feature", "payments"]]],
+  ["atomic-solid", ["-f", "solid", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
   ["vanilla", ["-f", "vanilla", "-a", "fsd"], [["feature", "payments"], ["entity", "user-profile"]]],
   ["atomic-vanilla", ["-f", "vanilla", "-a", "atomic"], [["atom", "button"], ["molecule", "search-box"], ["organism", "site-header"], ["template", "main-layout"]]],
   [

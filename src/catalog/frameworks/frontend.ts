@@ -172,6 +172,47 @@ export const svelte: Framework = {
   ],
 };
 
+/**
+ * SolidJS 1.9: Solid 2 ya es `latest` en npm, pero su compilador (vite-plugin-solid 3, babel-preset-solid 2)
+ * aún no es estable y el plugin estable solo admite Solid 1 (INC-024).
+ */
+export const solid: Framework = {
+  id: "solid",
+  name: "SolidJS + Vite",
+  description: { es: "SPA con SolidJS, Vite y TypeScript", en: "SPA with SolidJS, Vite and TypeScript" },
+  type: "frontend",
+  srcDir: "src",
+  pathAlias: "@/",
+  files: (ctx) => [
+    vitePkg(ctx.packageName, "tsc --noEmit", { "solid-js": "^1.9.0" }, { "vite-plugin-solid": "^2.11.0" }),
+    {
+      path: "tsconfig.json",
+      content: json(bundlerTsconfig({ jsx: "preserve", jsxImportSource: "solid-js", types: ["vite/client"] })),
+    },
+    viteConfig('import solid from "vite-plugin-solid";', "solid()"),
+    indexHtml(ctx.packageName, "/src/index.tsx"),
+    {
+      path: "src/index.tsx",
+      content: dedent(`
+        import { render } from "solid-js/web";
+        import { App } from "./App";
+
+        render(() => <App />, document.getElementById("app")!);
+      `),
+    },
+    {
+      path: "src/App.tsx",
+      content: dedent(`
+        export function App() {
+          return <h1>${ctx.packageName}</h1>;
+        }
+      `),
+    },
+    gitignore(),
+    readme(ctx, "SolidJS + Vite"),
+  ],
+};
+
 /** Sin framework: Vite + TypeScript, con el DOM directamente. */
 export const vanilla: Framework = {
   id: "vanilla",
@@ -201,4 +242,4 @@ export const vanilla: Framework = {
   ],
 };
 
-export const frontendFrameworks = [react, vue, svelte, vanilla];
+export const frontendFrameworks = [react, vue, svelte, solid, vanilla];

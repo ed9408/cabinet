@@ -408,6 +408,22 @@ const component = (level: string, es: string, en: string): ElementSpec => ({
       </div>
     `),
     {
+      // Solid: props sin desestructurar (pierden la reactividad) y `class` en lugar de `className`.
+      path: "{{Name}}.tsx",
+      content: dedent(`
+        import type { JSX } from "solid-js";
+
+        interface {{Name}}Props {
+          children?: JSX.Element;
+        }
+
+        export function {{Name}}(props: {{Name}}Props) {
+          return <div class="{{name}}">{props.children}</div>;
+        }
+      `),
+      frameworks: ["solid"],
+    },
+    {
       path: "{{Name}}.ts",
       content: dedent(`
         export function {{Name}}(...children: (Node | string)[]): HTMLElement {
@@ -419,12 +435,13 @@ const component = (level: string, es: string, en: string): ElementSpec => ({
       `),
       frameworks: ["vanilla"],
     },
-    { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react", "vanilla"] },
+    { path: "index.ts", content: 'export { {{Name}} } from "./{{Name}}";\n', frameworks: ["react", "solid", "vanilla"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.vue";\n', frameworks: ["vue"] },
     { path: "index.ts", content: 'export { default as {{Name}} } from "./{{Name}}.svelte";\n', frameworks: ["svelte"] },
   ].map((f) => {
+    // Sin `frameworks` explícito, el framework sale de la extensión (.tsx sin indicar es React).
     const ext = f.path.match(/\.(tsx|vue|svelte)$/)?.[1];
-    return ext ? { ...f, frameworks: [{ tsx: "react", vue: "vue", svelte: "svelte" }[ext]!] } : f;
+    return ext && !("frameworks" in f) ? { ...f, frameworks: [{ tsx: "react", vue: "vue", svelte: "svelte" }[ext]!] } : f;
   }),
 });
 

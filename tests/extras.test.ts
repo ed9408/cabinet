@@ -31,6 +31,7 @@ describe("linter y formateador", () => {
     ["react", "fsd", "eslint-plugin-react-hooks"],
     ["vue", "fsd", "eslint-plugin-vue"],
     ["svelte", "fsd", "eslint-plugin-svelte"],
+    ["solid", "fsd", "eslint-plugin-solid"],
     ["nextjs", "next-clean", "eslint-config-next"],
     ["nuxt", "nuxt-layers", "@nuxt/eslint-config"],
     ["express", "clean", "typescript-eslint"],
@@ -106,5 +107,15 @@ describe("monorepo, README y cabinet.json", () => {
     const p = plan({ lint: "eslint", tests: true });
     expect(file(p, "README.md")).toContain("## Calidad del código");
     expect(JSON.parse(file(p, "cabinet.json")!)).toMatchObject({ lint: "eslint", tests: true });
+  });
+});
+
+describe("tests en SolidJS", () => {
+  test("fija happy-dom: vite-plugin-solid pediría jsdom, que no funciona sobre Bun (INC-025)", () => {
+    const p = plan({ framework: "solid", arch: "fsd", tests: true });
+    expect(file(p, "vitest.config.ts")).toContain('environment: "happy-dom"');
+    expect(pkg(p).devDependencies).toHaveProperty("happy-dom");
+    expect(pkg(p).devDependencies).not.toHaveProperty("jsdom");
+    expect(file(plan({ framework: "react", arch: "fsd", tests: true }), "vitest.config.ts")).toBeUndefined();
   });
 });

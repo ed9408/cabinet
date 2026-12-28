@@ -13,9 +13,9 @@ export interface Addition {
   packageFields?: Record<string, unknown>;
 }
 
-type Flavor = "react" | "vue" | "svelte" | "vanilla" | "next" | "nuxt" | "node";
+type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "next" | "nuxt" | "node";
 const flavor = (fw: Framework): Flavor =>
-  fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "vanilla"
+  fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla"
     ? fw.id
     : fw.id === "nextjs"
       ? "next"
@@ -93,6 +93,7 @@ function eslintConfig(kind: Flavor): string {
     'import { defineConfig, globalIgnores } from "eslint/config";',
     'import prettier from "eslint-config-prettier/flat";',
     kind === "react" && 'import reactHooks from "eslint-plugin-react-hooks";',
+    kind === "solid" && 'import solid from "eslint-plugin-solid/configs/typescript";',
     kind === "svelte" && 'import svelte from "eslint-plugin-svelte";',
     kind === "vue" && 'import vue from "eslint-plugin-vue";',
     'import globals from "globals";',
@@ -111,6 +112,7 @@ function eslintConfig(kind: Flavor): string {
       '    languageOptions: { parserOptions: { parser: tseslint.parser, extraFileExtensions: [".svelte"] } },',
       "  },",
     ],
+    solid: ['  { files: ["**/*.{ts,tsx}"], ...solid },'],
     vanilla: [],
     node: [],
   }[kind];
@@ -142,6 +144,7 @@ function eslintPrettier(fw: Framework): Addition {
         ? { "@nuxt/eslint-config": "^1.0.0" }
         : { "@eslint/js": "^10.0.0", "typescript-eslint": "^8.0.0", globals: "^17.0.0" }),
     ...(kind === "react" && { "eslint-plugin-react-hooks": "^7.0.0" }),
+    ...(kind === "solid" && { "eslint-plugin-solid": "^0.20.0" }),
     ...(kind === "vue" && { "eslint-plugin-vue": "^10.0.0" }),
     ...(svelte && { "eslint-plugin-svelte": "^3.0.0", "prettier-plugin-svelte": "^4.0.0" }),
   };
@@ -338,7 +341,7 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
     case "vitest": {
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
       // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
-      const viteProject = ["react", "vue", "svelte", "vanilla"].includes(fw.id);
+      const viteProject = ["react", "vue", "svelte", "solid", "vanilla"].includes(fw.id);
       if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
         files.push({
           path: "vitest.config.ts",
@@ -351,8 +354,24 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
             });
           `),
         });
+      // vite-plugin-solid activa por su cuenta el entorno jsdom de Vitest, que no está instalado y que no
+      // funciona sobre Bun (usa una API de undici que Bun no tiene): se fija happy-dom (INC-025).
+      if (fw.id === "solid")
+        files.push({
+          path: "vitest.config.ts",
+          content: dedent(`
+            import { defineConfig, mergeConfig } from "vitest/config";
+            import viteConfig from "./vite.config";
+
+            export default mergeConfig(viteConfig, defineConfig({ test: { environment: "happy-dom" } }));
+          `),
+        });
       // Vitest necesita Vite; los proyectos de Vite ya lo traen.
-      return { files, scripts: { test: "vitest run" }, devDependencies: { vitest: "^5.0.0", vite: "^8.0.0" } };
+      return {
+        files,
+        scripts: { test: "vitest run" },
+        devDependencies: { vitest: "^5.0.0", vite: "^8.0.0", ...(fw.id === "solid" && { "happy-dom": "^21.0.0" }) },
+      };
     }
   }
 }
