@@ -37,6 +37,7 @@ export const es = {
   serverListening: "Servidor en",
   sveltekitAdapterHint: "adapter-auto detecta la plataforma de despliegue; cámbialo por adapter-node, adapter-static… si despliegas en otra (https://svelte.dev/docs/kit/adapters)",
   sveltekitLibIndex: "Código compartido de la app. Se importa con el alias #lib (p. ej. \"#lib/domain/user.js\").",
+  astroAdapterHint: "Servidor de Node (también funciona con Bun). Las páginas son estáticas salvo las que exportan prerender = false. Otros despliegues: https://docs.astro.build/en/guides/on-demand-rendering/",
   sharedComment: "Tipos y utilidades compartidos entre apps/web y apps/api.",
   httpsHint: "Para HTTPS",
   wrapperTypeDoc:

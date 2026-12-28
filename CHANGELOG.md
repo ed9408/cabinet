@@ -30,6 +30,10 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
   `sveltekit-feature-based` y `sveltekit-clean` (con la infraestructura en `src/lib/server`, que
   SvelteKit protege del navegador). Alias `#lib/` (el sustituto de `$lib` en SvelteKit 3), reglas,
   código de ejemplo con endpoints `+server.ts` en `/api/users`, linter, tests y `cabinet add`.
+- **Astro** (`--framework astro`): Astro 7 con `@astrojs/node` para los endpoints y las páginas
+  renderizadas en servidor, y dos arquitecturas, `astro-feature-based` y `astro-clean`, con alias `@/`,
+  reglas, código de ejemplo (endpoints en `/api/users`), Biome o ESLint (con `eslint-plugin-astro`),
+  tests y `cabinet add`.
 
 ### Corregido
 

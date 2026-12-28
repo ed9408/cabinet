@@ -74,6 +74,10 @@ if (!process.env.ONLY) await project("nuxt-layers", ["-f", "nuxt", "-a", "nuxt-l
 const svelteKitServe = (dir: string, p: number) => serve(dir, ["bun", "x", "vite", "preview", "--port", String(p), "--strictPort"], p, "/api/users");
 const fullstack = (id: string) => !process.env.ONLY || ONLY.includes(id);
 if (fullstack("sveltekit")) await project("sveltekit-fb", ["-f", "sveltekit", "-a", "sveltekit-feature-based"], { serve: svelteKitServe });
+// Astro con @astrojs/node (standalone): el build es un servidor que lee PORT.
+const astroServe = (dir: string, p: number) => serve(dir, ["bun", "dist/server/entry.mjs"], p, "/api/users");
+if (fullstack("astro")) await project("astro-fb", ["-f", "astro", "-a", "astro-feature-based"], { serve: astroServe });
+if (fullstack("astro")) await project("astro-clean", ["-f", "astro", "-a", "astro-clean"], { serve: astroServe });
 if (fullstack("sveltekit")) await project("sveltekit-clean", ["-f", "sveltekit", "-a", "sveltekit-clean"], { serve: svelteKitServe });
 const bad = results.filter((r) => !(r.gen && r.build && r.rules && (!r.http || r.http.startsWith("OK"))));
 console.log(`\nRESUMEN: ${results.length - bad.length}/${results.length} correctos${bad.length ? " · fallan: " + bad.map((r) => r.id).join(", ") : ""}`);

@@ -392,6 +392,20 @@ const sveltekitCleanResource = resource(
   ],
 );
 
+const astroCleanResource = resource(nextCleanResource.description, [
+  ...(nextCleanResource.files ?? []).map((file) =>
+    file.path.startsWith("application/")
+      ? getUseCase(
+          "application/use-cases/get-{{name}}.ts",
+          "@/domain/entities/{{name}}",
+          "@/domain/repositories/{{name}}-repository",
+          "Caso de uso: créalo en di/ con new Get{{Name}}(new InMemory{{Name}}Repository()) y úsalo desde src/pages.",
+          "Use case: create it in di/ with new Get{{Name}}(new InMemory{{Name}}Repository()) and use it from src/pages.",
+        )
+      : file,
+  ),
+]);
+
 // ── Atomic Design: un componente del framework por nivel ──────────────────────
 
 const component = (level: string, es: string, en: string): ElementSpec => ({
@@ -636,6 +650,17 @@ export const ARCHITECTURE_ELEMENTS: Record<string, ElementSpec[]> = {
     ]),
   ],
   "sveltekit-clean": [sveltekitCleanResource],
+  "astro-feature-based": [
+    feature({ es: "Funcionalidad de negocio en `src/features/`.", en: "Business feature in `src/features/`." }, [
+      dir("components", "Componentes de la feature (.astro, o islas de otros frameworks).", "Feature components (.astro, or islands from other frameworks)."),
+      dir(
+        "server",
+        "Código de servidor de la feature, para endpoints y para el frontmatter de las páginas. No se importa desde las islas.",
+        "Server code of the feature, for endpoints and page frontmatter. Not imported from islands.",
+      ),
+    ]),
+  ],
+  "astro-clean": [astroCleanResource],
   "nuxt-feature-based": [
     feature({ es: "Funcionalidad de negocio en `app/features/`.", en: "Business feature in `app/features/`." }, [
       components,

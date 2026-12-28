@@ -46,6 +46,8 @@ const VARIANTS: [string, string[]][] = [
   ["vanilla-clean", ["-f", "vanilla", "-a", "clean-frontend"]],
   ["next", ["-f", "nextjs", "-a", "next-feature-based"]],
   ["nuxt", ["-f", "nuxt", "-a", "nuxt-layers"]],
+  ["astro", ["-f", "astro", "-a", "astro-feature-based"]],
+  ["astro-clean", ["-f", "astro", "-a", "astro-clean"]],
   ["sveltekit", ["-f", "sveltekit", "-a", "sveltekit-feature-based"]],
   ["sveltekit-clean", ["-f", "sveltekit", "-a", "sveltekit-clean"]],
   ["monorepo", ["-f", "monorepo", "-a", "monorepo-basic", "--web-framework", "vue", "--web-arch", "fsd", "--api-framework", "express", "--api-arch", "ddd", "--pm", "bun"]],

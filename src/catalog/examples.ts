@@ -1106,6 +1106,38 @@ const sveltekitClean: ExampleSpec = {
   ],
 };
 
+/** Endpoints de Astro en /api/users, renderizados en servidor (prerender = false). */
+const astroRoutes = (importFrom: string) => [
+  f("pages/api/users/[id].ts", `
+    import type { APIRoute } from "astro";
+    import { getUser } from "${importFrom}";
+
+    export const prerender = false;
+
+    export const GET: APIRoute = async ({ params }) => {
+      const user = await getUser(params.id ?? "");
+      return user ? Response.json(user) : Response.json({ error: "not found" }, { status: 404 });
+    };
+  `),
+  f("pages/api/users/index.ts", `
+    import type { APIRoute } from "astro";
+    import { createUser } from "${importFrom}";
+
+    export const prerender = false;
+
+    export const POST: APIRoute = async ({ request }) => {
+      try {
+        return Response.json(await createUser(await request.json()), { status: 201 });
+      } catch (e) {
+        return Response.json({ error: (e as Error).message }, { status: 400 });
+      }
+    };
+  `),
+];
+
+/** Los archivos de un ejemplo de Next sin sus rutas (app/), para reutilizar su dominio en Astro. */
+const withoutNextRoutes = (spec: ExampleSpec) => spec.files.filter((file) => !file.path.startsWith("app/"));
+
 /** Endpoints de Nitro (Nuxt) sobre un servicio; `service` es el import desde la carpeta de la API. */
 const nuxtApi = (dir: string, service: string) => [
   f(`${dir}/[id].get.ts`, `
@@ -1208,6 +1240,31 @@ export const ARCHITECTURE_EXAMPLES: Record<string, ExampleSpec> = {
   "nest-modular": nestModular,
   "sveltekit-feature-based": sveltekitFeatureBased,
   "sveltekit-clean": sveltekitClean,
+  "astro-feature-based": {
+    test: { kind: "facade", module: "server/services/user-service" },
+    endpoint: "/api/users",
+    description: {
+      es: "La lógica de servidor (`server/services/user-service.ts` sobre `server/db`) la usan los endpoints de `pages/api/users` y la feature `auth` (`features/auth/server`), que la expone al frontmatter de las páginas renderizadas en servidor.",
+      en: "Server logic (`server/services/user-service.ts` on top of `server/db`) is used by the `pages/api/users` endpoints and by the `auth` feature (`features/auth/server`), which exposes it to the frontmatter of server-rendered pages.",
+    },
+    files: [
+      ...withoutNextRoutes(nextFeatureBased).filter((file) => !file.path.startsWith("features/")),
+      f("features/auth/server/current-user.ts", `
+        import { getUser } from "@/server/services/user-service";
+
+        export const loadCurrentUser = (id: string) => getUser(id);
+      `),
+      ...astroRoutes("@/server/services/user-service"),
+    ],
+  },
+  "astro-clean": {
+    ...nextClean,
+    description: {
+      es: "Los endpoints de `pages/api/users` (presentación) usan los casos de uso a través de `di/container.ts`. Los casos de uso dependen de la interfaz del dominio, que implementa el repositorio en memoria de la infraestructura.",
+      en: "The `pages/api/users` endpoints (presentation) use the use cases through `di/container.ts`. Use cases depend on the domain interface, implemented by the in-memory repository in the infrastructure.",
+    },
+    files: [...withoutNextRoutes(nextClean), ...astroRoutes("@/di/container")],
+  },
   fsd,
   atomic,
   "feature-based": featureBased,

@@ -119,3 +119,11 @@ describe("tests en SolidJS", () => {
     expect(file(plan({ framework: "react", arch: "fsd", tests: true }), "vitest.config.ts")).toBeUndefined();
   });
 });
+
+describe("tests en Astro", () => {
+  test("Vitest hereda la configuración de Astro: su tsconfig incluye todo y no tiene los tipos de Node", () => {
+    const config = file(plan({ framework: "astro", arch: "astro-clean", tests: true }), "vitest.config.ts")!;
+    expect(config).toContain("getViteConfig");
+    expect(config).not.toContain("node:url");
+  });
+});

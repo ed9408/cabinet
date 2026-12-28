@@ -13,11 +13,13 @@ export interface Addition {
   packageFields?: Record<string, unknown>;
 }
 
-type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "next" | "nuxt" | "node";
+type Flavor = "react" | "vue" | "svelte" | "solid" | "vanilla" | "astro" | "next" | "nuxt" | "node";
 const flavor = (fw: Framework): Flavor =>
   fw.id === "react" || fw.id === "vue" || fw.id === "svelte" || fw.id === "solid" || fw.id === "vanilla"
     ? fw.id
-    : fw.id === "sveltekit"
+    : fw.id === "astro"
+      ? "astro"
+      : fw.id === "sveltekit"
       ? "svelte"
       : fw.id === "nextjs"
       ? "next"
@@ -35,7 +37,7 @@ const ignored = (fw: Framework) => [...IGNORED, ...(fw.id === "sveltekit" ? ["bu
 // ── Linter y formateador ────────────────────────────────────────────────────
 
 function biome(fw: Framework): Addition {
-  const sfc = flavor(fw) === "vue" || flavor(fw) === "svelte" || flavor(fw) === "nuxt";
+  const sfc = ["vue", "svelte", "nuxt", "astro"].includes(flavor(fw));
   return {
     files: [
       {
@@ -48,11 +50,11 @@ function biome(fw: Framework): Addition {
           assist: { actions: { source: { organizeImports: "on" } } },
           // NestJS usa decoradores en parámetros (@Param, @Body), que Biome solo admite con esta opción.
           ...(fw.id === "nestjs" && { javascript: { parser: { unsafeParameterDecoratorsEnabled: true } } }),
-          // Vue y Svelte: Biome solo analiza el <script>, así que no ve lo que usa la plantilla.
+          // Vue, Svelte y Astro: Biome solo analiza el <script> o el frontmatter, así que no ve lo que usa la plantilla.
           ...(sfc && {
             overrides: [
               {
-                includes: ["**/*.vue", "**/*.svelte"],
+                includes: ["**/*.vue", "**/*.svelte", "**/*.astro"],
                 linter: {
                   rules: {
                     style: { useConst: "off", useImportType: "off" },
@@ -96,6 +98,7 @@ function eslintConfig(kind: Flavor, skip: string[]): string {
     'import js from "@eslint/js";',
     'import { defineConfig, globalIgnores } from "eslint/config";',
     'import prettier from "eslint-config-prettier/flat";',
+    kind === "astro" && 'import astro from "eslint-plugin-astro";',
     kind === "react" && 'import reactHooks from "eslint-plugin-react-hooks";',
     kind === "solid" && 'import solid from "eslint-plugin-solid/configs/typescript";',
     kind === "svelte" && 'import svelte from "eslint-plugin-svelte";',
@@ -117,6 +120,8 @@ function eslintConfig(kind: Flavor, skip: string[]): string {
       "  },",
     ],
     solid: ['  { files: ["**/*.{ts,tsx}"], ...solid },'],
+    // Astro: el frontmatter y los endpoints se ejecutan en el servidor (globales de Node además de las del navegador).
+    astro: ["  { languageOptions: { globals: { ...globals.node } } },", "  ...astro.configs.recommended,"],
     vanilla: [],
     node: [],
   }[kind];
@@ -149,6 +154,7 @@ function eslintPrettier(fw: Framework): Addition {
         : { "@eslint/js": "^10.0.0", "typescript-eslint": "^8.0.0", globals: "^17.0.0" }),
     ...(kind === "react" && { "eslint-plugin-react-hooks": "^7.0.0" }),
     ...(kind === "solid" && { "eslint-plugin-solid": "^0.20.0" }),
+    ...(kind === "astro" && { "eslint-plugin-astro": "^3.2.0", "prettier-plugin-astro": "^1.1.0" }),
     ...(kind === "vue" && { "eslint-plugin-vue": "^10.0.0" }),
     ...(svelte && { "eslint-plugin-svelte": "^3.0.0", "prettier-plugin-svelte": "^4.0.0" }),
   };
@@ -162,6 +168,10 @@ function eslintPrettier(fw: Framework): Addition {
           ...(svelte && {
             plugins: ["prettier-plugin-svelte"],
             overrides: [{ files: "*.svelte", options: { parser: "svelte" } }],
+          }),
+          ...(kind === "astro" && {
+            plugins: ["prettier-plugin-astro"],
+            overrides: [{ files: "*.astro", options: { parser: "astro" } }],
           }),
         }),
       },
@@ -346,7 +356,19 @@ export function testsAddition(fw: Framework, arch: Architecture, ctx: Context, e
       // Fuera de Vite (Node, Next, Nuxt) Vitest no conoce el alias @/ del código que prueba: se le indica.
       // En React, Vue, Svelte y sin framework lo toma de vite.config.ts.
       const viteProject = ["react", "vue", "svelte", "solid", "vanilla", "sveltekit"].includes(fw.id);
-      if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
+      // Astro: su tsconfig incluye todo el proyecto (astro check revisaría un config con node:url sin los tipos
+      // de Node); getViteConfig hereda su configuración de Vite, alias incluido.
+      if (fw.id === "astro")
+        files.push({
+          path: "vitest.config.ts",
+          content: dedent(`
+            /// <reference types="vitest/config" />
+            import { getViteConfig } from "astro/config";
+
+            export default getViteConfig({ test: {} });
+          `),
+        });
+      else if (fw.pathAlias && !viteProject && flavor(fw) !== "nuxt")
         files.push({
           path: "vitest.config.ts",
           content: dedent(`

@@ -369,6 +369,119 @@ export const sveltekitClean: Architecture = {
   ],
 };
 
+export const astroFeatureBased: Architecture = {
+  id: "astro-feature-based",
+  name: "Feature-based (Astro)",
+  description: {
+    es:
+      "`src/pages` define las rutas (páginas .astro y endpoints) y delega en `features`. Cada feature agrupa sus " +
+      "componentes y su código de servidor; lo compartido de servidor vive en `src/server`.",
+    en:
+      "`src/pages` defines the routes (.astro pages and endpoints) and delegates to `features`. Each feature groups " +
+      "its components and its server code; shared server code lives in `src/server`.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["astro"],
+  tree: [
+    {
+      path: "pages",
+      description: {
+        es: "Rutas por archivos: páginas .astro y endpoints .ts (con prerender = false si se ejecutan en servidor).",
+        en: "File-based routes: .astro pages and .ts endpoints (with prerender = false when they run on the server).",
+      },
+    },
+    { path: "layouts", description: { es: "Layouts de página.", en: "Page layouts." } },
+    {
+      path: "components/ui",
+      description: { es: "Componentes de UI genéricos y reutilizables.", en: "Generic, reusable UI components." },
+    },
+    {
+      path: "features",
+      description: { es: "Una carpeta por funcionalidad de negocio.", en: "One folder per business feature." },
+    },
+    {
+      path: "features/auth/components",
+      description: {
+        es: "Componentes de la feature de ejemplo (.astro, o islas de otros frameworks).",
+        en: "Components of the example feature (.astro, or islands from other frameworks).",
+      },
+    },
+    {
+      path: "features/auth/server",
+      description: {
+        es: "Código de servidor de la feature, para endpoints y para el frontmatter de las páginas. No se importa desde las islas.",
+        en: "Server code of the feature, for endpoints and page frontmatter. Not imported from islands.",
+      },
+    },
+    {
+      path: "server/db",
+      description: { es: "Cliente de base de datos y esquemas. Solo de servidor.", en: "Database client and schemas. Server only." },
+    },
+    {
+      path: "server/services",
+      description: {
+        es: "Lógica de negocio de servidor compartida entre features.",
+        en: "Server business logic shared between features.",
+      },
+    },
+    {
+      path: "utils",
+      description: { es: "Utilidades isomórficas (cliente y servidor).", en: "Isomorphic utilities (client and server)." },
+    },
+    { path: "types", description: { es: "Tipos compartidos.", en: "Shared types." } },
+  ],
+};
+
+export const astroClean: Architecture = {
+  id: "astro-clean",
+  name: "Clean Architecture (Astro)",
+  description: {
+    es:
+      "Astro actúa como capa de presentación (`src/pages` y `presentation`). El dominio y los casos de uso son " +
+      "independientes del framework, y la infraestructura implementa los contratos del dominio.",
+    en:
+      "Astro acts as the presentation layer (`src/pages` and `presentation`). The domain and use cases are " +
+      "framework-independent, and the infrastructure implements the domain contracts.",
+  },
+  appliesTo: ["fullstack"],
+  frameworks: ["astro"],
+  tree: [
+    {
+      path: "pages",
+      description: {
+        es: "Capa de presentación: páginas .astro y endpoints.",
+        en: "Presentation layer: .astro pages and endpoints.",
+      },
+    },
+    { path: "presentation/layouts", description: { es: "Layouts de página.", en: "Page layouts." } },
+    { path: "presentation/components", description: { es: "Componentes de UI.", en: "UI components." } },
+    {
+      path: "application/use-cases",
+      description: { es: "Casos de uso, independientes de Astro.", en: "Use cases, independent of Astro." },
+    },
+    {
+      path: "domain/entities",
+      description: { es: "Entidades y reglas de negocio puras.", en: "Pure entities and business rules." },
+    },
+    { path: "domain/repositories", description: { es: "Interfaces de repositorio.", en: "Repository interfaces." } },
+    {
+      path: "infrastructure/db",
+      description: { es: "Cliente de base de datos y esquemas.", en: "Database client and schemas." },
+    },
+    {
+      path: "infrastructure/repositories",
+      description: { es: "Implementaciones de los repositorios.", en: "Repository implementations." },
+    },
+    {
+      path: "di",
+      description: {
+        es: "Composition root: crea e inyecta las implementaciones.",
+        en: "Composition root: creates and injects the implementations.",
+      },
+    },
+  ],
+};
+
 export const monorepoBasic: Architecture = {
   id: "monorepo-basic",
   name: { es: "Monorepo básico", en: "Basic monorepo" },
@@ -442,6 +555,8 @@ export const fullstackArchitectures = [
   nuxtLayers,
   sveltekitFeatureBased,
   sveltekitClean,
+  astroFeatureBased,
+  astroClean,
   monorepoBasic,
   monorepoPackages,
 ];

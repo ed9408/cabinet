@@ -265,6 +265,80 @@ export const sveltekit: Framework = {
   ],
 };
 
+/** Astro 7 full stack: adaptador de Node en modo standalone para endpoints y páginas renderizadas en servidor. */
+export const astro: Framework = {
+  id: "astro",
+  name: "Astro",
+  description: {
+    es: "Sitios y apps con Astro: páginas .astro, islas de componentes y endpoints en servidor (@astrojs/node)",
+    en: "Sites and apps with Astro: .astro pages, component islands and server endpoints (@astrojs/node)",
+  },
+  type: "fullstack",
+  srcDir: "src",
+  pathAlias: "@/",
+  files: (ctx) => [
+    {
+      path: "package.json",
+      content: json({
+        name: ctx.packageName,
+        private: true,
+        version: "0.0.0",
+        type: "module",
+        scripts: {
+          dev: "astro dev",
+          build: "astro check && astro build",
+          preview: "astro preview",
+          start: `${ctx.pm === "bun" ? "bun" : "node"} dist/server/entry.mjs`,
+          astro: "astro",
+        },
+        dependencies: { astro: "^7.5.0", "@astrojs/node": "^11.2.0" },
+        devDependencies: { "@astrojs/check": "^0.9.0", typescript: TS },
+      }),
+    },
+    {
+      path: "astro.config.mjs",
+      content: dedent(`
+        // @ts-check
+        import node from "@astrojs/node";
+        import { defineConfig } from "astro/config";
+
+        // ${t.astroAdapterHint}
+        export default defineConfig({ adapter: node({ mode: "standalone" }) });
+      `),
+    },
+    {
+      path: "tsconfig.json",
+      content: json({
+        extends: "astro/tsconfigs/strict",
+        include: [".astro/types.d.ts", "**/*"],
+        exclude: ["dist"],
+        compilerOptions: { paths: { "@/*": ["./src/*"] } },
+      }),
+    },
+    {
+      path: "src/pages/index.astro",
+      content: dedent(`
+        ---
+        const title = "${ctx.packageName}";
+        ---
+
+        <html lang="${lang}">
+          <head>
+            <meta charset="utf-8" />
+            <meta name="viewport" content="width=device-width" />
+            <title>{title}</title>
+          </head>
+          <body>
+            <h1>{title}</h1>
+          </body>
+        </html>
+      `),
+    },
+    gitignore([".astro"]),
+    readme(ctx, "Astro", ["dev", "build", "start"]),
+  ],
+};
+
 export const monorepo: Framework = {
   id: "monorepo",
   name: "Monorepo (workspaces)",
@@ -313,4 +387,4 @@ export const monorepo: Framework = {
   ],
 };
 
-export const fullstackFrameworks = [nextjs, nuxt, sveltekit, monorepo];
+export const fullstackFrameworks = [nextjs, nuxt, sveltekit, astro, monorepo];
