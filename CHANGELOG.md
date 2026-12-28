@@ -3,7 +3,11 @@
 Todas las versiones publicadas de cabinet. El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/)
 y las versiones, [SemVer](https://semver.org/lang/es/).
 
-## [Sin publicar]
+## [0.5.0] - 2026-12-28
+
+Catálogo: siete frameworks nuevos (Fastify, Elysia, SolidJS, Angular, SvelteKit, Astro y React Router),
+frontend sin framework, y plantillas de equipo más potentes (compartidas desde git y con frameworks
+propios).
 
 ### Añadido
 
@@ -135,6 +139,7 @@ Primera versión.
 - Interfaz y documentación generada en español o inglés según el sistema.
 - Ejecutables para macOS, Linux y Windows; paquete npm `cabinet-cli`; instaladores y Homebrew.
 
+[0.5.0]: https://github.com/ed9408/cabinet/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/ed9408/cabinet/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/ed9408/cabinet/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/ed9408/cabinet/compare/v0.1.0...v0.2.0

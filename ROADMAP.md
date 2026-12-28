@@ -42,7 +42,7 @@ Esfuerzo estimado: **S** (horas) · **M** (días) · **L** (semanas).
 | ✅ `cabinet add <elemento> <nombre>` | Añadir una feature, un módulo, un bounded context o un slice con la estructura correcta según la arquitectura del proyecto (por ejemplo, `cabinet add feature payments` en FSD, o `cabinet add context billing` en DDD). Convierte a cabinet en una herramienta de uso diario, no solo de arranque. Hecho en dos entregas: arquitecturas por slices, y `resource` y componentes de Atomic en las arquitecturas por capas. | L |
 | ✅ Archivo `cabinet.json` en el proyecto generado (hecho en la v0.3) | Guarda el framework y la arquitectura elegidos; es la base de `cabinet add`. | S |
 
-## v0.5 — Catálogo
+## ✅ v0.5 — Catálogo (v0.5.0)
 
 Alcance decidido (2026-12-18): frontend sin framework, plantillas compartidas y frameworks
 personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volumen de trabajo.
@@ -53,7 +53,7 @@ personalizados. Los nuevos frameworks y el tipo móvil pasan a la v0.6 por volum
 | ✅ Plantillas compartidas desde un repositorio | `cabinet templates add <url git>` para que un equipo distribuya sus arquitecturas sin copiar archivos a mano. | M |
 | ✅ Frameworks personalizados | Hoy las plantillas de usuario solo pueden añadir arquitecturas; permitir también archivos base propios. | M |
 
-## v0.6 — Más frameworks
+## v0.6 — Más frameworks (los nuevos frameworks se publican en la v0.5.0)
 
 Decidido (2026-12-28): los nuevos frameworks se publican junto con la v0.5 en una sola versión, para
 no publicar cada mejora por separado. Orden: backend (Fastify ✅, Elysia ✅), SolidJS ✅, full stack (SvelteKit ✅, Astro ✅, React Router ✅) y

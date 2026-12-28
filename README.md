@@ -379,7 +379,7 @@ Cada proyecto generado incluye un `cabinet.json` con las elecciones que definen 
 
 ```json
 {
-  "cabinet": "0.4.0",
+  "cabinet": "0.5.0",
   "name": "api",
   "framework": "hono",
   "arch": "hexagonal",
