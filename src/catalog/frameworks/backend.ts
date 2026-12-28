@@ -448,6 +448,89 @@ export const fastify: Framework = {
   ],
 };
 
+/** Elysia: framework HTTP para Bun (solo Bun, como el servidor sin framework). */
+export const elysia: Framework = {
+  id: "elysia",
+  name: "Elysia",
+  description: {
+    es: "API HTTP con Elysia y TypeScript sobre Bun",
+    en: "HTTP API with Elysia and TypeScript on Bun",
+  },
+  type: "backend",
+  runtime: "bun",
+  srcDir: "src",
+  pathAlias: "@/",
+  exampleAdapter: (facade) =>
+    dedent(`
+      import { Elysia } from "elysia";
+      import { createUser, getUser } from "${facade}";
+
+      // GET /users/:id · POST /users
+      // Response.json uses toJSON(): Elysia only serializes plain objects, not class instances.
+      export const usersHttp = new Elysia({ prefix: "/users" })
+        .get("/:id", async ({ params }) => {
+          const user = await getUser(params.id);
+          return user ? Response.json(user) : Response.json({ error: "not found" }, { status: 404 });
+        })
+        .post("/", async ({ body }) => {
+          try {
+            return Response.json(await createUser(body as Parameters<typeof createUser>[0]), { status: 201 });
+          } catch (e) {
+            return Response.json({ error: ${ERR} }, { status: 400 });
+          }
+        });
+    `),
+  files: (ctx) => [
+    {
+      path: "package.json",
+      content: json({
+        name: ctx.packageName,
+        private: true,
+        version: "0.0.0",
+        type: "module",
+        scripts: {
+          dev: "bun --watch src/index.ts",
+          build: "tsc --noEmit && bun build src/index.ts --target=bun --outdir dist",
+          start: "bun dist/index.js",
+        },
+        dependencies: { elysia: "^1.4.0" },
+        devDependencies: { "@types/bun": "latest", typescript: TS },
+      }),
+    },
+    {
+      path: "tsconfig.json",
+      content: json({
+        compilerOptions: {
+          target: "ESNext",
+          lib: ["ESNext"],
+          module: "Preserve",
+          moduleResolution: "bundler",
+          types: ["bun"],
+          // Bun resuelve este alias de forma nativa, al ejecutar y al empaquetar.
+          paths: { "@/*": ["./src/*"] },
+          strict: true,
+          skipLibCheck: true,
+          noEmit: true,
+        },
+        include: ["src"],
+      }),
+    },
+    {
+      path: "src/index.ts",
+      content: dedent(`
+        import { Elysia } from "elysia";
+        ${exampleImport(ctx)}
+        const app = new Elysia().get("/health", () => ({ status: "ok" }));${ctx.example ? "\n        app.use(usersHttp);" : ""}
+
+        app.listen(Number(process.env.PORT ?? 3000));
+        console.log(\`${t.serverListening} http://localhost:\${app.server?.port}\`);
+      `),
+    },
+    gitignore(),
+    readme(ctx, "Elysia", ["dev", "build", "start"]),
+  ],
+};
+
 export const nestjs: Framework = {
   id: "nestjs",
   name: "NestJS",
@@ -591,4 +674,4 @@ export const nestjs: Framework = {
   ],
 };
 
-export const backendFrameworks = [bunServe, nodeHttp, hono, express, fastify, nestjs];
+export const backendFrameworks = [bunServe, nodeHttp, hono, express, fastify, elysia, nestjs];

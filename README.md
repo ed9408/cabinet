@@ -182,7 +182,7 @@ cabinet list archs --type backend
 | Tipo | Framework (`--framework`) | Arquitecturas (`--arch`) |
 | --- | --- | --- |
 | Frontend | `react`, `vue`, `svelte` · `vanilla` (sin framework), todos con Vite + TypeScript | `fsd` Feature-Sliced Design · `atomic` Atomic Design · `feature-based` · `clean-frontend` Clean Architecture |
-| Backend | `bun`, `node` (sin framework) · `hono` · `express` · `fastify` · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
+| Backend | `bun`, `node` (sin framework) · `hono` · `express` · `fastify` · `elysia` (solo Bun) · `nestjs` | `layered` Capas/MVC · `clean` Clean Architecture · `hexagonal` · `ddd` Domain-Driven Design · `vertical-slice` · `nest-modular` (solo NestJS) |
 | Full stack | `nextjs` | `next-feature-based` · `next-clean` |
 | | `nuxt` | `nuxt-feature-based` · `nuxt-layers` |
 | | `monorepo` | `monorepo-basic` · `monorepo-packages`, más una arquitectura frontend para `apps/web` y una backend para `apps/api` |
@@ -218,6 +218,10 @@ Express, Fastify, Hono y NestJS funcionan en ambos runtimes. El gestor de paquet
 
 Con `--pm bun` el proyecto no necesita Node.js, ni en desarrollo ni en producción.
 
+**Elysia** solo funciona sobre Bun: sus scripts usan siempre Bun (`bun --watch src/index.ts` /
+`bun dist/index.js`), aunque instales las dependencias con npm o pnpm. Como `bun`, el asistente solo
+lo ofrece si tienes Bun instalado.
+
 **NestJS en Bun:** los scripts generados compilan con `tsc` y Bun ejecuta el resultado. Si ejecutas el
 TypeScript directamente con Bun (`bun src/main.ts`), las dependencias circulares con `forwardRef`
 fallan con `Cannot access 'X' before initialization`. En ese caso, tipa esos parámetros con
@@ -241,7 +245,7 @@ Cada `ARCHITECTURE.md` incluye un ejemplo con una capa real de su arquitectura.
 | Proyecto | Alias |
 | --- | --- |
 | React, Vue, Svelte, sin framework (Vite), Next.js, Nuxt | `@/` (configurado en `tsconfig` y en Vite; Next y Nuxt lo traen de serie) |
-| Bun, y Hono / Express / Fastify con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
+| Bun, Elysia, y Hono / Express / Fastify con `--pm bun` | `@/` (Bun lo resuelve al ejecutar y al empaquetar) |
 | Hono / Express / Fastify con `--pm npm` o `pnpm` (Node.js) | `@/`, **con extensión `.js`** (`@/domain/user.js`), como exige Node en módulos ES. Al compilar, `tsc-alias` lo convierte en una ruta relativa |
 | NestJS, Node.js sin framework | Rutas relativas. Las herramientas de Nest no reescriben los alias, y Node no los entiende sin herramientas extra |
 
@@ -287,7 +291,7 @@ Los tests (`--tests`) usan el runner propio de cada ecosistema y van en la carpe
 
 | Proyecto | Runner |
 | --- | --- |
-| Bun, y Hono/Express/Fastify con `--pm bun` | `bun test` |
+| Bun, Elysia, y Hono/Express/Fastify con `--pm bun` | `bun test` |
 | Node.js sin framework | `node --test` (sin dependencias) |
 | React, Vue, Svelte, sin framework (Vite), Next.js, Nuxt, y Hono/Express/Fastify con npm/pnpm | Vitest |
 | NestJS | Jest |

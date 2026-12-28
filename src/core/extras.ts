@@ -176,7 +176,7 @@ type Runner = "bun" | "node" | "vitest" | "jest";
 
 /** El runner propio de cada ecosistema. */
 export function testRunner(fw: Framework, ctx: Context): Runner {
-  if (fw.id === "bun") return "bun";
+  if (fw.id === "bun" || fw.id === "elysia") return "bun";
   if (fw.id === "node") return "node";
   if (fw.id === "nestjs") return "jest";
   if (["hono", "express", "fastify"].includes(fw.id) && ctx.pm === "bun") return "bun";

@@ -19,7 +19,7 @@ arquitectura compatible con el tipo de proyecto y el framework elegido.
 | F9 v0.3 Más valor en el proyecto generado | ✅ Completada y publicada (v0.3.0) | 2026-12-17 |
 | F10 v0.4 Trabajar sobre proyectos existentes | ✅ Completada y publicada (v0.4.0) | 2026-12-18 |
 | F11 v0.5 Catálogo | 🟡 Mejoras hechas; se publicará junto con F12 | — |
-| F12 Nuevos frameworks | 🟡 En curso (1 de 7) | — |
+| F12 Nuevos frameworks | 🟡 En curso (2 de 7) | — |
 
 ## Fases e hitos
 
@@ -125,7 +125,7 @@ Decisiones del usuario (2026-12-18): entran el frontend sin framework, las plant
 Decisiones del usuario (2026-12-28): la próxima versión publicada incluirá lo hecho en F11 y los nuevos frameworks, para no publicar cada mejora por separado (TypeScript 7.1, el tipo móvil y la distribución quedan fuera). Orden: backend primero (Fastify, Elysia), después SolidJS, los full stack (SvelteKit, Astro, React Router) y Angular al final. Entrega de un framework a la vez, revisada antes de seguir.
 
 - [x] H12.1 Fastify (2026-12-28): Fastify 5 con `serverProject` (Bun con `--pm bun`, Node.js con npm/pnpm, alias `@/` con `.js` y `tsc-alias` en Node); adaptador de ejemplo como plugin de Fastify registrado con el prefijo `/users`; `bun test` con Bun y Vitest con Node. Verificado con 18 proyectos reales: las 5 arquitecturas de backend con ejemplos sobre Bun y sobre Node (build, reglas y API: 201, 200, 404, 400), extras con Biome y ESLint, y `cabinet add` (`resource` en Hexagonal, `context` en DDD). Nuevo paso de CI "Fastify sobre Node.js" con Node real (build, arranque de `dist/` y API de ejemplo), porque en local los proyectos de Node se ejecutan con Bun (INC-002).
-- [ ] H12.2 Elysia.
+- [x] H12.2 Elysia (2026-12-28): solo sobre Bun (`runtime: "bun"`, como el servidor sin framework: el asistente lo ofrece si Bun está instalado y los scripts usan Bun aunque se instale con npm/pnpm); Elysia 1.4; adaptador de ejemplo como instancia de Elysia con prefijo `/users`; `bun test`. Decisión: sin Node, porque Elysia está pensado para Bun y su adaptador de Node no se puede verificar aquí (INC-002). La verificación encontró que Elysia responde `[object Object]` como texto plano al devolver instancias de clase (las entidades `User` de Clean, Hexagonal y DDD, que tienen `toJSON()`): el adaptador responde con `Response.json`, que sí lo usa. Verificado con 14 proyectos reales: las 5 arquitecturas con ejemplos instaladas con bun y con npm (build, reglas y API: 201, 200, 404, 400), extras con Biome y ESLint, y `cabinet add resource` en Capas.
 - [ ] H12.3 SolidJS.
 - [ ] H12.4 SvelteKit.
 - [ ] H12.5 Astro.

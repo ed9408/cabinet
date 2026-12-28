@@ -58,9 +58,9 @@ async function project(id: string, args: string[], opts: { serve?: (dir: string,
 const startEntry = (dir: string) => { const s = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")).scripts.start as string; const e = s.split(" ").pop()!; return e.endsWith(".js") ? e : `${e}.js`; };
 const backendServe = (dir: string, p: number) => serve(dir, ["bun", startEntry(dir)], p, "/users");
 
-const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : ["bun", "node", "hono-bun", "hono-npm", "express-bun", "express-npm", "fastify-bun", "fastify-npm", "nest"];
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : ["bun", "node", "hono-bun", "hono-npm", "express-bun", "express-npm", "fastify-bun", "fastify-npm", "elysia", "elysia-npm", "nest"];
 const backendArchs = ["layered", "clean", "hexagonal", "ddd", "vertical-slice"];
-const variants: [string, string[]][] = [["bun", ["-f", "bun"]], ["node", ["-f", "node", "--pm", "npm", "--no-install"]], ["hono-bun", ["-f", "hono", "--pm", "bun"]], ["hono-npm", ["-f", "hono", "--pm", "npm"]], ["express-bun", ["-f", "express", "--pm", "bun"]], ["express-npm", ["-f", "express", "--pm", "npm"]], ["fastify-bun", ["-f", "fastify", "--pm", "bun"]], ["fastify-npm", ["-f", "fastify", "--pm", "npm"]], ["nest", ["-f", "nestjs", "--pm", "bun"]]];
+const variants: [string, string[]][] = [["bun", ["-f", "bun"]], ["node", ["-f", "node", "--pm", "npm", "--no-install"]], ["hono-bun", ["-f", "hono", "--pm", "bun"]], ["hono-npm", ["-f", "hono", "--pm", "npm"]], ["express-bun", ["-f", "express", "--pm", "bun"]], ["express-npm", ["-f", "express", "--pm", "npm"]], ["fastify-bun", ["-f", "fastify", "--pm", "bun"]], ["fastify-npm", ["-f", "fastify", "--pm", "npm"]], ["elysia", ["-f", "elysia", "--pm", "bun"]], ["elysia-npm", ["-f", "elysia", "--pm", "npm"]], ["nest", ["-f", "nestjs", "--pm", "bun"]]];
 for (const arch of backendArchs) for (const [v, args] of variants.filter(([v]) => ONLY.includes(v))) await project(`${arch}-${v}`, [...args, "-a", arch], { serve: backendServe });
 if (!process.env.ONLY) await project("nest-modular", ["-f", "nestjs", "-a", "nest-modular", "--pm", "bun"], { serve: backendServe });
 if (!process.env.ONLY) for (const arch of ["fsd", "atomic", "feature-based", "clean-frontend"]) for (const fw of ["react", "vue", "svelte"]) await project(`${arch}-${fw}`, ["-f", fw, "-a", arch]);

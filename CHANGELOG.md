@@ -21,6 +21,8 @@ y las versiones, [SemVer](https://semver.org/lang/es/).
 - **Fastify** (`--framework fastify`): API HTTP con Fastify 5 sobre Bun o Node.js según el gestor,
   compatible con las arquitecturas de backend, el alias `@/`, el código de ejemplo (con su API
   `/users` como plugin de Fastify), el linter, los tests y `cabinet add`.
+- **Elysia** (`--framework elysia`): API HTTP con Elysia sobre Bun, compatible con las arquitecturas
+  de backend, el alias `@/`, el código de ejemplo, el linter, `bun test` y `cabinet add`.
 
 ### Corregido
 

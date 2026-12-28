@@ -33,6 +33,7 @@ const VARIANTS: [string, string[]][] = [
   ["express-npm", ["-f", "express", "-a", "hexagonal", "--pm", "npm"]],
   ["fastify-bun", ["-f", "fastify", "-a", "clean", "--pm", "bun"]],
   ["fastify-npm", ["-f", "fastify", "-a", "vertical-slice", "--pm", "npm"]],
+  ["elysia", ["-f", "elysia", "-a", "clean", "--pm", "bun"]],
   ["nest", ["-f", "nestjs", "-a", "clean", "--pm", "bun"]],
   ["nest-modular", ["-f", "nestjs", "-a", "nest-modular", "--pm", "bun"]],
   ["react", ["-f", "react", "-a", "fsd"]],
